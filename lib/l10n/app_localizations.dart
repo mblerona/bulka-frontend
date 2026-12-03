@@ -2410,6 +2410,12 @@ abstract class AppLocalizations {
   /// **'Детали'**
   String get detailsTitle;
 
+  /// Listing Details: shown instead of the author when a review has no author name.
+  ///
+  /// In mk, this message translates to:
+  /// **'Гостин'**
+  String get detailsReviewAnonymousAuthor;
+
   /// No description provided for @detailsHostPrefix.
   ///
   /// In mk, this message translates to:

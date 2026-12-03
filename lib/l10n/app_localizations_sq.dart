@@ -1215,6 +1215,9 @@ class AppLocalizationsSq extends AppLocalizations {
   String get detailsTitle => 'Detajet';
 
   @override
+  String get detailsReviewAnonymousAuthor => 'Mysafir';
+
+  @override
   String get detailsHostPrefix => 'Mikpritësi: ';
 
   @override

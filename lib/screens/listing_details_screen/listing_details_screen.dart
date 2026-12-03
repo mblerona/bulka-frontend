@@ -118,6 +118,25 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
   int _photoIndex = 0;
 
   @override
+  void initState() {
+    super.initState();
+    _requestReviews();
+  }
+
+  @override
+  void didUpdateWidget(ListingDetailsScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.listing.slug != widget.listing.slug) _requestReviews();
+  }
+
+  void _requestReviews() => context.read<ListingReviewsBloc>().add(
+    ListingReviewsRequested(
+      listingId: widget.listing.id,
+      slug: widget.listing.slug,
+    ),
+  );
+
+  @override
   void dispose() {
     _photoController.dispose();
     super.dispose();
@@ -126,7 +145,7 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final listing = widget.listing;
-    // Reviews left through the (still local) booking flow.
+    // The listing's reviews from the backend (hidden until it has any).
     final reviews = context.watch<ListingReviewsBloc>().state.forListing(
       listing.id,
     );
@@ -707,7 +726,8 @@ class _ReviewCard extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '${review.authorName}  ${'★' * review.rating}',
+          '${review.authorName.isEmpty ? AppStrings.detailsReviewAnonymousAuthor : review.authorName}'
+          '  ${'★' * review.rating}',
           style: const TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: AppDimensions.detailsReviewAuthorFontSize,

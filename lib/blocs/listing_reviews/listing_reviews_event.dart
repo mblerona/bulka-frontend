@@ -4,6 +4,14 @@ sealed class ListingReviewsEvent {
   const ListingReviewsEvent();
 }
 
+/// Listing Details asks for a backend listing's reviews.
+final class ListingReviewsRequested extends ListingReviewsEvent {
+  const ListingReviewsRequested({required this.listingId, required this.slug});
+
+  final String listingId;
+  final String slug;
+}
+
 /// From the Leave Review screen, after a completed stay.
 final class ListingReviewSubmitted extends ListingReviewsEvent {
   const ListingReviewSubmitted({

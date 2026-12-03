@@ -1211,6 +1211,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailsTitle => 'Details';
 
   @override
+  String get detailsReviewAnonymousAuthor => 'Guest';
+
+  @override
   String get detailsHostPrefix => 'Host: ';
 
   @override

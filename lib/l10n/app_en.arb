@@ -385,6 +385,7 @@
   "resultsReservationsSuffix": "reservations",
   "resultsPricePerNightSuffix": "MKD/night",
   "detailsTitle": "Details",
+  "detailsReviewAnonymousAuthor": "Guest",
   "detailsHostPrefix": "Host: ",
   "detailsHostSincePrefix": "Here since ",
   "detailsAboutHeading": "About this offer",

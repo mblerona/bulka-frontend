@@ -1214,6 +1214,9 @@ class AppLocalizationsMk extends AppLocalizations {
   String get detailsTitle => 'Детали';
 
   @override
+  String get detailsReviewAnonymousAuthor => 'Гостин';
+
+  @override
   String get detailsHostPrefix => 'Домаќин: ';
 
   @override
