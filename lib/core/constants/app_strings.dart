@@ -466,6 +466,8 @@ class AppStrings {
   static String get resultsReservationsSuffix => _s.resultsReservationsSuffix;
   static String get resultsPricePerNightSuffix => _s.resultsPricePerNightSuffix;
   static String get detailsTitle => _s.detailsTitle;
+  static String get detailsReviewAnonymousAuthor =>
+      _s.detailsReviewAnonymousAuthor;
   static String get detailsHostPrefix => _s.detailsHostPrefix;
   static String get detailsHostSincePrefix => _s.detailsHostSincePrefix;
   static String get detailsAboutHeading => _s.detailsAboutHeading;

@@ -191,6 +191,93 @@ void main() {
       },
     );
 
+    group('a backend listing\'s reviews', () {
+      const path = '/api/listings/kuka-vo-gabrovo/reviews';
+      const request = ListingReviewsRequested(
+        listingId: 'listing-1',
+        slug: 'kuka-vo-gabrovo',
+      );
+
+      ListingReviewsBloc withResponse((int, Object) response) =>
+          ListingReviewsBloc(
+            initialReviews: const [],
+            dio: Dio(BaseOptions(baseUrl: 'https://test'))
+              ..httpClientAdapter = _FakeAdapter({path: response}),
+          );
+
+      blocTest<ListingReviewsBloc, ListingReviewsState>(
+        'are read from the page, without a missing author or rating',
+        build: () => withResponse((
+          200,
+          {
+            'success': true,
+            'data': {
+              'items': [
+                {
+                  'id': 'rv1',
+                  'rating': 5,
+                  'reviewText': '  Одлично  ',
+                  'submittedAtUtc': '2026-09-20T10:00:00Z',
+                  'authorDisplayName': 'Ана',
+                },
+                {'id': 'rv2', 'rating': 4},
+                // No rating: not shown.
+                {'id': 'rv3', 'reviewText': 'Без оценка'},
+              ],
+              'page': 1,
+              'pageSize': 10,
+              'totalCount': 3,
+              'totalPages': 1,
+            },
+          },
+        )),
+        act: (bloc) => bloc.add(request),
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          final reviews = bloc.state.forListing('listing-1');
+          expect(reviews.map((r) => r.id), ['rv1', 'rv2']);
+          expect(reviews.first.authorName, 'Ана');
+          expect(reviews.first.comment, 'Одлично');
+          expect(reviews.first.createdAt, DateTime.utc(2026, 9, 20, 10));
+          expect(reviews.last.authorName, isEmpty);
+          expect(reviews.last.comment, isEmpty);
+        },
+      );
+
+      blocTest<ListingReviewsBloc, ListingReviewsState>(
+        'a failed request changes nothing',
+        build: () => withResponse((500, const {})),
+        act: (bloc) => bloc.add(request),
+        wait: const Duration(milliseconds: 50),
+        expect: () => isEmpty,
+      );
+
+      blocTest<ListingReviewsBloc, ListingReviewsState>(
+        'a review left in the app keeps the fetched ones',
+        build: () => withResponse((
+          200,
+          {
+            'success': true,
+            'data': {
+              'items': [
+                {'id': 'rv1', 'rating': 5},
+              ],
+            },
+          },
+        )),
+        act: (bloc) async {
+          bloc.add(request);
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          bloc.add(review(_reservation()));
+        },
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          expect(bloc.state.forListing('listing-1'), hasLength(1));
+          expect(bloc.state.forListing('l1'), hasLength(1));
+        },
+      );
+    });
+
     blocTest<ListingReviewsBloc, ListingReviewsState>(
       'ignores stays that are not completed and invalid ratings',
       build: () => ListingReviewsBloc(initialReviews: const []),

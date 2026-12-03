@@ -90,6 +90,24 @@ void main() {
     expect(find.byType(SearchResultsScreen), findsOneWidget);
   });
 
+  testWidgets('Listing Details shows the listing\'s reviews from the backend', (
+    tester,
+  ) async {
+    await pumpAt(tester, '${AppRoutes.home}/listings/test-farm-stay');
+    expect(find.byType(ListingDetailsScreen), findsOneWidget);
+    // From the fake backend (test_helpers.dart).
+    expect(find.text('Ана К.  ★★★★★'), findsOneWidget);
+    expect(
+      find.text('Прекрасен викенд, домаќините се одлични.'),
+      findsOneWidget,
+    );
+    // No author name sent.
+    expect(
+      find.text('${AppStrings.detailsReviewAnonymousAuthor}  ★★★★'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('Messages tab opens the chat list full screen', (tester) async {
     await pumpAt(tester, AppRoutes.home);
     await tapTab(tester, AppStrings.navMessages);

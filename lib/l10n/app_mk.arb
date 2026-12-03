@@ -389,6 +389,10 @@
   "resultsReservationsSuffix": "резервации",
   "resultsPricePerNightSuffix": "ден./ноќ",
   "detailsTitle": "Детали",
+  "detailsReviewAnonymousAuthor": "Гостин",
+  "@detailsReviewAnonymousAuthor": {
+    "description": "Listing Details: shown instead of the author when a review has no author name."
+  },
   "detailsHostPrefix": "Домаќин: ",
   "detailsHostSincePrefix": "Тука од ",
   "detailsAboutHeading": "За понудата",

@@ -145,6 +145,25 @@ class FakeBackendAdapter implements HttpClientAdapter {
         'images': [],
       },
     },
+    '/api/listings/test-farm-stay/reviews': {
+      'success': true,
+      'data': {
+        'items': [
+          {
+            'id': 'rv1',
+            'rating': 5,
+            'reviewText': 'Прекрасен викенд, домаќините се одлични.',
+            'submittedAtUtc': '2026-09-20T10:00:00Z',
+            'authorDisplayName': 'Ана К.',
+          },
+          {'id': 'rv2', 'rating': 4, 'submittedAtUtc': '2026-09-01T10:00:00Z'},
+        ],
+        'page': 1,
+        'pageSize': 10,
+        'totalCount': 2,
+        'totalPages': 1,
+      },
+    },
     '/api/itemized-listings/test-farm-stay': {
       'success': true,
       'data': {
