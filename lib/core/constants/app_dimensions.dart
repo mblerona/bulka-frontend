@@ -670,7 +670,7 @@ class AppDimensions {
   // Shared by every section below the Hero Image (Title Block, Host Row,
   // Description, Amenities, Location, Reviews, Footer) — all py-[20px] in
   // Figma.
-  static const double detailsSectionVerticalPadding = 20;
+  static const double detailsSectionVerticalPadding = 18;
 
   static const double detailsTitleBlockGap = 8;
   static const double detailsTitleFontSize = 22;
@@ -687,7 +687,12 @@ class AppDimensions {
   static const double detailsBodyFontSize = 14;
   static const double detailsBodyLineHeight = 1.5;
 
-  static const double detailsAmenityListGap = 14;
+  static const double detailsAmenityListGap = 12;
+
+  // Booking details: under the status row, so that with the listing row's
+  // own 8 above the photo the gap matches the 14 between the detail rows
+  // (detailsAmenityListGap).
+  static const double reservationStatusBottomPadding = 6;
   static const double detailsAmenityLabelFontSize = 14;
 
   static const double detailsAddressFontSize = 13;

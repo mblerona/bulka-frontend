@@ -15,6 +15,7 @@ import 'package:bulka_frontend/core/utils/date_range_format.dart';
 import 'package:bulka_frontend/core/utils/price_format.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/models/reservation.dart';
+import 'package:bulka_frontend/widgets/load_failed_message.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/status_badge.dart';
 import 'package:bulka_frontend/widgets/xfile_image.dart';
@@ -23,11 +24,9 @@ enum ReservationsTab { upcoming, past }
 
 /// The Figma "26 – Buyer · My Bookings" frame (both the "Претстојни" and
 /// "Минати" (26b) states) — one screen, one local [ReservationsTab], not
-/// two routes. Reads exclusively from `ReservationsBloc`/`ListingsBloc` —
-/// the same `Reservation` objects the booking flow creates and the Provider
-/// Dashboard/Calendar already consume, so an accept/reject or a status
-/// change is reflected here automatically, with nothing manually copied
-/// between separate lists.
+/// two routes. Shows the signed-in Tourist's bookings from
+/// `GET /api/bookings` (loaded on open), plus any made in the app, which
+/// are still local; both come from `ReservationsBloc`.
 class TouristMyReservationsScreen extends StatefulWidget {
   const TouristMyReservationsScreen({
     super.key,
@@ -53,6 +52,15 @@ class _TouristMyReservationsScreenState
   void initState() {
     super.initState();
     _tab = widget.initialTab;
+    _loadBookings();
+  }
+
+  /// The signed-in Tourist's bookings from the backend (again on every
+  /// visit, so status changes show up).
+  void _loadBookings() {
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (userId == null) return;
+    context.read<ReservationsBloc>().add(MyBookingsRequested(userId));
   }
 
   /// The signed-in Tourist's own bookings, matched by account id.
@@ -79,11 +87,8 @@ class _TouristMyReservationsScreenState
   // screen. Do not silently fold them into either tab above.
 
   ProviderListing? _resolveListing(Reservation reservation) {
-    final listingId = reservation.listingId;
-    if (listingId != null) {
-      final listing = findBookedListing(context, listingId);
-      if (listing != null) return listing;
-    }
+    final listing = listingForReservation(context, reservation);
+    if (listing != null) return listing;
     for (final listing in _listings.listings) {
       if (listing.title == reservation.listingName) return listing;
     }
@@ -131,7 +136,27 @@ class _TouristMyReservationsScreenState
               top: false,
               bottom: false,
               child: entries.isEmpty
-                  ? _EmptyState(tab: _tab)
+                  ? switch (_reservations.fetchStatus) {
+                      BookingsLoadStatus.loading => const Padding(
+                        padding: EdgeInsets.all(
+                          AppDimensions.dsBodyHorizontalPadding,
+                        ),
+                        child: SectionLoadingIndicator(),
+                      ),
+                      BookingsLoadStatus.failed => Padding(
+                        padding: const EdgeInsets.all(
+                          AppDimensions.dsBodyHorizontalPadding,
+                        ),
+                        child: Align(
+                          alignment: Alignment.topCenter,
+                          child: LoadFailedMessage(
+                            message: AppStrings.myReservationsLoadFailed,
+                            onRetry: _loadBookings,
+                          ),
+                        ),
+                      ),
+                      _ => _EmptyState(tab: _tab),
+                    }
                   : SingleChildScrollView(
                       padding: const EdgeInsets.only(
                         left: AppDimensions.dsBodyHorizontalPadding,
@@ -290,6 +315,17 @@ String _guestsLabel(int count) {
   return '$count $suffix';
 }
 
+/// The dates of a stay, e.g. "12–15 авг 2026"; the day and start time of
+/// anything else, e.g. "12 авг 2026, 10:00".
+String _whenLabel(Reservation reservation) {
+  final start = reservation.startTime;
+  if (start != null) return '${formatDateShort(start)}, ${formatTime(start)}';
+  return formatDateRangeShortWithYear(
+    reservation.startDate,
+    reservation.endDate,
+  );
+}
+
 class _UpcomingCard extends StatelessWidget {
   const _UpcomingCard({required this.reservation, required this.listing});
 
@@ -297,7 +333,7 @@ class _UpcomingCard extends StatelessWidget {
   final ProviderListing listing;
 
   String get _metaLine =>
-      '${formatDateRangeShortWithYear(reservation.startDate, reservation.endDate)}'
+      '${_whenLabel(reservation)}'
       ' · ${_guestsLabel(reservation.guestCount)}';
 
   String get _actionLabel {
@@ -327,7 +363,7 @@ class _PastCard extends StatelessWidget {
   final ProviderListing listing;
 
   String get _metaLine =>
-      '${formatDateRangeShortWithYear(reservation.startDate, reservation.endDate)}'
+      '${_whenLabel(reservation)}'
       ' · ${_guestsLabel(reservation.guestCount)}';
 
   @override

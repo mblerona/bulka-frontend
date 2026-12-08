@@ -494,6 +494,22 @@ class AppStrings {
   static String get paymentDetailsHeading => _s.paymentDetailsHeading;
   static String get serviceFeeLabel => _s.serviceFeeLabel;
   static String get totalLabel => _s.totalLabel;
+  static String get bookingDetailsHeading => _s.bookingDetailsHeading;
+  static String get reservationDateLabel => _s.reservationDateLabel;
+  static String get reservationTimeLabel => _s.reservationTimeLabel;
+  static String get cancelReservationButton => _s.cancelReservationButton;
+  static String cancelReservationDeadline(String deadline) =>
+      _s.cancelReservationDeadline(deadline);
+  static String get cancelReservationDialogTitle =>
+      _s.cancelReservationDialogTitle;
+  static String get cancelReservationDialogMessage =>
+      _s.cancelReservationDialogMessage;
+  static String get cancelReservationReasonHint =>
+      _s.cancelReservationReasonHint;
+  static String get cancelReservationDialogKeep =>
+      _s.cancelReservationDialogKeep;
+  static String get reservationCancelledMessage =>
+      _s.reservationCancelledMessage;
   static String get reservationNumberLabel => _s.reservationNumberLabel;
   static String get nightSingular => _s.nightSingular;
   static String get nightsPlural => _s.nightsPlural;
@@ -508,6 +524,8 @@ class AppStrings {
   static String get myReservationsEmptyUpcoming =>
       _s.myReservationsEmptyUpcoming;
   static String get myReservationsEmptyPast => _s.myReservationsEmptyPast;
+  static String get myReservationsLoadFailed => _s.myReservationsLoadFailed;
+  static String get reservationLoadFailed => _s.reservationLoadFailed;
   static String get leaveReviewQuestion => _s.leaveReviewQuestion;
   static String get leaveReviewTextLabel => _s.leaveReviewTextLabel;
   static String get leaveReviewTextPlaceholder => _s.leaveReviewTextPlaceholder;

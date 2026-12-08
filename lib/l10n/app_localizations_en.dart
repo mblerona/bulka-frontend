@@ -1305,6 +1305,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String get totalLabel => 'Total';
 
   @override
+  String get bookingDetailsHeading => 'Booking details';
+
+  @override
+  String get reservationDateLabel => 'Date';
+
+  @override
+  String get reservationTimeLabel => 'Time';
+
+  @override
+  String get cancelReservationButton => 'Cancel booking';
+
+  @override
+  String cancelReservationDeadline(String deadline) {
+    return 'You can cancel until $deadline.';
+  }
+
+  @override
+  String get cancelReservationDialogTitle => 'Cancel this booking?';
+
+  @override
+  String get cancelReservationDialogMessage => 'This can\'t be undone.';
+
+  @override
+  String get cancelReservationReasonHint => 'Reason (optional)';
+
+  @override
+  String get cancelReservationDialogKeep => 'Keep booking';
+
+  @override
+  String get reservationCancelledMessage => 'Your booking was cancelled.';
+
+  @override
   String get reservationNumberLabel => 'Reservation number';
 
   @override
@@ -1339,6 +1371,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get myReservationsEmptyPast => 'No past reservations.';
+
+  @override
+  String get myReservationsLoadFailed => 'Couldn\'t load your bookings.';
+
+  @override
+  String get reservationLoadFailed => 'Couldn\'t load this booking.';
 
   @override
   String get leaveReviewQuestion => 'How was your stay?';

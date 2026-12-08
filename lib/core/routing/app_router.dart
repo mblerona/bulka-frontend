@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
-import 'package:bulka_frontend/core/utils/booked_listing.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/models/registration_profile.dart';
 import 'package:bulka_frontend/models/reservation.dart';
@@ -41,6 +40,7 @@ import 'package:bulka_frontend/screens/ticket_details_screen/ticket_details_scre
 import 'package:bulka_frontend/screens/tourist_home_screen/tourist_home_screen.dart';
 import 'package:bulka_frontend/screens/tourist_my_reservations_screen/tourist_my_reservations_screen.dart';
 import 'package:bulka_frontend/widgets/app_bottom_nav.dart';
+import 'package:bulka_frontend/widgets/reservation_loader.dart';
 
 /// The app's router. The app starts on Splash.
 final GoRouter appRouter = createAppRouter();
@@ -357,15 +357,8 @@ Widget _withReservationAndListing(
   GoRouterState state,
   Widget Function(Reservation reservation, ProviderListing listing) build,
 ) {
-  final reservation = context.read<ReservationsBloc>().state.byId(
-    state.pathParameters['reservationId']!,
+  return ReservationLoader(
+    reservationId: state.pathParameters['reservationId']!,
+    builder: build,
   );
-  final listingId = reservation?.listingId;
-  final listing = listingId == null
-      ? null
-      : findBookedListing(context, listingId);
-  if (reservation == null || listing == null) {
-    return const RouteNotFoundScreen();
-  }
-  return build(reservation, listing);
 }

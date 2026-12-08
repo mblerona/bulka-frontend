@@ -7,12 +7,20 @@ import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
+import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:bulka_frontend/core/theme/app_theme.dart';
+import 'package:bulka_frontend/core/utils/date_range_format.dart';
+import 'package:bulka_frontend/core/utils/price_format.dart';
 import 'package:bulka_frontend/models/auth_user.dart';
 import 'package:bulka_frontend/screens/profile_screen/profile_screen.dart';
 import 'package:bulka_frontend/screens/provider_dashboard_screen/provider_dashboard_screen.dart';
 import 'package:bulka_frontend/screens/provider_profile_screen/provider_profile_screen.dart';
 import 'package:bulka_frontend/screens/tourist_home_screen/tourist_home_screen.dart';
 import 'package:bulka_frontend/screens/tourist_my_reservations_screen/tourist_my_reservations_screen.dart';
+import 'package:bulka_frontend/screens/reservation_confirmation_screen/reservation_confirmation_screen.dart';
+import 'package:bulka_frontend/screens/route_not_found_screen/route_not_found_screen.dart';
+import 'package:bulka_frontend/widgets/reservation_loader.dart';
+import 'package:bulka_frontend/widgets/secondary_button.dart';
 
 import 'test_helpers.dart';
 
@@ -54,7 +62,8 @@ Future<void> _pumpSignedIn(
       // Replaces the real AuthBloc with one that already has a user.
       child: BlocProvider<AuthBloc>.value(
         value: auth,
-        child: MaterialApp(home: screen),
+        // The app's font, so text measures as it does in the app.
+        child: MaterialApp(theme: AppTheme.lightTheme, home: screen),
       ),
     ),
   );
@@ -111,6 +120,114 @@ void main() {
 
     expect(find.text('Villa Zdravkovski'), findsOneWidget);
     expect(find.text('Гостинска соба со појадок'), findsNothing);
+  });
+
+  testWidgets('My Reservations shows the bookings from the backend', (
+    tester,
+  ) async {
+    // From the fake backend (test_helpers.dart).
+    await _pumpSignedIn(tester, _tourist, const TouristMyReservationsScreen());
+    expect(find.text('Куќа кај Мирка'), findsOneWidget);
+    expect(find.text('Маврово'), findsOneWidget);
+    expect(find.text('ПОТВРДЕНА'), findsOneWidget);
+    // Completed: in the past tab. Cancelled: in neither, as before.
+    expect(find.text('Винарија Попов'), findsNothing);
+    expect(find.text('Откажана куќа'), findsNothing);
+
+    await tester.tap(find.text(AppStrings.pastTabLabel));
+    await tester.pumpAndSettle();
+    expect(find.text('Винарија Попов'), findsOneWidget);
+    expect(find.text('Куќа кај Мирка'), findsNothing);
+  });
+
+  testWidgets('a booking not loaded yet is loaded by its id', (tester) async {
+    await _pumpSignedIn(
+      tester,
+      _tourist,
+      ReservationLoader(
+        reservationId: 'b1c2d3e4-0000-4000-8000-000000000009',
+        builder: (reservation, listing) => ReservationConfirmationScreen(
+          reservation: reservation,
+          listing: listing,
+          isDetailsView: true,
+        ),
+      ),
+    );
+    expect(find.byType(ReservationConfirmationScreen), findsOneWidget);
+    expect(find.text('Соба во Галичник'), findsOneWidget);
+    expect(find.text('#B1C2D3E4'), findsOneWidget);
+    // 3 guests, from the booking's item.
+    expect(
+      find.text('3 ${AppStrings.reservationGuestsPlural}'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an experience shows its date and time, and can be cancelled', (
+    tester,
+  ) async {
+    await _pumpSignedIn(
+      tester,
+      _tourist,
+      ReservationLoader(
+        reservationId: 'b1c2d3e4-0000-4000-8000-000000000010',
+        builder: (reservation, listing) => ReservationConfirmationScreen(
+          reservation: reservation,
+          listing: listing,
+          isDetailsView: true,
+        ),
+      ),
+    );
+    // From the fake backend (test_helpers.dart), in this machine's time.
+    final start = DateTime.parse('2027-07-10T08:00:00Z').toLocal();
+    final end = DateTime.parse('2027-07-10T10:30:00Z').toLocal();
+    final deadline = DateTime.parse('2027-07-09T08:00:00Z').toLocal();
+    expect(find.text(AppStrings.bookingDetailsHeading), findsOneWidget);
+    expect(find.text(AppStrings.reservationTimeLabel), findsOneWidget);
+    expect(find.text(formatTimeRange(start, end)), findsOneWidget);
+    expect(find.text(formatDateShort(start)), findsOneWidget);
+    expect(find.text(AppStrings.checkInLabel), findsNothing);
+    // No "price x nights" or service fee: just the total.
+    expect(find.text(AppStrings.serviceFeeLabel), findsNothing);
+    expect(find.textContaining(formatPrice(2600)), findsOneWidget);
+    expect(
+      find.text(
+        AppStrings.cancelReservationDeadline(
+          '${formatDateShort(deadline)}, ${formatTime(deadline)}',
+        ),
+      ),
+      findsOneWidget,
+    );
+
+    final cancelButton = find.widgetWithText(
+      SecondaryButton,
+      AppStrings.cancelReservationButton,
+    );
+    await tester.ensureVisible(cancelButton);
+    await tester.tap(cancelButton);
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.cancelReservationDialogTitle), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Се разболев');
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.text(AppStrings.cancelReservationButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.reservationCancelledMessage), findsOneWidget);
+  });
+
+  testWidgets('an unknown booking id shows Not Found', (tester) async {
+    await _pumpSignedIn(
+      tester,
+      _tourist,
+      ReservationLoader(
+        reservationId: 'no-such-booking',
+        builder: (reservation, listing) => const SizedBox(),
+      ),
+    );
+    expect(find.byType(RouteNotFoundScreen), findsOneWidget);
   });
 
   testWidgets('Provider Dashboard greets the signed-in user', (tester) async {

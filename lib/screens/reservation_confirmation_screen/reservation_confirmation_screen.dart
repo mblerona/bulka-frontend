@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
+import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_router.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
@@ -32,7 +35,10 @@ import 'package:bulka_frontend/widgets/xfile_image.dart';
 /// With [isDetailsView] it is the booking's details screen, opened from My
 /// Reservations' "Прегледај детали": the booking's status replaces the
 /// "request sent" block, there are no action buttons, and back returns to
-/// My Reservations.
+/// My Reservations. A backend booking the Tourist may still cancel
+/// (`canSelfCancel`) gets "Откажи резервација" (not in the Figma design).
+/// Bookings that aren't stays (e.g. experiences) show their date and time
+/// slot instead of check-in/check-out, and only the total price.
 class ReservationConfirmationScreen extends StatelessWidget {
   const ReservationConfirmationScreen({
     super.key,
@@ -44,6 +50,14 @@ class ReservationConfirmationScreen extends StatelessWidget {
   final Reservation reservation;
   final ProviderListing listing;
   final bool isDetailsView;
+
+  /// Only backend bookings can be cancelled from the app, and only while
+  /// the backend allows it.
+  bool get _canCancel =>
+      reservation.isFromBackend &&
+      reservation.canSelfCancel &&
+      (reservation.status == ReservationStatus.pending ||
+          reservation.status == ReservationStatus.accepted);
 
   int get _nights =>
       reservation.endDate.difference(reservation.startDate).inDays;
@@ -74,61 +88,103 @@ class ReservationConfirmationScreen extends StatelessWidget {
         if (didPop) return;
         _backToHome(context);
       },
-      child: Scaffold(
-        backgroundColor: AppColors.beigeBackground,
-        body: Column(
-          children: [
-            ScreenHeader(
-              title: AppStrings.reservationFlowTitle,
-              titleFontSize: AppDimensions.dsCompactHeaderTitleFontSize,
-              bottomPadding: AppDimensions.dsCompactHeaderBottomPadding,
-              contentGap: AppDimensions.dsCompactHeaderGap,
-              onBackPressed: isDetailsView ? null : () => _backToHome(context),
-              showActions: true,
-            ),
-            Expanded(
-              child: SafeArea(
-                top: false,
-                bottom: false,
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (isDetailsView)
-                        _StatusBlock(status: reservation.status)
-                      else
-                        const _SuccessBlock(),
-                      _ListingCardRow(listing: listing),
-                      const _SectionDivider(),
-                      _TripDetailsSection(reservation: reservation),
-                      const _SectionDivider(),
-                      _PriceBreakdownSection(
-                        nightlyPrice: nightlyPrice,
-                        nights: nights,
-                        subtotal: subtotal,
-                        serviceFee: serviceFee,
-                        total: total,
-                      ),
-                      const _SectionDivider(),
-                      _ReferenceSection(reservation: reservation),
-                      if (isDetailsView)
-                        const SizedBox(
-                          height: AppDimensions.successActionsBottomPadding,
-                        )
-                      else
-                        _ActionsSection(
-                          onViewReservations: () =>
-                              _viewMyReservations(context),
-                          onBackHome: () => _backToHome(context),
+      child: _CancelResultListener(
+        reservationId: reservation.id,
+        child: Scaffold(
+          backgroundColor: AppColors.beigeBackground,
+          body: Column(
+            children: [
+              ScreenHeader(
+                title: AppStrings.reservationFlowTitle,
+                titleFontSize: AppDimensions.dsCompactHeaderTitleFontSize,
+                bottomPadding: AppDimensions.dsCompactHeaderBottomPadding,
+                contentGap: AppDimensions.dsCompactHeaderGap,
+                onBackPressed: isDetailsView
+                    ? null
+                    : () => _backToHome(context),
+                showActions: true,
+              ),
+              Expanded(
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (isDetailsView)
+                          _StatusBlock(status: reservation.status)
+                        else
+                          const _SuccessBlock(),
+                        _ListingCardRow(listing: listing),
+                        const _SectionDivider(),
+                        _TripDetailsSection(reservation: reservation),
+                        const _SectionDivider(),
+                        _PriceBreakdownSection(
+                          showNights: !reservation.isTimed && nights > 0,
+                          nightlyPrice: nightlyPrice,
+                          nights: nights,
+                          subtotal: subtotal,
+                          serviceFee: serviceFee,
+                          total: total,
                         ),
-                    ],
+                        const _SectionDivider(),
+                        _ReferenceSection(reservation: reservation),
+                        if (isDetailsView) ...[
+                          if (_canCancel)
+                            _CancelSection(reservation: reservation),
+                          const SizedBox(
+                            height: AppDimensions.successActionsBottomPadding,
+                          ),
+                        ] else
+                          _ActionsSection(
+                            onViewReservations: () =>
+                                _viewMyReservations(context),
+                            onBackHome: () => _backToHome(context),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Shows how cancelling this booking went, in a snack bar. Around the whole
+/// screen, since the cancel button itself goes away once it's cancelled.
+class _CancelResultListener extends StatelessWidget {
+  const _CancelResultListener({
+    required this.reservationId,
+    required this.child,
+  });
+
+  final String reservationId;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<ReservationsBloc, ReservationsState>(
+      listenWhen: (previous, current) =>
+          current.cancel.bookingId == reservationId &&
+          previous.cancel.status != current.cancel.status,
+      listener: (context, state) {
+        final message = switch (state.cancel.status) {
+          BookingCancelStatus.cancelled =>
+            AppStrings.reservationCancelledMessage,
+          BookingCancelStatus.failed => state.cancel.error?.message,
+          _ => null,
+        };
+        if (message == null) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      },
+      child: child,
     );
   }
 }
@@ -222,7 +278,7 @@ class _StatusBlock extends StatelessWidget {
         AppDimensions.dsBodyHorizontalPadding,
         AppDimensions.detailsSectionVerticalPadding,
         AppDimensions.dsBodyHorizontalPadding,
-        0,
+        AppDimensions.reservationStatusBottomPadding,
       ),
       child: Row(
         children: [
@@ -361,7 +417,9 @@ class _TripDetailsSection extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            AppStrings.tripDetailsHeading,
+            reservation.isTimed
+                ? AppStrings.bookingDetailsHeading
+                : AppStrings.tripDetailsHeading,
             style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: AppDimensions.detailsSectionHeadingFontSize,
@@ -369,15 +427,27 @@ class _TripDetailsSection extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppDimensions.detailsAmenityListGap),
-          _detailRow(
-            AppStrings.checkInLabel,
-            formatDateShort(reservation.startDate),
-          ),
-          const SizedBox(height: AppDimensions.detailsAmenityListGap),
-          _detailRow(
-            AppStrings.checkOutLabel,
-            formatDateShort(reservation.endDate),
-          ),
+          if (reservation.startTime case final start?) ...[
+            _detailRow(
+              AppStrings.reservationDateLabel,
+              formatDateShort(reservation.startDate),
+            ),
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            _detailRow(
+              AppStrings.reservationTimeLabel,
+              formatTimeRange(start, reservation.endTime),
+            ),
+          ] else ...[
+            _detailRow(
+              AppStrings.checkInLabel,
+              formatDateShort(reservation.startDate),
+            ),
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            _detailRow(
+              AppStrings.checkOutLabel,
+              formatDateShort(reservation.endDate),
+            ),
+          ],
           const SizedBox(height: AppDimensions.detailsAmenityListGap),
           _detailRow(AppStrings.wizardGuestsLabel, _guestsValue),
         ],
@@ -388,6 +458,7 @@ class _TripDetailsSection extends StatelessWidget {
 
 class _PriceBreakdownSection extends StatelessWidget {
   const _PriceBreakdownSection({
+    required this.showNights,
     required this.nightlyPrice,
     required this.nights,
     required this.subtotal,
@@ -395,6 +466,9 @@ class _PriceBreakdownSection extends StatelessWidget {
     required this.total,
   });
 
+  /// The "price x nights" and service fee rows: only for stays. Other
+  /// bookings show just the total.
+  final bool showNights;
   final double nightlyPrice;
   final int nights;
   final double subtotal;
@@ -423,19 +497,21 @@ class _PriceBreakdownSection extends StatelessWidget {
               color: AppColors.agroForest950,
             ),
           ),
-          const SizedBox(height: AppDimensions.detailsAmenityListGap),
-          _detailRow(
-            '${formatPrice(nightlyPrice)} ${AppStrings.wizardPriceSuffix} '
-                'x $nights $nightsWord',
-            '${formatPrice(subtotal)} ${AppStrings.wizardPriceSuffix}',
-          ),
-          const SizedBox(height: AppDimensions.detailsAmenityListGap),
-          _detailRow(
-            AppStrings.serviceFeeLabel,
-            '${formatPrice(serviceFee)} ${AppStrings.wizardPriceSuffix}',
-          ),
-          const SizedBox(height: AppDimensions.detailsAmenityListGap),
-          Container(height: 1, color: AppColors.agroBorder300),
+          if (showNights) ...[
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            _detailRow(
+              '${formatPrice(nightlyPrice)} ${AppStrings.wizardPriceSuffix} '
+                  'x $nights $nightsWord',
+              '${formatPrice(subtotal)} ${AppStrings.wizardPriceSuffix}',
+            ),
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            _detailRow(
+              AppStrings.serviceFeeLabel,
+              '${formatPrice(serviceFee)} ${AppStrings.wizardPriceSuffix}',
+            ),
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            Container(height: 1, color: AppColors.agroBorder300),
+          ],
           const SizedBox(height: AppDimensions.detailsAmenityListGap),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -535,6 +611,133 @@ class _ActionsSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// "Откажи резервација" with the backend's deadline under it. Asks first,
+/// with an optional reason; [_CancelResultListener] reports the result.
+class _CancelSection extends StatelessWidget {
+  const _CancelSection({required this.reservation});
+
+  final Reservation reservation;
+
+  Future<void> _confirmAndCancel(BuildContext context) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _CancelDialog(),
+    );
+    if (reason == null || !context.mounted) return;
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (userId == null) return;
+    context.read<ReservationsBloc>().add(
+      BookingCancelRequested(reservation.id, userId: userId, reason: reason),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cancelling = context.select<ReservationsBloc, bool>(
+      (bloc) =>
+          bloc.state.cancel.status == BookingCancelStatus.cancelling &&
+          bloc.state.cancel.bookingId == reservation.id,
+    );
+    final deadline = reservation.cancelDeadline;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimensions.dsBodyHorizontalPadding,
+        AppDimensions.successActionsTopPadding,
+        AppDimensions.dsBodyHorizontalPadding,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SecondaryButton(
+            label: AppStrings.cancelReservationButton,
+            backgroundColor: AppColors.white,
+            borderColor: AppColors.settingsDangerColor,
+            textColor: AppColors.settingsDangerColor,
+            onPressed: cancelling ? null : () => _confirmAndCancel(context),
+          ),
+          if (deadline != null) ...[
+            const SizedBox(height: AppDimensions.chatListContentGap),
+            Text(
+              AppStrings.cancelReservationDeadline(
+                '${formatDateShort(deadline)}, ${formatTime(deadline)}',
+              ),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontWeight: FontWeight.w400,
+                fontSize: AppDimensions.dsFieldLabelFontSize,
+                color: AppColors.profileSecondaryText,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Pops with the (possibly empty) reason when confirmed, or null.
+class _CancelDialog extends StatefulWidget {
+  const _CancelDialog();
+
+  @override
+  State<_CancelDialog> createState() => _CancelDialogState();
+}
+
+class _CancelDialogState extends State<_CancelDialog> {
+  final TextEditingController _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text(AppStrings.cancelReservationDialogTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(AppStrings.cancelReservationDialogMessage),
+          const SizedBox(height: AppDimensions.successActionsGap),
+          TextField(
+            controller: _reason,
+            maxLines: 3,
+            minLines: 1,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: InputDecoration(
+              hintText: AppStrings.cancelReservationReasonHint,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            AppStrings.cancelReservationDialogKeep,
+            style: const TextStyle(color: AppColors.agroForest950),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, _reason.text),
+          child: Text(
+            AppStrings.cancelReservationButton,
+            style: const TextStyle(
+              color: AppColors.settingsDangerColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -73,6 +73,316 @@ Reservation _reservation({
 
 void main() {
   group('ReservationsBloc', () {
+    group('the Tourist\'s bookings from the backend', () {
+      Map<String, Object?> booking(
+        String id,
+        String status, {
+        String? start = '2027-07-10T12:00:00Z',
+        String? end = '2027-07-12T10:00:00Z',
+        List<Object> items = const [],
+      }) => {
+        'id': id,
+        'listingId': 'lx-$id',
+        'buyerUserId': 'u1',
+        'status': status,
+        'participantCount': 2,
+        'startUtc': start,
+        'endUtc': end,
+        'priceAmountSnapshot': 6000,
+        'listingTitle': 'Куќа $id',
+        'addressLine': 'Маврово',
+        'items': items,
+      };
+
+      ReservationsBloc withBackend(Map<String, (int, Object)> responses) =>
+          ReservationsBloc(
+            initialReservations: const [],
+            dio: Dio(BaseOptions(baseUrl: 'https://test'))
+              ..httpClientAdapter = _FakeAdapter(responses),
+          );
+
+      blocTest<ReservationsBloc, ReservationsState>(
+        'statuses are mapped; an unknown one is left out',
+        build: () => withBackend({
+          '/api/bookings': (
+            200,
+            {
+              'success': true,
+              'data': [
+                booking('a', 'PendingProviderConfirmation'),
+                booking('b', 'Confirmed'),
+                booking('c', 'Completed'),
+                booking('d', 'CancelledByProvider'),
+                booking('e', 'Rejected'),
+                booking('f', 'NoShow'),
+                booking('g', 'SomethingNew'),
+              ],
+            },
+          ),
+        }),
+        act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          final byId = {
+            for (final r in bloc.state.forGuest('u1')) r.id: r.status,
+          };
+          expect(byId, {
+            'a': ReservationStatus.pending,
+            'b': ReservationStatus.accepted,
+            'c': ReservationStatus.completed,
+            'd': ReservationStatus.cancelled,
+            'e': ReservationStatus.rejected,
+            'f': ReservationStatus.cancelled,
+          });
+          expect(bloc.state.fetchStatus, BookingsLoadStatus.loaded);
+          // Another account sees none of them.
+          expect(bloc.state.forGuest('u2'), isEmpty);
+        },
+      );
+
+      blocTest<ReservationsBloc, ReservationsState>(
+        'dates come from the items when the booking has none; '
+        'the total is spread over the nights',
+        build: () => withBackend({
+          '/api/bookings': (
+            200,
+            {
+              'success': true,
+              'data': [
+                booking(
+                  'a',
+                  'Confirmed',
+                  start: null,
+                  end: null,
+                  items: [
+                    {
+                      'arrivalDate': '2027-05-01',
+                      'departureDate': '2027-05-03',
+                    },
+                    {
+                      'arrivalDate': '2027-05-02',
+                      'departureDate': '2027-05-04',
+                    },
+                  ],
+                ),
+              ],
+            },
+          ),
+        }),
+        act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          final r = bloc.state.byId('a')!;
+          expect(r.startDate, DateTime(2027, 5, 1));
+          expect(r.endDate, DateTime(2027, 5, 4));
+          expect(r.totalAmount, 6000);
+          expect(r.nightlyPriceAtBooking, 2000);
+          expect(r.serviceFee, 0);
+          expect(r.listingName, 'Куќа a');
+          expect(r.listingLocation, 'Маврово');
+          expect(r.isFromBackend, isTrue);
+        },
+      );
+
+      blocTest<ReservationsBloc, ReservationsState>(
+        'a failed list is marked failed and keeps local bookings',
+        build: () => withBackend({}),
+        seed: () => ReservationsState([_reservation()]),
+        act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          expect(bloc.state.fetchStatus, BookingsLoadStatus.failed);
+          expect(bloc.state.reservations, hasLength(1));
+        },
+      );
+
+      blocTest<ReservationsBloc, ReservationsState>(
+        'one booking by id: added when found, notFound on a 404',
+        build: () => withBackend({
+          '/api/bookings/x': (
+            200,
+            {'success': true, 'data': booking('x', 'Confirmed')},
+          ),
+          '/api/bookings/missing': (404, {'success': false}),
+        }),
+        act: (bloc) => bloc
+          ..add(const BookingDetailsRequested('x', userId: 'u1'))
+          ..add(const BookingDetailsRequested('missing', userId: 'u1')),
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          expect(bloc.state.byId('x')?.status, ReservationStatus.accepted);
+          expect(bloc.state.detailsStatusFor('x'), BookingsLoadStatus.loaded);
+          expect(
+            bloc.state.detailsStatusFor('missing'),
+            BookingsLoadStatus.notFound,
+          );
+        },
+      );
+
+      blocTest<ReservationsBloc, ReservationsState>(
+        'an experience keeps its time slot; a stay has none',
+        build: () => withBackend({
+          '/api/bookings': (
+            200,
+            {
+              'success': true,
+              'data': [
+                {
+                  ...booking('exp', 'Confirmed', start: null, end: null),
+                  'canSelfCancel': true,
+                  'selfCancellationDeadlineUtc': '2027-07-09T08:00:00Z',
+                  'items': [
+                    {
+                      'kind': 'Experience',
+                      'startUtc': '2027-07-10T08:00:00Z',
+                      'endUtc': '2027-07-10T10:30:00Z',
+                    },
+                  ],
+                },
+                booking(
+                  'stay',
+                  'Confirmed',
+                  items: [
+                    {
+                      'kind': 'Accommodation',
+                      'arrivalDate': '2027-07-10',
+                      'departureDate': '2027-07-12',
+                    },
+                  ],
+                ),
+              ],
+            },
+          ),
+        }),
+        act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          final experience = bloc.state.byId('exp')!;
+          expect(
+            experience.startTime,
+            DateTime.parse('2027-07-10T08:00:00Z').toLocal(),
+          );
+          expect(
+            experience.endTime,
+            DateTime.parse('2027-07-10T10:30:00Z').toLocal(),
+          );
+          expect(experience.isTimed, isTrue);
+          expect(experience.canSelfCancel, isTrue);
+          expect(
+            experience.cancelDeadline,
+            DateTime.parse('2027-07-09T08:00:00Z').toLocal(),
+          );
+          final stay = bloc.state.byId('stay')!;
+          expect(stay.isTimed, isFalse);
+          expect(stay.canSelfCancel, isFalse);
+        },
+      );
+
+      group('cancelling', () {
+        late _FakeAdapter adapter;
+
+        ReservationsBloc cancelBloc((int, Object) cancelResponse) {
+          adapter = _FakeAdapter({
+            '/api/bookings': (
+              200,
+              {
+                'success': true,
+                'data': [
+                  {...booking('x', 'Confirmed'), 'canSelfCancel': true},
+                ],
+              },
+            ),
+            '/api/bookings/x/cancel': cancelResponse,
+            '/api/bookings/x': (
+              200,
+              {
+                'success': true,
+                'data': {...booking('x', 'CancelledByBuyer')},
+              },
+            ),
+          });
+          return ReservationsBloc(
+            initialReservations: const [],
+            dio: Dio(BaseOptions(baseUrl: 'https://test'))
+              ..httpClientAdapter = adapter,
+          );
+        }
+
+        Future<void> loadThenCancel(ReservationsBloc bloc) async {
+          bloc.add(const MyBookingsRequested('u1'));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          bloc.add(
+            const BookingCancelRequested(
+              'x',
+              userId: 'u1',
+              reason: '  Се разболев  ',
+            ),
+          );
+        }
+
+        blocTest<ReservationsBloc, ReservationsState>(
+          'posts the trimmed reason, then shows the backend\'s new status',
+          build: () => cancelBloc((200, {'success': true, 'data': null})),
+          act: loadThenCancel,
+          wait: const Duration(milliseconds: 100),
+          verify: (bloc) {
+            final post = adapter.requests.singleWhere(
+              (r) => r.path == '/api/bookings/x/cancel',
+            );
+            expect(post.method, 'POST');
+            expect(post.data, {'reason': 'Се разболев'});
+            expect(bloc.state.cancel.status, BookingCancelStatus.cancelled);
+            final booking = bloc.state.byId('x')!;
+            expect(booking.status, ReservationStatus.cancelled);
+            expect(booking.canSelfCancel, isFalse);
+          },
+        );
+
+        blocTest<ReservationsBloc, ReservationsState>(
+          'a refused cancel keeps the booking and says why',
+          build: () => cancelBloc((
+            400,
+            {
+              'success': false,
+              'errors': [
+                {'code': 'BOOKING_CANCEL_DEADLINE_PASSED'},
+              ],
+            },
+          )),
+          act: loadThenCancel,
+          wait: const Duration(milliseconds: 100),
+          verify: (bloc) {
+            expect(bloc.state.cancel.status, BookingCancelStatus.failed);
+            expect(bloc.state.cancel.error, isNotNull);
+            expect(bloc.state.byId('x')!.status, ReservationStatus.accepted);
+          },
+        );
+      });
+
+      blocTest<ReservationsBloc, ReservationsState>(
+        'signing in as someone else drops the previous account\'s bookings',
+        build: () => withBackend({
+          '/api/bookings': (
+            200,
+            {
+              'success': true,
+              'data': [booking('a', 'Confirmed')],
+            },
+          ),
+        }),
+        act: (bloc) async {
+          bloc.add(const MyBookingsRequested('u1'));
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          bloc.add(const BookingDetailsRequested('nope', userId: 'u2'));
+        },
+        wait: const Duration(milliseconds: 50),
+        verify: (bloc) {
+          expect(bloc.state.byId('a'), isNull);
+          expect(bloc.state.fetchedFor, 'u2');
+        },
+      );
+    });
+
     blocTest<ReservationsBloc, ReservationsState>(
       'a booking is pending, prices are fixed, and it is lastCreated',
       build: () => ReservationsBloc(initialReservations: const []),

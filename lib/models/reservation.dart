@@ -13,6 +13,33 @@ enum ReservationStatus {
   completed,
   cancelled;
 
+  /// A backend booking status (`BookingDetailDto.status`), or null for one
+  /// the app doesn't know. Swagger doesn't list the values, so this goes by
+  /// the words in them; no-shows and expired requests count as cancelled.
+  static ReservationStatus? fromApi(String? value) {
+    final v = (value ?? '').toLowerCase();
+    if (v.contains('cancel') ||
+        v.contains('expire') ||
+        v.contains('noshow') ||
+        v.contains('no_show')) {
+      return ReservationStatus.cancelled;
+    }
+    if (v.contains('reject') || v.contains('declin')) {
+      return ReservationStatus.rejected;
+    }
+    if (v.contains('complete')) return ReservationStatus.completed;
+    // Before 'confirm': e.g. 'PendingProviderConfirmation' isn't confirmed.
+    if (v.contains('pending') || v.contains('request') || v.contains('await')) {
+      return ReservationStatus.pending;
+    }
+    if (v.contains('confirm') ||
+        v.contains('accept') ||
+        v.contains('approve')) {
+      return ReservationStatus.accepted;
+    }
+    return null;
+  }
+
   String get label {
     switch (this) {
       case ReservationStatus.pending:
@@ -93,7 +120,138 @@ class Reservation {
     this.nightlyPriceAtBooking,
     this.serviceFee,
     this.totalAmount,
+    this.listingLocation,
+    this.providerName,
+    this.startTime,
+    this.endTime,
+    this.canSelfCancel = false,
+    this.cancelDeadline,
   });
+
+  /// One booking from `GET /api/bookings` or `/api/bookings/{id}`
+  /// (`BookingDetailDto`). Null if it has no id or dates, or a status the
+  /// app doesn't know (printed in debug builds, so it can be added).
+  ///
+  /// Prices: the backend sends the total; for a stay, the nightly price is
+  /// that total spread over the nights, with no separate service fee.
+  /// [bookingReference] is the id's first block: the backend has no
+  /// separate reference number.
+  static Reservation? fromBookingJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    if (id is! String || id.isEmpty) return null;
+    final status = ReservationStatus.fromApi(json['status'] as String?);
+    if (status == null) {
+      debugPrint('[API] Booking $id has an unknown status: ${json['status']}');
+      return null;
+    }
+
+    final items = [
+      for (final item in (json['items'] as List?) ?? const [])
+        if (item is Map<String, dynamic>) item,
+    ];
+    final starts = [
+      _date(json['startUtc']),
+      for (final item in items) ...[
+        _date(item['arrivalDate']),
+        _date(item['startUtc']),
+      ],
+    ].whereType<DateTime>().toList()..sort();
+    final ends = [
+      _date(json['endUtc']),
+      for (final item in items) ...[
+        _date(item['departureDate']),
+        _date(item['endUtc']),
+      ],
+    ].whereType<DateTime>().toList()..sort();
+    if (starts.isEmpty) {
+      debugPrint('[API] Booking $id has no dates');
+      return null;
+    }
+    final start = starts.first;
+    final end = ends.isEmpty ? start : ends.last;
+
+    // A stay is booked by nights (dates only); anything else, e.g. an
+    // experience, has a time slot.
+    final isStay = items.isEmpty
+        ? end.isAfter(start)
+        : items.any(
+            (item) =>
+                item['arrivalDate'] != null ||
+                '${item['kind']}'.toLowerCase().contains('accommodation'),
+          );
+    final slotStarts = isStay
+        ? const <DateTime>[]
+        : ([
+            _time(json['startUtc']),
+            for (final item in items) _time(item['startUtc']),
+          ].whereType<DateTime>().toList()..sort());
+    final slotEnds = isStay
+        ? const <DateTime>[]
+        : ([
+            _time(json['endUtc']),
+            for (final item in items) _time(item['endUtc']),
+          ].whereType<DateTime>().toList()..sort());
+    final startTime = slotStarts.isEmpty ? null : slotStarts.first;
+    final endTime = slotEnds.isEmpty || startTime == null
+        ? null
+        : slotEnds.last.isAfter(startTime)
+        ? slotEnds.last
+        : null;
+
+    final participants =
+        (json['participantCount'] as num?)?.toInt() ??
+        items.fold<int>(
+          0,
+          (sum, item) =>
+              sum + ((item['participantCount'] as num?)?.toInt() ?? 0),
+        );
+    final total = (json['priceAmountSnapshot'] as num?)?.toDouble();
+    final nights = end.difference(start).inDays;
+    final created = _date(json['createdAtUtc']) ?? start;
+
+    return Reservation(
+      id: id,
+      guestId: json['buyerUserId'] as String?,
+      guestName: '',
+      listingName: (json['listingTitle'] as String?)?.trim() ?? '',
+      listingId: json['listingId'] as String?,
+      startDate: start,
+      endDate: end,
+      guestCount: participants > 0 ? participants : 1,
+      status: status,
+      createdAt: created,
+      updatedAt: created,
+      bookingReference: id.split('-').first.toUpperCase(),
+      nightlyPriceAtBooking: total == null
+          ? null
+          : nights > 0
+          ? total / nights
+          : total,
+      serviceFee: total == null ? null : 0,
+      totalAmount: total,
+      listingLocation: (json['addressLine'] as String?)?.trim() ?? '',
+      providerName: json['providerBusinessName'] as String?,
+      startTime: startTime,
+      endTime: endTime,
+      canSelfCancel: json['canSelfCancel'] == true,
+      cancelDeadline: _time(json['selfCancellationDeadlineUtc']),
+    );
+  }
+
+  /// A UTC timestamp in local time, keeping the time of day.
+  static DateTime? _time(Object? value) {
+    if (value is! String) return null;
+    return DateTime.tryParse(value)?.toLocal();
+  }
+
+  /// A UTC timestamp or a plain date, as a local calendar date.
+  static DateTime? _date(Object? value) {
+    if (value is! String) return null;
+    final parsed = DateTime.tryParse(value);
+    if (parsed == null) return null;
+    final local = parsed.isUtc ? parsed.toLocal() : parsed;
+    return DateTime(local.year, local.month, local.day);
+  }
 
   final String id;
   final String guestName;
@@ -117,7 +275,31 @@ class Reservation {
   final double? serviceFee;
   final double? totalAmount;
 
-  Reservation copyWith({ReservationStatus? status, DateTime? updatedAt}) {
+  /// Only for backend bookings (`addressLine`): shown when the listing
+  /// itself isn't loaded. Never null for them, even if empty.
+  final String? listingLocation;
+  final String? providerName;
+
+  /// The booked time slot, for a booking that isn't a stay (e.g. an
+  /// experience); null for stays, which are booked by nights. [endTime] is
+  /// null when the backend sends no end.
+  final DateTime? startTime;
+  final DateTime? endTime;
+  bool get isTimed => startTime != null;
+
+  /// Whether the Tourist may cancel it themselves (`canSelfCancel`), and
+  /// until when (null: no deadline given).
+  final bool canSelfCancel;
+  final DateTime? cancelDeadline;
+
+  /// From `/api/bookings`, not made in the app.
+  bool get isFromBackend => listingLocation != null;
+
+  Reservation copyWith({
+    ReservationStatus? status,
+    DateTime? updatedAt,
+    bool? canSelfCancel,
+  }) {
     return Reservation(
       id: id,
       guestName: guestName,
@@ -134,6 +316,12 @@ class Reservation {
       nightlyPriceAtBooking: nightlyPriceAtBooking,
       serviceFee: serviceFee,
       totalAmount: totalAmount,
+      listingLocation: listingLocation,
+      providerName: providerName,
+      startTime: startTime,
+      endTime: endTime,
+      canSelfCancel: canSelfCancel ?? this.canSelfCancel,
+      cancelDeadline: cancelDeadline,
     );
   }
 }

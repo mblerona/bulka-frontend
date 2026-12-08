@@ -51,3 +51,13 @@ String formatDateRangeShortWithYear(DateTime start, DateTime end) {
   }
   return '${start.day} $s ${start.year} – ${end.day} $e ${end.year}';
 }
+
+/// A 24-hour time, e.g. "09:30" (the same in every language).
+String formatTime(DateTime time) =>
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';
+
+/// A time slot, e.g. "09:30 – 12:00"; just the start when [end] is null.
+String formatTimeRange(DateTime start, DateTime? end) => end == null
+    ? formatTime(start)
+    : '${formatTime(start)} – ${formatTime(end)}';

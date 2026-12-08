@@ -1308,6 +1308,38 @@ class AppLocalizationsSq extends AppLocalizations {
   String get totalLabel => 'Gjithsej';
 
   @override
+  String get bookingDetailsHeading => 'Detajet e rezervimit';
+
+  @override
+  String get reservationDateLabel => 'Data';
+
+  @override
+  String get reservationTimeLabel => 'Ora';
+
+  @override
+  String get cancelReservationButton => 'Anulo rezervimin';
+
+  @override
+  String cancelReservationDeadline(String deadline) {
+    return 'Mund ta anuloni deri më $deadline.';
+  }
+
+  @override
+  String get cancelReservationDialogTitle => 'Të anulohet rezervimi?';
+
+  @override
+  String get cancelReservationDialogMessage => 'Kjo nuk mund të zhbëhet.';
+
+  @override
+  String get cancelReservationReasonHint => 'Arsyeja (opsionale)';
+
+  @override
+  String get cancelReservationDialogKeep => 'Mbaje rezervimin';
+
+  @override
+  String get reservationCancelledMessage => 'Rezervimi u anulua.';
+
+  @override
   String get reservationNumberLabel => 'Numri i rezervimit';
 
   @override
@@ -1342,6 +1374,12 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get myReservationsEmptyPast => 'Nuk ka rezervime të kaluara.';
+
+  @override
+  String get myReservationsLoadFailed => 'Rezervimet nuk mund të ngarkohen.';
+
+  @override
+  String get reservationLoadFailed => 'Rezervimi nuk mund të ngarkohet.';
 
   @override
   String get leaveReviewQuestion => 'Si ishte qëndrimi juaj?';

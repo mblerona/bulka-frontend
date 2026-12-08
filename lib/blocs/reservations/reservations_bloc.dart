@@ -1,5 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_mock_data.dart';
+import 'package:bulka_frontend/core/network/api_client.dart';
+import 'package:bulka_frontend/core/network/api_exception.dart';
+import 'package:bulka_frontend/core/network/api_response.dart';
 import 'package:bulka_frontend/core/utils/booking_price.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/models/reservation.dart';
@@ -8,10 +12,16 @@ part 'reservations_event.dart';
 part 'reservations_state.dart';
 
 /// Every reservation — the Tourist's bookings and the Provider's incoming
-/// requests. Mock data until the bookings API is connected.
+/// requests. The Tourist's own bookings come from `GET /api/bookings`;
+/// booking in the app and the Provider's side are still local (mock data)
+/// until they move to the bookings API too.
 class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
-  ReservationsBloc({List<Reservation>? initialReservations})
-    : super(ReservationsState(initialReservations ?? mockReservations())) {
+  ReservationsBloc({List<Reservation>? initialReservations, Dio? dio})
+    : _dio = dio ?? ApiClient.instance.dio,
+      super(ReservationsState(initialReservations ?? mockReservations())) {
+    on<MyBookingsRequested>(_onMyBookingsRequested);
+    on<BookingDetailsRequested>(_onBookingDetailsRequested);
+    on<BookingCancelRequested>(_onCancelRequested);
     on<ReservationRequested>(_onReservationRequested);
     on<ReservationAccepted>(
       (event, emit) =>
@@ -21,6 +31,183 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
       (event, emit) =>
           _updateStatus(event.reservationId, ReservationStatus.rejected, emit),
     );
+  }
+
+  final Dio _dio;
+
+  // Increases with every list request, so an older response that arrives
+  // late (e.g. from before an account switch) doesn't replace a newer one.
+  int _latestRequest = 0;
+
+  Future<void> _onMyBookingsRequested(
+    MyBookingsRequested event,
+    Emitter<ReservationsState> emit,
+  ) async {
+    final request = ++_latestRequest;
+    // Another account's bookings are dropped right away.
+    emit(
+      ReservationsState(
+        state.reservations,
+        lastCreated: state.lastCreated,
+        fetched: state.fetchedFor == event.userId ? state.fetched : const [],
+        fetchedFor: event.userId,
+        fetchStatus: BookingsLoadStatus.loading,
+        detailsStatus: state.fetchedFor == event.userId
+            ? state.detailsStatus
+            : const {},
+        cancel: state.fetchedFor == event.userId
+            ? state.cancel
+            : const BookingCancel(),
+      ),
+    );
+    try {
+      final data = await _getData('/api/bookings');
+      if (data is! List) throw const ApiException(kind: ApiErrorKind.unknown);
+      final bookings = [
+        for (final item in data)
+          if (item is Map<String, dynamic>) Reservation.fromBookingJson(item),
+      ].whereType<Reservation>().toList();
+      if (request != _latestRequest) return;
+      emit(
+        state.copyWith(
+          fetched: bookings,
+          fetchStatus: BookingsLoadStatus.loaded,
+        ),
+      );
+    } on ApiException {
+      if (request != _latestRequest) return;
+      emit(state.copyWith(fetchStatus: BookingsLoadStatus.failed));
+    }
+  }
+
+  /// Adds (or refreshes) one booking. A 404, or a booking the app can't
+  /// read, is [BookingsLoadStatus.notFound].
+  Future<void> _onBookingDetailsRequested(
+    BookingDetailsRequested event,
+    Emitter<ReservationsState> emit,
+  ) async {
+    final id = event.bookingId;
+    final sameAccount = state.fetchedFor == event.userId;
+    emit(
+      ReservationsState(
+        state.reservations,
+        lastCreated: state.lastCreated,
+        fetched: sameAccount ? state.fetched : const [],
+        fetchedFor: event.userId,
+        fetchStatus: sameAccount
+            ? state.fetchStatus
+            : BookingsLoadStatus.initial,
+        detailsStatus: {
+          if (sameAccount) ...state.detailsStatus,
+          id: BookingsLoadStatus.loading,
+        },
+        cancel: sameAccount ? state.cancel : const BookingCancel(),
+      ),
+    );
+    final request = _latestRequest;
+    Reservation? booking;
+    BookingsLoadStatus status;
+    try {
+      final data = await _getData('/api/bookings/${Uri.encodeComponent(id)}');
+      booking = data is Map<String, dynamic>
+          ? Reservation.fromBookingJson(data)
+          : null;
+      status = booking == null
+          ? BookingsLoadStatus.notFound
+          : BookingsLoadStatus.loaded;
+    } on ApiException catch (e) {
+      status = e.statusCode == 404
+          ? BookingsLoadStatus.notFound
+          : BookingsLoadStatus.failed;
+    }
+    if (request != _latestRequest || state.fetchedFor != event.userId) return;
+    emit(
+      state.copyWith(
+        fetched: [...state.fetched.where((r) => r.id != id), ?booking],
+        detailsStatus: {...state.detailsStatus, id: status},
+      ),
+    );
+  }
+
+  /// Cancels, then reloads the booking for its new status (and whether it
+  /// can still be cancelled). Ignored while a cancel is already running.
+  Future<void> _onCancelRequested(
+    BookingCancelRequested event,
+    Emitter<ReservationsState> emit,
+  ) async {
+    if (state.cancel.status == BookingCancelStatus.cancelling) return;
+    final id = event.bookingId;
+    emit(
+      state.copyWith(
+        cancel: BookingCancel(
+          status: BookingCancelStatus.cancelling,
+          bookingId: id,
+        ),
+      ),
+    );
+    final reason = event.reason?.trim();
+    try {
+      await _send(
+        () => _dio.post<Object?>(
+          '/api/bookings/${Uri.encodeComponent(id)}/cancel',
+          data: {'reason': reason == null || reason.isEmpty ? null : reason},
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          cancel: BookingCancel(
+            status: BookingCancelStatus.failed,
+            bookingId: id,
+            error: e,
+          ),
+        ),
+      );
+      return;
+    }
+    // Cancelled: show it as such right away, then take the backend's view.
+    final booking = state.byId(id);
+    emit(
+      state.copyWith(
+        fetched: [
+          for (final r in state.fetched)
+            if (r.id == id)
+              r.copyWith(
+                status: ReservationStatus.cancelled,
+                canSelfCancel: false,
+              )
+            else
+              r,
+        ],
+        cancel: BookingCancel(
+          status: BookingCancelStatus.cancelled,
+          bookingId: id,
+        ),
+      ),
+    );
+    if (booking == null) return;
+    add(BookingDetailsRequested(id, userId: event.userId));
+  }
+
+  /// The envelope's `data` for a signed-in GET to [path].
+  Future<Object?> _getData(String path) => _send(() => _dio.get<Object?>(path));
+
+  Future<Object?> _send(Future<Response<Object?>> Function() request) async {
+    final Response<Object?> response;
+    try {
+      response = await request();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+    final json = response.data;
+    // A POST may answer with an empty body.
+    if (json == null || json == '') return null;
+    if (json is! Map<String, dynamic>) {
+      throw const ApiException(kind: ApiErrorKind.unknown);
+    }
+    final envelope = ApiResponse<Object?>.fromJson(json, (data) => data);
+    if (!envelope.success) throw ApiException.fromEnvelope(envelope);
+    return envelope.data;
   }
 
   // Seeded well above the mock data's plain '1'..'4'/'padding_*' ids so a
@@ -58,10 +245,10 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
       totalAmount: subtotal + serviceFee,
     );
     emit(
-      ReservationsState([
-        reservation,
-        ...state.reservations,
-      ], lastCreated: reservation),
+      state.copyWith(
+        reservations: [reservation, ...state.reservations],
+        lastCreated: reservation,
+      ),
     );
   }
 
@@ -73,10 +260,12 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
     if (state.byId(id) == null) return;
     final now = DateTime.now();
     emit(
-      ReservationsState([
-        for (final r in state.reservations)
-          if (r.id == id) r.copyWith(status: status, updatedAt: now) else r,
-      ], lastCreated: state.lastCreated),
+      state.copyWith(
+        reservations: [
+          for (final r in state.reservations)
+            if (r.id == id) r.copyWith(status: status, updatedAt: now) else r,
+        ],
+      ),
     );
   }
 

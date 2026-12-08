@@ -2590,6 +2590,66 @@ abstract class AppLocalizations {
   /// **'Вкупно'**
   String get totalLabel;
 
+  /// Booking details: heading of the date/time/guests section for a booking that is not a stay (e.g. an experience).
+  ///
+  /// In mk, this message translates to:
+  /// **'Детали за резервацијата'**
+  String get bookingDetailsHeading;
+
+  /// Booking details: the date of an experience booking.
+  ///
+  /// In mk, this message translates to:
+  /// **'Датум'**
+  String get reservationDateLabel;
+
+  /// Booking details: the time slot of an experience booking, e.g. 10:00 – 12:00.
+  ///
+  /// In mk, this message translates to:
+  /// **'Време'**
+  String get reservationTimeLabel;
+
+  /// Booking details: button that cancels the booking (POST /api/bookings/{id}/cancel).
+  ///
+  /// In mk, this message translates to:
+  /// **'Откажи резервација'**
+  String get cancelReservationButton;
+
+  /// Booking details: under the cancel button; deadline is a date and time, e.g. 12 мај 2027, 10:00.
+  ///
+  /// In mk, this message translates to:
+  /// **'Може да откажете до {deadline}.'**
+  String cancelReservationDeadline(String deadline);
+
+  /// Cancel booking dialog: title.
+  ///
+  /// In mk, this message translates to:
+  /// **'Да се откаже резервацијата?'**
+  String get cancelReservationDialogTitle;
+
+  /// Cancel booking dialog: warning text.
+  ///
+  /// In mk, this message translates to:
+  /// **'Откажувањето не може да се врати.'**
+  String get cancelReservationDialogMessage;
+
+  /// Cancel booking dialog: hint of the optional reason field.
+  ///
+  /// In mk, this message translates to:
+  /// **'Причина (не е задолжително)'**
+  String get cancelReservationReasonHint;
+
+  /// Cancel booking dialog: closes the dialog without cancelling.
+  ///
+  /// In mk, this message translates to:
+  /// **'Назад'**
+  String get cancelReservationDialogKeep;
+
+  /// Snackbar after a booking was cancelled.
+  ///
+  /// In mk, this message translates to:
+  /// **'Резервацијата е откажана.'**
+  String get reservationCancelledMessage;
+
   /// No description provided for @reservationNumberLabel.
   ///
   /// In mk, this message translates to:
@@ -2661,6 +2721,18 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Нема минати резервации.'**
   String get myReservationsEmptyPast;
+
+  /// My Reservations: the bookings from the backend could not be loaded.
+  ///
+  /// In mk, this message translates to:
+  /// **'Резервациите не може да се вчитаат.'**
+  String get myReservationsLoadFailed;
+
+  /// Booking details: the booking could not be loaded.
+  ///
+  /// In mk, this message translates to:
+  /// **'Резервацијата не може да се вчита.'**
+  String get reservationLoadFailed;
 
   /// No description provided for @leaveReviewQuestion.
   ///

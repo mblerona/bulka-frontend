@@ -1308,6 +1308,39 @@ class AppLocalizationsMk extends AppLocalizations {
   String get totalLabel => 'Вкупно';
 
   @override
+  String get bookingDetailsHeading => 'Детали за резервацијата';
+
+  @override
+  String get reservationDateLabel => 'Датум';
+
+  @override
+  String get reservationTimeLabel => 'Време';
+
+  @override
+  String get cancelReservationButton => 'Откажи резервација';
+
+  @override
+  String cancelReservationDeadline(String deadline) {
+    return 'Може да откажете до $deadline.';
+  }
+
+  @override
+  String get cancelReservationDialogTitle => 'Да се откаже резервацијата?';
+
+  @override
+  String get cancelReservationDialogMessage =>
+      'Откажувањето не може да се врати.';
+
+  @override
+  String get cancelReservationReasonHint => 'Причина (не е задолжително)';
+
+  @override
+  String get cancelReservationDialogKeep => 'Назад';
+
+  @override
+  String get reservationCancelledMessage => 'Резервацијата е откажана.';
+
+  @override
   String get reservationNumberLabel => 'Број на резервација';
 
   @override
@@ -1342,6 +1375,12 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get myReservationsEmptyPast => 'Нема минати резервации.';
+
+  @override
+  String get myReservationsLoadFailed => 'Резервациите не може да се вчитаат.';
+
+  @override
+  String get reservationLoadFailed => 'Резервацијата не може да се вчита.';
 
   @override
   String get leaveReviewQuestion => 'Каков беше вашиот престој?';

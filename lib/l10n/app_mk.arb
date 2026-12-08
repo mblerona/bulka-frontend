@@ -418,6 +418,51 @@
   "paymentDetailsHeading": "Детали за плаќањето",
   "serviceFeeLabel": "Такса за услуга",
   "totalLabel": "Вкупно",
+  "bookingDetailsHeading": "Детали за резервацијата",
+  "@bookingDetailsHeading": {
+    "description": "Booking details: heading of the date/time/guests section for a booking that is not a stay (e.g. an experience)."
+  },
+  "reservationDateLabel": "Датум",
+  "@reservationDateLabel": {
+    "description": "Booking details: the date of an experience booking."
+  },
+  "reservationTimeLabel": "Време",
+  "@reservationTimeLabel": {
+    "description": "Booking details: the time slot of an experience booking, e.g. 10:00 – 12:00."
+  },
+  "cancelReservationButton": "Откажи резервација",
+  "@cancelReservationButton": {
+    "description": "Booking details: button that cancels the booking (POST /api/bookings/{id}/cancel)."
+  },
+  "cancelReservationDeadline": "Може да откажете до {deadline}.",
+  "@cancelReservationDeadline": {
+    "description": "Booking details: under the cancel button; deadline is a date and time, e.g. 12 мај 2027, 10:00.",
+    "placeholders": {
+      "deadline": {
+        "type": "String"
+      }
+    }
+  },
+  "cancelReservationDialogTitle": "Да се откаже резервацијата?",
+  "@cancelReservationDialogTitle": {
+    "description": "Cancel booking dialog: title."
+  },
+  "cancelReservationDialogMessage": "Откажувањето не може да се врати.",
+  "@cancelReservationDialogMessage": {
+    "description": "Cancel booking dialog: warning text."
+  },
+  "cancelReservationReasonHint": "Причина (не е задолжително)",
+  "@cancelReservationReasonHint": {
+    "description": "Cancel booking dialog: hint of the optional reason field."
+  },
+  "cancelReservationDialogKeep": "Назад",
+  "@cancelReservationDialogKeep": {
+    "description": "Cancel booking dialog: closes the dialog without cancelling."
+  },
+  "reservationCancelledMessage": "Резервацијата е откажана.",
+  "@reservationCancelledMessage": {
+    "description": "Snackbar after a booking was cancelled."
+  },
   "reservationNumberLabel": "Број на резервација",
   "nightSingular": "ноќ",
   "nightsPlural": "ноќи",
@@ -430,6 +475,14 @@
   "leaveReviewButton": "Остави рецензија",
   "myReservationsEmptyUpcoming": "Нема претстојни резервации.",
   "myReservationsEmptyPast": "Нема минати резервации.",
+  "myReservationsLoadFailed": "Резервациите не може да се вчитаат.",
+  "@myReservationsLoadFailed": {
+    "description": "My Reservations: the bookings from the backend could not be loaded."
+  },
+  "reservationLoadFailed": "Резервацијата не може да се вчита.",
+  "@reservationLoadFailed": {
+    "description": "Booking details: the booking could not be loaded."
+  },
   "leaveReviewQuestion": "Каков беше вашиот престој?",
   "leaveReviewTextLabel": "Вашата рецензија",
   "leaveReviewTextPlaceholder": "Споделете го вашето искуство со идните гости...",
