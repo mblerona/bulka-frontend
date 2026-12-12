@@ -814,7 +814,7 @@ class _BookingFooter extends StatelessWidget {
 
   // The booking form books nights, so only listings with an accommodation
   // item can be booked for now. Others keep the button visible but inert
-  // until booking moves to the backend (`/api/bookings/itemized`).
+  // until the form can pick an experience's time slot.
   bool get _bookable => listing.bookableItem != null;
 
   @override

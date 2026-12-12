@@ -19,6 +19,25 @@ final class BookingCancel {
   final ApiException? error;
 }
 
+enum BookingCreateStatus { idle, creating, created, failed }
+
+/// The latest [BookingCreateRequested] and how it went.
+final class BookingCreate {
+  const BookingCreate({
+    this.status = BookingCreateStatus.idle,
+    this.bookingId,
+    this.error,
+  });
+
+  final BookingCreateStatus status;
+
+  /// The new booking's id, once created. Null if the response had none.
+  final String? bookingId;
+
+  /// Why it failed, in the app's language.
+  final ApiException? error;
+}
+
 final class ReservationsState {
   ReservationsState(
     List<Reservation> reservations, {
@@ -28,6 +47,7 @@ final class ReservationsState {
     this.fetchStatus = BookingsLoadStatus.initial,
     Map<String, BookingsLoadStatus> detailsStatus = const {},
     this.cancel = const BookingCancel(),
+    this.create = const BookingCreate(),
   }) : reservations = List.unmodifiable(reservations),
        fetched = List.unmodifiable(fetched),
        detailsStatus = Map.unmodifiable(detailsStatus);
@@ -50,6 +70,7 @@ final class ReservationsState {
   final Map<String, BookingsLoadStatus> detailsStatus;
 
   final BookingCancel cancel;
+  final BookingCreate create;
 
   BookingsLoadStatus detailsStatusFor(String id) =>
       detailsStatus[id] ?? BookingsLoadStatus.initial;
@@ -98,6 +119,7 @@ final class ReservationsState {
     BookingsLoadStatus? fetchStatus,
     Map<String, BookingsLoadStatus>? detailsStatus,
     BookingCancel? cancel,
+    BookingCreate? create,
   }) => ReservationsState(
     reservations ?? this.reservations,
     lastCreated: lastCreated ?? this.lastCreated,
@@ -106,5 +128,6 @@ final class ReservationsState {
     fetchStatus: fetchStatus ?? this.fetchStatus,
     detailsStatus: detailsStatus ?? this.detailsStatus,
     cancel: cancel ?? this.cancel,
+    create: create ?? this.create,
   );
 }

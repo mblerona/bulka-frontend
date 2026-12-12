@@ -4,7 +4,8 @@ sealed class ReservationsEvent {
   const ReservationsEvent();
 }
 
-/// A Tourist books [listing] from the Booking Request screen.
+/// A booking made on this device only (sample data and tests). The app's
+/// Booking Request screen books on the backend ([BookingCreateRequested]).
 final class ReservationRequested extends ReservationsEvent {
   const ReservationRequested({
     required this.listing,
@@ -23,6 +24,31 @@ final class ReservationRequested extends ReservationsEvent {
   final String guestName;
   final DateTime startDate;
   final DateTime endDate;
+  final int guestCount;
+}
+
+/// The Tourist books one item of a backend listing from the Booking
+/// Request screen (`POST /api/bookings/itemized`). How it went is in
+/// [ReservationsState.create].
+final class BookingCreateRequested extends ReservationsEvent {
+  const BookingCreateRequested({
+    required this.listingId,
+    required this.listingItemId,
+    required this.userId,
+    required this.arrivalDate,
+    required this.departureDate,
+    required this.guestCount,
+  });
+
+  final String listingId;
+
+  /// The accommodation item being booked (`PublicListing.bookableItem`).
+  final String listingItemId;
+
+  /// `AuthUser.id`: the new booking joins this account's bookings.
+  final String userId;
+  final DateTime arrivalDate;
+  final DateTime departureDate;
   final int guestCount;
 }
 

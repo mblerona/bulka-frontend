@@ -30,22 +30,29 @@ import 'package:bulka_frontend/widgets/xfile_image.dart';
 /// and a capacity stepper matching the Create Offer wizard's own
 /// guest-count row exactly.
 ///
-/// Only reachable for accommodation-category listings (gated in
-/// `ListingDetailsScreen` via `categoryRequiresPrice`) — the whole
-/// check-in/check-out + nightly-price model doesn't apply to non-nightly
-/// categories.
+/// Only reachable for listings with an accommodation item (gated in
+/// `ListingDetailsScreen`) — the whole check-in/check-out + nightly-price
+/// model doesn't apply to experiences. Submitting books that item on the
+/// backend (`POST /api/bookings/itemized`).
 class BookingRequestScreen extends StatefulWidget {
-  const BookingRequestScreen({super.key, required this.listing});
+  const BookingRequestScreen({
+    super.key,
+    required this.listing,
+    required this.listingItemId,
+  });
 
   final ProviderListing listing;
+
+  /// The accommodation item being booked (`PublicListing.bookableItem`).
+  final String listingItemId;
 
   @override
   State<BookingRequestScreen> createState() => _BookingRequestScreenState();
 }
 
 class _BookingRequestScreenState extends State<BookingRequestScreen> {
-  /// Set when this screen sends its booking, so the listener below only
-  /// reacts to the reservation this screen created.
+  /// Set while this screen's booking is being sent, so the listener below
+  /// only reacts to the booking this screen made.
   bool _submitted = false;
 
   DateTime? _startDate;
@@ -129,40 +136,51 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
       context.push(AppRoutes.login);
       return;
     }
-    _submitted = true;
+    setState(() => _submitted = true);
     context.read<ReservationsBloc>().add(
-      ReservationRequested(
-        listing: widget.listing,
-        guestId: user.id,
-        guestName: user.fullName,
-        startDate: _startDate!,
-        endDate: _endDate!,
+      BookingCreateRequested(
+        listingId: widget.listing.id,
+        listingItemId: widget.listingItemId,
+        userId: user.id,
+        arrivalDate: _startDate!,
+        departureDate: _endDate!,
         guestCount: _guestCount,
       ),
     );
   }
 
-  /// The booking was created: clear this tab (Home or Search) so coming
-  /// back to it doesn't show this form again, then show the confirmation
-  /// under Reservations.
-  void _handleReservationCreated(
-    BuildContext context,
-    ReservationsState state,
-  ) {
-    resetTabThenGo(
-      AppRoutes.listingTabRoot(context),
-      AppRoutes.reservationConfirmation(state.lastCreated!.id),
-    );
+  /// Created: clear this tab (Home or Search) so coming back to it doesn't
+  /// show this form again, then show the confirmation under Reservations
+  /// (or My Reservations, if the response had no booking id). Failed: say
+  /// why and let the Tourist try again.
+  void _handleBookingResult(BuildContext context, ReservationsState state) {
+    switch (state.create.status) {
+      case BookingCreateStatus.created:
+        final id = state.create.bookingId;
+        resetTabThenGo(
+          AppRoutes.listingTabRoot(context),
+          id == null
+              ? AppRoutes.reservations
+              : AppRoutes.reservationConfirmation(id),
+        );
+      case BookingCreateStatus.failed:
+        setState(() => _submitted = false);
+        final message = state.create.error?.message;
+        if (message == null) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(message)));
+      case BookingCreateStatus.idle || BookingCreateStatus.creating:
+        break;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<ReservationsBloc, ReservationsState>(
       listenWhen: (previous, current) =>
-          _submitted &&
-          current.lastCreated != null &&
-          current.lastCreated != previous.lastCreated,
-      listener: _handleReservationCreated,
+          _submitted && previous.create.status != current.create.status,
+      listener: _handleBookingResult,
       child: _buildScreen(context),
     );
   }
@@ -231,7 +249,9 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                       PrimaryButton(
                         label: AppStrings.detailsReserveButton,
                         backgroundColor: AppColors.agroGreen600,
-                        onPressed: _canSubmit ? _handleSubmit : null,
+                        onPressed: _canSubmit && !_submitted
+                            ? _handleSubmit
+                            : null,
                       ),
                     ],
                   ),

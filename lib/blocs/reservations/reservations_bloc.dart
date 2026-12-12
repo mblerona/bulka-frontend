@@ -12,9 +12,9 @@ part 'reservations_event.dart';
 part 'reservations_state.dart';
 
 /// Every reservation — the Tourist's bookings and the Provider's incoming
-/// requests. The Tourist's own bookings come from `GET /api/bookings`;
-/// booking in the app and the Provider's side are still local (mock data)
-/// until they move to the bookings API too.
+/// requests. The Tourist's own bookings come from `GET /api/bookings` and
+/// are made with `POST /api/bookings/itemized`; the Provider's side is
+/// still local (mock data) until it moves to the bookings API too.
 class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
   ReservationsBloc({List<Reservation>? initialReservations, Dio? dio})
     : _dio = dio ?? ApiClient.instance.dio,
@@ -22,6 +22,7 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
     on<MyBookingsRequested>(_onMyBookingsRequested);
     on<BookingDetailsRequested>(_onBookingDetailsRequested);
     on<BookingCancelRequested>(_onCancelRequested);
+    on<BookingCreateRequested>(_onBookingCreateRequested);
     on<ReservationRequested>(_onReservationRequested);
     on<ReservationAccepted>(
       (event, emit) =>
@@ -58,6 +59,7 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
         cancel: state.fetchedFor == event.userId
             ? state.cancel
             : const BookingCancel(),
+        create: state.create,
       ),
     );
     try {
@@ -102,6 +104,7 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
           id: BookingsLoadStatus.loading,
         },
         cancel: sameAccount ? state.cancel : const BookingCancel(),
+        create: state.create,
       ),
     );
     final request = _latestRequest;
@@ -188,6 +191,108 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
     if (booking == null) return;
     add(BookingDetailsRequested(id, userId: event.userId));
   }
+
+  /// Books on the backend. The response isn't known yet: if it is the
+  /// booking, it's added to the Tourist's bookings straight away;
+  /// otherwise only its id is kept and the confirmation loads it
+  /// (`GET /api/bookings/{id}`). Ignored while a booking is being made.
+  Future<void> _onBookingCreateRequested(
+    BookingCreateRequested event,
+    Emitter<ReservationsState> emit,
+  ) async {
+    if (state.create.status == BookingCreateStatus.creating) return;
+    emit(
+      state.copyWith(
+        create: const BookingCreate(status: BookingCreateStatus.creating),
+      ),
+    );
+    final Object? data;
+    try {
+      data = await _send(
+        () => _dio.post<Object?>(
+          '/api/bookings/itemized',
+          data: {
+            'listingId': event.listingId,
+            'selections': [
+              {
+                'listingItemId': event.listingItemId,
+                'participantCount': event.guestCount,
+                'unitCount': 1,
+                'arrivalDate': _apiDate(event.arrivalDate),
+                'departureDate': _apiDate(event.departureDate),
+                'experienceSlotId': null,
+                'adultCount': event.guestCount,
+                'childCount': 0,
+                'seniorCount': 0,
+                'studentCount': 0,
+              },
+            ],
+            // TODO: the backend requires quoteFingerprint, so booking fails
+            // until this is sent. Call /api/itemized-listings/{slug}/quote
+            // with the same selection first (on Booking Request, before
+            // "Резервирај") and send the fingerprint it returns here.
+            'quoteFingerprint': null,
+            // Not used by the app yet: no Turnstile or coupons.
+            'turnstileToken': null,
+            'couponCode': null,
+          },
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          create: BookingCreate(status: BookingCreateStatus.failed, error: e),
+        ),
+      );
+      return;
+    }
+    final booking = data is Map<String, dynamic>
+        ? Reservation.fromBookingJson(data)
+        : null;
+    final id = booking?.id ?? _createdBookingId(data);
+    final sameAccount = state.fetchedFor == event.userId;
+    emit(
+      ReservationsState(
+        state.reservations,
+        lastCreated: booking ?? state.lastCreated,
+        fetched: [
+          ?booking,
+          if (sameAccount) ...state.fetched.where((r) => r.id != id),
+        ],
+        fetchedFor: event.userId,
+        fetchStatus: sameAccount
+            ? state.fetchStatus
+            : BookingsLoadStatus.initial,
+        detailsStatus: {
+          if (sameAccount) ...state.detailsStatus,
+          if (booking != null) booking.id: BookingsLoadStatus.loaded,
+        },
+        cancel: sameAccount ? state.cancel : const BookingCancel(),
+        create: BookingCreate(
+          status: BookingCreateStatus.created,
+          bookingId: id,
+        ),
+      ),
+    );
+  }
+
+  /// The new booking's id from a response that isn't a whole booking.
+  static String? _createdBookingId(Object? data) {
+    if (data is String && data.isNotEmpty) return data;
+    if (data is Map<String, dynamic>) {
+      for (final key in const ['id', 'bookingId']) {
+        final value = data[key];
+        if (value is String && value.isNotEmpty) return value;
+      }
+    }
+    return null;
+  }
+
+  /// `yyyy-MM-dd`, as the bookings API takes dates.
+  static String _apiDate(DateTime date) =>
+      '${date.year.toString().padLeft(4, '0')}-'
+      '${date.month.toString().padLeft(2, '0')}-'
+      '${date.day.toString().padLeft(2, '0')}';
 
   /// The envelope's `data` for a signed-in GET to [path].
   Future<Object?> _getData(String path) => _send(() => _dio.get<Object?>(path));

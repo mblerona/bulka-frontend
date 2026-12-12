@@ -359,6 +359,108 @@ void main() {
         );
       });
 
+      group('booking on the backend', () {
+        const createPath = '/api/bookings/itemized';
+        late _FakeAdapter adapter;
+
+        ReservationsBloc createBloc((int, Object) response) {
+          adapter = _FakeAdapter({createPath: response});
+          return ReservationsBloc(
+            initialReservations: const [],
+            dio: Dio(BaseOptions(baseUrl: 'https://test'))
+              ..httpClientAdapter = adapter,
+          );
+        }
+
+        void book(ReservationsBloc bloc) => bloc.add(
+          BookingCreateRequested(
+            listingId: 'l1',
+            listingItemId: 'item-1',
+            userId: 'u1',
+            arrivalDate: DateTime(2027, 5, 1),
+            departureDate: DateTime(2027, 5, 4),
+            guestCount: 3,
+          ),
+        );
+
+        blocTest<ReservationsBloc, ReservationsState>(
+          'posts the listing item, nights and guests, and keeps the booking',
+          build: () => createBloc((
+            200,
+            {'success': true, 'data': booking('new', 'Pending')},
+          )),
+          act: book,
+          wait: const Duration(milliseconds: 50),
+          verify: (bloc) {
+            final post = adapter.requests.single;
+            expect(post.method, 'POST');
+            expect(post.path, createPath);
+            expect(post.data, {
+              'listingId': 'l1',
+              'selections': [
+                {
+                  'listingItemId': 'item-1',
+                  'participantCount': 3,
+                  'unitCount': 1,
+                  'arrivalDate': '2027-05-01',
+                  'departureDate': '2027-05-04',
+                  'experienceSlotId': null,
+                  'adultCount': 3,
+                  'childCount': 0,
+                  'seniorCount': 0,
+                  'studentCount': 0,
+                },
+              ],
+              'quoteFingerprint': null,
+              'turnstileToken': null,
+              'couponCode': null,
+            });
+            expect(bloc.state.create.status, BookingCreateStatus.created);
+            expect(bloc.state.create.bookingId, 'new');
+            expect(bloc.state.lastCreated?.id, 'new');
+            expect(bloc.state.forGuest('u1').map((r) => r.id), ['new']);
+          },
+        );
+
+        blocTest<ReservationsBloc, ReservationsState>(
+          'keeps just the id when the response isn\'t a whole booking',
+          build: () => createBloc((
+            200,
+            {
+              'success': true,
+              'data': {'bookingId': 'new'},
+            },
+          )),
+          act: book,
+          wait: const Duration(milliseconds: 50),
+          verify: (bloc) {
+            expect(bloc.state.create.status, BookingCreateStatus.created);
+            expect(bloc.state.create.bookingId, 'new');
+            expect(bloc.state.byId('new'), isNull);
+          },
+        );
+
+        blocTest<ReservationsBloc, ReservationsState>(
+          'a refused booking says why and adds nothing',
+          build: () => createBloc((
+            400,
+            {
+              'success': false,
+              'errors': [
+                {'code': 'BOOKING_DATES_UNAVAILABLE'},
+              ],
+            },
+          )),
+          act: book,
+          wait: const Duration(milliseconds: 50),
+          verify: (bloc) {
+            expect(bloc.state.create.status, BookingCreateStatus.failed);
+            expect(bloc.state.create.error, isNotNull);
+            expect(bloc.state.forGuest('u1'), isEmpty);
+          },
+        );
+      });
+
       blocTest<ReservationsBloc, ReservationsState>(
         'signing in as someone else drops the previous account\'s bookings',
         build: () => withBackend({

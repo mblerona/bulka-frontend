@@ -343,11 +343,15 @@ List<RouteBase> _listingRoutes() => [
         builder: (context, state) => PublicListingLoader(
           slug: state.pathParameters['listingSlug']!,
           builder: (context, listing) {
-            // Booking (still local) only books nights for now.
+            // The booking form only books nights for now.
             final bookable = listing.toBookingListing();
-            return bookable == null
+            final item = listing.bookableItem;
+            return bookable == null || item == null
                 ? const RouteNotFoundScreen()
-                : BookingRequestScreen(listing: bookable);
+                : BookingRequestScreen(
+                    listing: bookable,
+                    listingItemId: item.id,
+                  );
           },
         ),
       ),
