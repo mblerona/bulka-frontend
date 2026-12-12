@@ -18,6 +18,9 @@ String? translateApiError(ApiError error) {
       return AppStrings.apiErrorVerificationCodeInvalid;
     case 'AUTH_EMAIL_NOT_VERIFIED':
       return AppStrings.apiErrorEmailNotVerified;
+    // A booking's quote: some picked night isn't open, or is full.
+    case 'BOOKING_CAPACITY_EXCEEDED':
+      return AppStrings.bookingDatesUnavailableError;
     case 'VALIDATION_REQUIRED':
       return _requiredMessage(field);
     case 'VALIDATION_INVALID':

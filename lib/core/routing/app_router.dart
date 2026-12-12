@@ -350,6 +350,7 @@ List<RouteBase> _listingRoutes() => [
                 ? const RouteNotFoundScreen()
                 : BookingRequestScreen(
                     listing: bookable,
+                    listingSlug: listing.slug,
                     listingItemId: item.id,
                   );
           },

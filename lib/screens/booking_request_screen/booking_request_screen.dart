@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
+import 'package:bulka_frontend/blocs/listing_availability/listing_availability_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
-import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
-import 'package:bulka_frontend/blocs/availability/availability_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bulka_frontend/core/constants/app_colors.dart';
@@ -11,8 +10,8 @@ import 'package:bulka_frontend/core/constants/app_strings.dart';
 import 'package:bulka_frontend/core/routing/app_router.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/models/availability_status.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
+import 'package:bulka_frontend/widgets/date_range_picker_theme.dart';
 import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/xfile_image.dart';
@@ -33,15 +32,41 @@ import 'package:bulka_frontend/widgets/xfile_image.dart';
 /// Only reachable for listings with an accommodation item (gated in
 /// `ListingDetailsScreen`) — the whole check-in/check-out + nightly-price
 /// model doesn't apply to experiences. Submitting books that item on the
-/// backend (`POST /api/bookings/itemized`).
+/// backend: quoted first, then `POST /api/bookings/itemized`.
+/// Whether the date picker lets [day] be picked, given the item's [open]
+/// nights and the check-in day picked so far ([start]). Check-in: an open
+/// night. Check-out: a later day whose nights in between are all open (the
+/// check-out day itself needn't be).
+bool isBookableDay(Set<DateTime> open, DateTime day, DateTime? start) {
+  final date = DateUtils.dateOnly(day);
+  if (start != null && date.isAfter(start)) {
+    return allNightsOpen(open, DateUtils.dateOnly(start), date);
+  }
+  return open.contains(date);
+}
+
+/// Every night from [start] up to (not including) [end] is open.
+bool allNightsOpen(Set<DateTime> open, DateTime start, DateTime end) {
+  for (
+    var day = start;
+    day.isBefore(end);
+    day = DateUtils.addDaysToDate(day, 1)
+  ) {
+    if (!open.contains(day)) return false;
+  }
+  return true;
+}
+
 class BookingRequestScreen extends StatefulWidget {
   const BookingRequestScreen({
     super.key,
     required this.listing,
+    required this.listingSlug,
     required this.listingItemId,
   });
 
   final ProviderListing listing;
+  final String listingSlug;
 
   /// The accommodation item being booked (`PublicListing.bookableItem`).
   final String listingItemId;
@@ -66,57 +91,63 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
   bool get _canSubmit =>
       _startDate != null && _endDate != null && _dateError == null;
 
-  /// Reuses `AvailabilityState.statusFor` (also behind the Provider
-  /// Availability Calendar) day-by-day over the picked range — no separate
-  /// availability logic exists here.
-  bool _hasUnavailableDay(DateTime start, DateTime end) {
-    final availability = context.read<AvailabilityBloc>().state;
-    final listings = context.read<ListingsBloc>().state;
-    final reservations = context.read<ReservationsBloc>().state;
-    for (
-      var day = start;
-      day.isBefore(end);
-      day = day.add(const Duration(days: 1))
-    ) {
-      final status = availability.statusFor(
-        widget.listing.id,
-        day,
-        listings: listings,
-        reservations: reservations,
-      );
-      if (status != AvailabilityStatus.available) {
-        return true;
-      }
-    }
-    return false;
+  @override
+  void initState() {
+    super.initState();
+    // Asked every time: nights fill up.
+    context.read<ListingAvailabilityBloc>().add(
+      ListingAvailabilityRequested(widget.listingSlug),
+    );
   }
 
-  Future<void> _pickDates() async {
-    final now = DateTime.now();
-    final initialRange = _startDate != null && _endDate != null
-        ? DateTimeRange(start: _startDate!, end: _endDate!)
+  /// The open nights of the item being booked, or null while they load
+  /// (or if loading failed: then any dates can be picked, and the quote
+  /// says if they aren't open).
+  Set<DateTime>? _openNights(ListingAvailabilityState state) =>
+      state.openNightsFor(widget.listingSlug, widget.listingItemId);
+
+  Future<void> _pickDates(Set<DateTime>? open) async {
+    final today = DateUtils.dateOnly(DateTime.now());
+    // Shown again only if it still fits the open nights (the picker
+    // refuses an initial range its rule doesn't allow).
+    final shown = _startDate, shownEnd = _endDate;
+    final initialRange =
+        shown != null &&
+            shownEnd != null &&
+            shownEnd.isAfter(shown) &&
+            (open == null ||
+                (isBookableDay(open, shown, shown) &&
+                    isBookableDay(open, shownEnd, shown)))
+        ? DateTimeRange(start: shown, end: shownEnd)
         : null;
+    // The day after the last open night can still be a check-out day.
+    final lastOpen = open == null || open.isEmpty
+        ? null
+        : open.reduce((a, b) => a.isAfter(b) ? a : b);
+    final lastDate = lastOpen == null
+        ? today.add(const Duration(days: 730))
+        : DateUtils.addDaysToDate(lastOpen, 1);
     final picked = await showDateRangePicker(
       context: context,
-      firstDate: DateTime(now.year, now.month, now.day),
-      lastDate: now.add(const Duration(days: 730)),
+      firstDate: today,
+      lastDate: initialRange != null && initialRange.end.isAfter(lastDate)
+          ? initialRange.end
+          : lastDate,
       initialDateRange: initialRange,
-      builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: Theme.of(context).colorScheme.copyWith(
-            primary: AppColors.agroForest950,
-            onPrimary: AppColors.white,
-            onSurface: AppColors.agroForest950,
-          ),
-        ),
-        child: child!,
-      ),
+      selectableDayPredicate: open == null
+          ? null
+          : (day, start, _) => isBookableDay(open, day, start),
+      builder: dateRangePickerTheme,
     );
     if (picked == null) return;
+    final start = DateUtils.dateOnly(picked.start);
+    final end = DateUtils.dateOnly(picked.end);
     setState(() {
-      _startDate = picked.start;
-      _endDate = picked.end;
-      _dateError = _hasUnavailableDay(picked.start, picked.end)
+      _startDate = start;
+      _endDate = end;
+      _dateError =
+          !end.isAfter(start) ||
+              (open != null && !allNightsOpen(open, start, end))
           ? AppStrings.bookingDatesUnavailableError
           : null;
     });
@@ -140,6 +171,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
     context.read<ReservationsBloc>().add(
       BookingCreateRequested(
         listingId: widget.listing.id,
+        listingSlug: widget.listingSlug,
         listingItemId: widget.listingItemId,
         userId: user.id,
         arrivalDate: _startDate!,
@@ -216,12 +248,13 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                     children: [
                       _ListingSummaryRow(listing: listing),
                       const SizedBox(height: AppDimensions.wizardContentGap),
-                      _SelectBox(
-                        label: AppStrings.filtersDateLabel,
+                      _DateField(
+                        slug: widget.listingSlug,
+                        openNights: _openNights,
                         value: _startDate != null && _endDate != null
                             ? formatDateRange(_startDate!, _endDate!)
                             : AppStrings.filtersDatePlaceholder,
-                        onTap: _pickDates,
+                        onPick: _pickDates,
                       ),
                       if (_dateError != null) ...[
                         const SizedBox(
@@ -323,6 +356,53 @@ class _ListingSummaryRow extends StatelessWidget {
   }
 }
 
+/// The dates field. Waits for the open nights before it can be tapped,
+/// and says so when the item has none.
+class _DateField extends StatelessWidget {
+  const _DateField({
+    required this.slug,
+    required this.openNights,
+    required this.value,
+    required this.onPick,
+  });
+
+  final String slug;
+  final Set<DateTime>? Function(ListingAvailabilityState) openNights;
+  final String value;
+  final void Function(Set<DateTime>? open) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = context.watch<ListingAvailabilityBloc>().state;
+    final status = state.statusFor(slug);
+    final open = openNights(state);
+    final waiting = open == null && status != ListingAvailabilityStatus.failed;
+    final none = open != null && open.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _SelectBox(
+          label: AppStrings.filtersDateLabel,
+          value: value,
+          onTap: waiting || none ? null : () => onPick(open),
+        ),
+        if (none) ...[
+          const SizedBox(height: AppDimensions.filtersFieldHeadingGap),
+          Text(
+            AppStrings.bookingNoOpenNights,
+            style: const TextStyle(
+              fontWeight: FontWeight.w400,
+              fontSize: AppDimensions.dsFieldLabelFontSize,
+              color: AppColors.settingsDangerColor,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _SelectBox extends StatelessWidget {
   const _SelectBox({
     required this.label,
@@ -332,7 +412,9 @@ class _SelectBox extends StatelessWidget {
 
   final String label;
   final String value;
-  final VoidCallback onTap;
+
+  /// Null while it can't be used.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {

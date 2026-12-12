@@ -121,8 +121,16 @@ class FakeBackendAdapter implements HttpClientAdapter {
     '/api/regions': {
       'success': true,
       'data': [
+        // All 8, like the real backend: together they're taller than a
+        // bottom sheet may be.
         {'id': 'r1', 'name': 'Пелагониски Регион'},
         {'id': 'r2', 'name': 'Југоисточен Регион'},
+        {'id': 'r3', 'name': 'Скопски Регион'},
+        {'id': 'r4', 'name': 'Југозападен Регион'},
+        {'id': 'r5', 'name': 'Вардарски Регион'},
+        {'id': 'r6', 'name': 'Источен Регион'},
+        {'id': 'r7', 'name': 'Полошки Регион'},
+        {'id': 'r8', 'name': 'Североисточен Регион'},
       ],
     },
     '/api/listings': {

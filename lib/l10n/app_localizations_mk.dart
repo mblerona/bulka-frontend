@@ -1303,6 +1303,10 @@ class AppLocalizationsMk extends AppLocalizations {
       'Избраните датуми не се достапни за оваа понуда.';
 
   @override
+  String get bookingNoOpenNights =>
+      'Оваа понуда моментално нема слободни ноќи.';
+
+  @override
   String get bookingRequestSentHeading =>
       'Барањето за резервација е испратено!';
 

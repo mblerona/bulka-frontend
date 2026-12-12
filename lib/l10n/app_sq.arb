@@ -413,6 +413,7 @@
   "resultsLoadMore": "Shfaq më shumë",
   "reservationFlowTitle": "Rezervimi",
   "bookingDatesUnavailableError": "Datat e zgjedhura nuk janë të lira për këtë ofertë.",
+  "bookingNoOpenNights": "Kjo ofertë nuk ka net të lira për momentin.",
   "bookingRequestSentHeading": "Kërkesa për rezervim u dërgua!",
   "bookingRequestSentSubtitle": "Do të merrni një email sapo ofruesi ta konfirmojë rezervimin tuaj.",
   "tripDetailsHeading": "Detajet e qëndrimit",

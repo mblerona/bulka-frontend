@@ -192,7 +192,9 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
     add(BookingDetailsRequested(id, userId: event.userId));
   }
 
-  /// Books on the backend. The response isn't known yet: if it is the
+  /// Books on the backend: gets a quote for the selection
+  /// (`POST /api/itemized-listings/{slug}/quote`), then books it with the
+  /// quote's `quoteFingerprint`. The booking response isn't known yet: if it is the
   /// booking, it's added to the Tourist's bookings straight away;
   /// otherwise only its id is kept and the confirmation loads it
   /// (`GET /api/bookings/{id}`). Ignored while a booking is being made.
@@ -206,32 +208,47 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
         create: const BookingCreate(status: BookingCreateStatus.creating),
       ),
     );
+    // The same selection is priced first (the quote) and then booked.
+    final selections = [
+      {
+        'listingItemId': event.listingItemId,
+        'participantCount': event.guestCount,
+        // Null: the backend takes the item's own unit count. 1 is refused
+        // for shared accommodation ("select one item per unit").
+        'unitCount': null,
+        'arrivalDate': _apiDate(event.arrivalDate),
+        'departureDate': _apiDate(event.departureDate),
+        'experienceSlotId': null,
+        'adultCount': event.guestCount,
+        'childCount': 0,
+        'seniorCount': 0,
+        'studentCount': 0,
+      },
+    ];
     final Object? data;
     try {
+      final quote = await _send(
+        () => _dio.post<Object?>(
+          '/api/itemized-listings/'
+          '${Uri.encodeComponent(event.listingSlug)}/quote',
+          data: {'selections': selections, 'couponCode': null},
+        ),
+      );
+      final fingerprint = quote is Map<String, dynamic>
+          ? quote['quoteFingerprint']
+          : null;
+      if (fingerprint is! String || fingerprint.isEmpty) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
       data = await _send(
         () => _dio.post<Object?>(
           '/api/bookings/itemized',
           data: {
             'listingId': event.listingId,
-            'selections': [
-              {
-                'listingItemId': event.listingItemId,
-                'participantCount': event.guestCount,
-                'unitCount': 1,
-                'arrivalDate': _apiDate(event.arrivalDate),
-                'departureDate': _apiDate(event.departureDate),
-                'experienceSlotId': null,
-                'adultCount': event.guestCount,
-                'childCount': 0,
-                'seniorCount': 0,
-                'studentCount': 0,
-              },
-            ],
-            // TODO: the backend requires quoteFingerprint, so booking fails
-            // until this is sent. Call /api/itemized-listings/{slug}/quote
-            // with the same selection first (on Booking Request, before
-            // "Резервирај") and send the fingerprint it returns here.
-            'quoteFingerprint': null,
+            'selections': selections,
+            // Ties the booking to the price the quote gave; the backend
+            // refuses a booking without one (BOOKING_QUOTE_REQUIRED).
+            'quoteFingerprint': fingerprint,
             // Not used by the app yet: no Turnstile or coupons.
             'turnstileToken': null,
             'couponCode': null,

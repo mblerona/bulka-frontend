@@ -1304,6 +1304,10 @@ class AppLocalizationsSq extends AppLocalizations {
       'Datat e zgjedhura nuk janë të lira për këtë ofertë.';
 
   @override
+  String get bookingNoOpenNights =>
+      'Kjo ofertë nuk ka net të lira për momentin.';
+
+  @override
   String get bookingRequestSentHeading => 'Kërkesa për rezervim u dërgua!';
 
   @override

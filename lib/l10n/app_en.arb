@@ -413,6 +413,7 @@
   "resultsLoadMore": "Show more",
   "reservationFlowTitle": "Reservation",
   "bookingDatesUnavailableError": "The selected dates aren't available for this offer.",
+  "bookingNoOpenNights": "This offer has no open nights right now.",
   "bookingRequestSentHeading": "Your reservation request has been sent!",
   "bookingRequestSentSubtitle": "You'll get an email as soon as the provider confirms your reservation.",
   "tripDetailsHeading": "Stay details",

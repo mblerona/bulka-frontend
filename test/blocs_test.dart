@@ -360,11 +360,22 @@ void main() {
       });
 
       group('booking on the backend', () {
+        const quotePath = '/api/itemized-listings/farm/quote';
         const createPath = '/api/bookings/itemized';
+        const quoted = (
+          200,
+          {
+            'success': true,
+            'data': {'totalAmount': 2000, 'quoteFingerprint': 'FP1'},
+          },
+        );
         late _FakeAdapter adapter;
 
-        ReservationsBloc createBloc((int, Object) response) {
-          adapter = _FakeAdapter({createPath: response});
+        ReservationsBloc createBloc(
+          (int, Object) response, {
+          (int, Object) quote = quoted,
+        }) {
+          adapter = _FakeAdapter({quotePath: quote, createPath: response});
           return ReservationsBloc(
             initialReservations: const [],
             dio: Dio(BaseOptions(baseUrl: 'https://test'))
@@ -375,6 +386,7 @@ void main() {
         void book(ReservationsBloc bloc) => bloc.add(
           BookingCreateRequested(
             listingId: 'l1',
+            listingSlug: 'farm',
             listingItemId: 'item-1',
             userId: 'u1',
             arrivalDate: DateTime(2027, 5, 1),
@@ -384,7 +396,8 @@ void main() {
         );
 
         blocTest<ReservationsBloc, ReservationsState>(
-          'posts the listing item, nights and guests, and keeps the booking',
+          'quotes the selection, books it with the quote\'s fingerprint, '
+          'and keeps the booking',
           build: () => createBloc((
             200,
             {'success': true, 'data': booking('new', 'Pending')},
@@ -392,26 +405,33 @@ void main() {
           act: book,
           wait: const Duration(milliseconds: 50),
           verify: (bloc) {
-            final post = adapter.requests.single;
+            final selections = [
+              {
+                'listingItemId': 'item-1',
+                'participantCount': 3,
+                'unitCount': null,
+                'arrivalDate': '2027-05-01',
+                'departureDate': '2027-05-04',
+                'experienceSlotId': null,
+                'adultCount': 3,
+                'childCount': 0,
+                'seniorCount': 0,
+                'studentCount': 0,
+              },
+            ];
+            expect(adapter.requests.map((r) => r.path), [
+              quotePath,
+              createPath,
+            ]);
+            final quote = adapter.requests.first;
+            expect(quote.method, 'POST');
+            expect(quote.data, {'selections': selections, 'couponCode': null});
+            final post = adapter.requests.last;
             expect(post.method, 'POST');
-            expect(post.path, createPath);
             expect(post.data, {
               'listingId': 'l1',
-              'selections': [
-                {
-                  'listingItemId': 'item-1',
-                  'participantCount': 3,
-                  'unitCount': 1,
-                  'arrivalDate': '2027-05-01',
-                  'departureDate': '2027-05-04',
-                  'experienceSlotId': null,
-                  'adultCount': 3,
-                  'childCount': 0,
-                  'seniorCount': 0,
-                  'studentCount': 0,
-                },
-              ],
-              'quoteFingerprint': null,
+              'selections': selections,
+              'quoteFingerprint': 'FP1',
               'turnstileToken': null,
               'couponCode': null,
             });
@@ -437,6 +457,30 @@ void main() {
             expect(bloc.state.create.status, BookingCreateStatus.created);
             expect(bloc.state.create.bookingId, 'new');
             expect(bloc.state.byId('new'), isNull);
+          },
+        );
+
+        blocTest<ReservationsBloc, ReservationsState>(
+          'a refused quote (e.g. nights not open) doesn\'t book',
+          build: () => createBloc(
+            (200, {'success': true, 'data': booking('new', 'Pending')}),
+            quote: (
+              409,
+              {
+                'success': false,
+                'errors': [
+                  {'code': 'BOOKING_CAPACITY_EXCEEDED', 'field': 'selections'},
+                ],
+              },
+            ),
+          ),
+          act: book,
+          wait: const Duration(milliseconds: 50),
+          verify: (bloc) {
+            expect(adapter.requests.map((r) => r.path), [quotePath]);
+            expect(bloc.state.create.status, BookingCreateStatus.failed);
+            expect(bloc.state.create.error, isNotNull);
+            expect(bloc.state.forGuest('u1'), isEmpty);
           },
         );
 

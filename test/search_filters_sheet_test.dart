@@ -137,4 +137,57 @@ void main() {
     expect(applied?.children, 1);
     expect(applied?.adults, 1);
   });
+
+  testWidgets('the region list scrolls instead of overflowing', (tester) async {
+    await usePhoneScreen(tester);
+    ListingSearchFilter? applied;
+    await tester.pumpWidget(
+      AppBlocProviders(
+        initialLocale: const Locale('mk'),
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () async {
+                  applied = await showModalBottomSheet<ListingSearchFilter>(
+                    context: context,
+                    isScrollControlled: true,
+                    builder: (_) => SearchFiltersSheet(
+                      initialFilter: ListingSearchFilter(),
+                    ),
+                  );
+                },
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    // The location field shows "Сите локации" until a region is picked.
+    await tester.tap(find.text('Сите локации'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    // All 8 regions (test_helpers.dart) don't fit; the last is reached by
+    // scrolling, and picking it works.
+    final last = find.text('Североисточен Регион');
+    await tester.scrollUntilVisible(
+      last,
+      100,
+      // The region list (opened last), not the filters sheet behind it.
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(last);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.textContaining('Прикажи').last);
+    await tester.pumpAndSettle();
+    expect(applied?.regionId, 'r8');
+  });
 }

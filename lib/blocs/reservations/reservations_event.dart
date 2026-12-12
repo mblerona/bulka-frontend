@@ -28,11 +28,12 @@ final class ReservationRequested extends ReservationsEvent {
 }
 
 /// The Tourist books one item of a backend listing from the Booking
-/// Request screen (`POST /api/bookings/itemized`). How it went is in
-/// [ReservationsState.create].
+/// Request screen: quoted, then booked (`POST /api/bookings/itemized`).
+/// How it went is in [ReservationsState.create].
 final class BookingCreateRequested extends ReservationsEvent {
   const BookingCreateRequested({
     required this.listingId,
+    required this.listingSlug,
     required this.listingItemId,
     required this.userId,
     required this.arrivalDate,
@@ -41,6 +42,9 @@ final class BookingCreateRequested extends ReservationsEvent {
   });
 
   final String listingId;
+
+  /// For the quote (`/api/itemized-listings/{slug}/quote`).
+  final String listingSlug;
 
   /// The accommodation item being booked (`PublicListing.bookableItem`).
   final String listingItemId;

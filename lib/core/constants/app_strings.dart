@@ -492,6 +492,7 @@ class AppStrings {
   static String get reservationFlowTitle => _s.reservationFlowTitle;
   static String get bookingDatesUnavailableError =>
       _s.bookingDatesUnavailableError;
+  static String get bookingNoOpenNights => _s.bookingNoOpenNights;
   static String get bookingRequestSentHeading => _s.bookingRequestSentHeading;
   static String get bookingRequestSentSubtitle => _s.bookingRequestSentSubtitle;
   static String get tripDetailsHeading => _s.tripDetailsHeading;

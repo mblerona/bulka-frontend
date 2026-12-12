@@ -2578,6 +2578,12 @@ abstract class AppLocalizations {
   /// **'Избраните датуми не се достапни за оваа понуда.'**
   String get bookingDatesUnavailableError;
 
+  /// No description provided for @bookingNoOpenNights.
+  ///
+  /// In mk, this message translates to:
+  /// **'Оваа понуда моментално нема слободни ноќи.'**
+  String get bookingNoOpenNights;
+
   /// No description provided for @bookingRequestSentHeading.
   ///
   /// In mk, this message translates to:

@@ -417,6 +417,7 @@
   "resultsLoadMore": "Прикажи повеќе",
   "reservationFlowTitle": "Резервација",
   "bookingDatesUnavailableError": "Избраните датуми не се достапни за оваа понуда.",
+  "bookingNoOpenNights": "Оваа понуда моментално нема слободни ноќи.",
   "bookingRequestSentHeading": "Барањето за резервација е испратено!",
   "bookingRequestSentSubtitle": "Ќе добиете е-пошта штом понудувачот ја потврди вашата резервација.",
   "tripDetailsHeading": "Детали за престојот",

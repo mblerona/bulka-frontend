@@ -1300,6 +1300,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The selected dates aren\'t available for this offer.';
 
   @override
+  String get bookingNoOpenNights => 'This offer has no open nights right now.';
+
+  @override
   String get bookingRequestSentHeading =>
       'Your reservation request has been sent!';
 
