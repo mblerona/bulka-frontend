@@ -569,6 +569,10 @@ class AppLocalizationsMk extends AppLocalizations {
   String get settingsLanguageRowLabel => 'Изберете јазик';
 
   @override
+  String get settingsNotificationsSaveFailed =>
+      'Поставките за известувања не се зачувани. Обидете се повторно.';
+
+  @override
   String get settingsNotificationsLabel => 'Известувања';
 
   @override
@@ -598,6 +602,9 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get notificationsEmpty => 'Немате известувања.';
+
+  @override
+  String get notificationsDismissLabel => 'Отстрани го известувањето';
 
   @override
   String get notificationsMarkAllRead => 'Означи ги сите како прочитани';

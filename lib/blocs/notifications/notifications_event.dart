@@ -25,3 +25,10 @@ final class NotificationRead extends NotificationsEvent {
 
   final String notificationId;
 }
+
+/// The user swiped a notification away; archives it on the backend.
+final class NotificationDismissed extends NotificationsEvent {
+  const NotificationDismissed(this.notificationId);
+
+  final String notificationId;
+}

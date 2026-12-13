@@ -567,6 +567,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageRowLabel => 'Choose a language';
 
   @override
+  String get settingsNotificationsSaveFailed =>
+      'Your notification settings weren\'t saved. Please try again.';
+
+  @override
   String get settingsNotificationsLabel => 'Notifications';
 
   @override
@@ -596,6 +600,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notificationsEmpty => 'You don\'t have any notifications.';
+
+  @override
+  String get notificationsDismissLabel => 'Remove notification';
 
   @override
   String get notificationsMarkAllRead => 'Mark all as read';

@@ -7,6 +7,7 @@ import 'package:bulka_frontend/core/constants/app_dimensions.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
+import 'package:bulka_frontend/blocs/notification_preferences/notification_preferences_bloc.dart';
 import 'package:bulka_frontend/widgets/language_switch.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/secondary_button.dart';
@@ -19,7 +20,13 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  bool _notificationsEnabled = true;
+  @override
+  void initState() {
+    super.initState();
+    context.read<NotificationPreferencesBloc>().add(
+      const NotificationPreferencesRequested(),
+    );
+  }
 
   /// Logging out finishes in AuthBloc (backend + local tokens); the user
   /// doesn't have to wait for it.
@@ -30,6 +37,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final emailEnabled = context
+        .watch<NotificationPreferencesBloc>()
+        .state
+        .emailEnabled;
+    return BlocListener<
+      NotificationPreferencesBloc,
+      NotificationPreferencesState
+    >(
+      listenWhen: (before, now) => now.saveFailed && !before.saveFailed,
+      listener: (context, state) => ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(AppStrings.settingsNotificationsSaveFailed)),
+        ),
+      child: _buildScreen(context, emailEnabled),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context, bool? emailEnabled) {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
@@ -106,13 +132,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         _sectionHeading(AppStrings.settingsNotificationsLabel),
-                        _SettingsToggle(
-                          value: _notificationsEnabled,
-                          onChanged: (value) {
-                            setState(() => _notificationsEnabled = value);
-                            // TODO: persist the notifications preference
-                            // once a backend/settings store exists.
-                          },
+                        // Email notifications for every type (the backend
+                        // has no switch for in-app ones). Faded and
+                        // inactive until the settings load.
+                        Opacity(
+                          opacity: emailEnabled == null ? 0.4 : 1,
+                          child: _SettingsToggle(
+                            value: emailEnabled ?? false,
+                            onChanged: emailEnabled == null
+                                ? null
+                                : (value) => context
+                                      .read<NotificationPreferencesBloc>()
+                                      .add(EmailNotificationsToggled(value)),
+                          ),
                         ),
                       ],
                     ),
@@ -178,12 +210,15 @@ class _SettingsToggle extends StatelessWidget {
   const _SettingsToggle({required this.value, required this.onChanged});
 
   final bool value;
-  final ValueChanged<bool> onChanged;
+
+  /// Null: can't be changed (yet).
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
+    final onChanged = this.onChanged;
     return GestureDetector(
-      onTap: () => onChanged(!value),
+      onTap: onChanged == null ? null : () => onChanged(!value),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         width: AppDimensions.settingsToggleWidth,

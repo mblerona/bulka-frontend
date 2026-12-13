@@ -1144,6 +1144,12 @@ abstract class AppLocalizations {
   /// **'Изберете јазик'**
   String get settingsLanguageRowLabel;
 
+  /// No description provided for @settingsNotificationsSaveFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Поставките за известувања не се зачувани. Обидете се повторно.'**
+  String get settingsNotificationsSaveFailed;
+
   /// No description provided for @settingsNotificationsLabel.
   ///
   /// In mk, this message translates to:
@@ -1203,6 +1209,12 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Немате известувања.'**
   String get notificationsEmpty;
+
+  /// No description provided for @notificationsDismissLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Отстрани го известувањето'**
+  String get notificationsDismissLabel;
 
   /// No description provided for @notificationsMarkAllRead.
   ///

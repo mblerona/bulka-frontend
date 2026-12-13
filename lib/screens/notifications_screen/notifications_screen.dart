@@ -33,8 +33,12 @@ String? notificationTarget(NotificationItem notification, UserRole? role) {
         : AppRoutes.tickets;
   }
   if (about('booking') || about('reservation')) {
-    return role == UserRole.owner
-        ? AppRoutes.dashboard
+    if (role == UserRole.owner) return AppRoutes.dashboard;
+    // A Tourist's booking link (`/bookings/{id}`) opens that booking's
+    // details; without an id, My Reservations.
+    final i = lower.indexWhere((s) => s == 'bookings' || s == 'reservations');
+    return i >= 0 && i + 1 < segments.length
+        ? AppRoutes.reservationDetails(segments[i + 1])
         : AppRoutes.reservations;
   }
   return null;
@@ -150,9 +154,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           index--;
                         }
                         final notification = notifications[index];
-                        return _NotificationCard(
-                          notification: notification,
-                          onTap: () => _openNotification(notification),
+                        // Swipe left to remove (not in Figma). Put back by
+                        // the bloc if the backend refuses.
+                        return Dismissible(
+                          key: ValueKey(notification.id),
+                          direction: DismissDirection.endToStart,
+                          background: const _DismissBackground(),
+                          onDismissed: (_) => context
+                              .read<NotificationsBloc>()
+                              .add(NotificationDismissed(notification.id)),
+                          child: _NotificationCard(
+                            notification: notification,
+                            onTap: () => _openNotification(notification),
+                          ),
                         );
                       },
                     ),
@@ -184,6 +198,30 @@ class _MarkAllReadLink extends StatelessWidget {
             color: AppColors.agroGreen600,
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Behind a notification being swiped away.
+class _DismissBackground extends StatelessWidget {
+  const _DismissBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      alignment: Alignment.centerRight,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppDimensions.notificationsCardPadding,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.settingsDangerColor,
+        borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
+      ),
+      child: Icon(
+        Icons.delete_outline,
+        color: AppColors.white,
+        semanticLabel: AppStrings.notificationsDismissLabel,
       ),
     );
   }

@@ -12,6 +12,7 @@ import 'package:bulka_frontend/blocs/listing_availability/listing_availability_b
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
+import 'package:bulka_frontend/blocs/notification_preferences/notification_preferences_bloc.dart';
 import 'package:bulka_frontend/blocs/notifications/notifications_bloc.dart';
 import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
 import 'package:bulka_frontend/blocs/regions/regions_bloc.dart';
@@ -65,6 +66,7 @@ class AppBlocProviders extends StatelessWidget {
         BlocProvider(create: (_) => ChatBloc()),
         BlocProvider(create: (_) => FavoritesBloc()),
         BlocProvider(create: (_) => NotificationsBloc()),
+        BlocProvider(create: (_) => NotificationPreferencesBloc()),
         BlocProvider(create: (_) => SupportTicketsBloc()),
       ],
       child: child,

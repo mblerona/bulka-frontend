@@ -12,7 +12,10 @@ part 'notifications_state.dart';
 /// `GET /api/me/notifications` (dismissed ones are left out), and how many
 /// are unread, from `GET /api/me/notifications/unread-count`. Tapping one
 /// marks it read with `POST /api/me/notifications/{id}/read`, and "Mark all
-/// as read" uses `POST /api/me/notifications/read-all`.
+/// as read" uses `POST /api/me/notifications/read-all`, and swiping one
+/// away archives it with `DELETE /api/me/notifications/{id}` (the website
+/// calls it "archive"; archived ones come back as dismissed and are left
+/// out of the list).
 class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
   NotificationsBloc({Dio? dio})
     : _dio = dio ?? ApiClient.instance.dio,
@@ -21,6 +24,7 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     on<UnreadNotificationsCountRequested>(_onCountRequested);
     on<NotificationRead>(_onRead);
     on<AllNotificationsRead>(_onAllRead);
+    on<NotificationDismissed>(_onDismissed);
   }
 
   final Dio _dio;
@@ -100,6 +104,50 @@ class NotificationsBloc extends Bloc<NotificationsEvent, NotificationsState> {
     } on ApiException {
       if (list != _latestRequest) return;
       emit(_withRead(id, isRead: false));
+    }
+  }
+
+  /// Takes it off the list straight away, then tells the backend. If that
+  /// fails it's put back where it was (and the unread count with it).
+  Future<void> _onDismissed(
+    NotificationDismissed event,
+    Emitter<NotificationsState> emit,
+  ) async {
+    final id = event.notificationId;
+    final index = state.notifications.indexWhere((n) => n.id == id);
+    if (index < 0) return;
+    final removed = state.notifications[index];
+    final countBefore = state.serverUnreadCount;
+    final list = _latestRequest;
+    emit(
+      NotificationsState(
+        notifications: [
+          for (final n in state.notifications)
+            if (n.id != id) n,
+        ],
+        status: state.status,
+        serverUnreadCount: countBefore == null || removed.isRead
+            ? countBefore
+            : (countBefore > 0 ? countBefore - 1 : 0),
+      ),
+    );
+
+    try {
+      await _send(
+        () => _dio.delete('/api/me/notifications/${Uri.encodeComponent(id)}'),
+      );
+    } on ApiException {
+      // A reload since then already has the backend's version.
+      if (list != _latestRequest) return;
+      final notifications = [...state.notifications];
+      notifications.insert(index.clamp(0, notifications.length), removed);
+      emit(
+        NotificationsState(
+          notifications: notifications,
+          status: state.status,
+          serverUnreadCount: countBefore,
+        ),
+      );
     }
   }
 

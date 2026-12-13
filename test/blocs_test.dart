@@ -2289,6 +2289,50 @@ void main() {
       wait: const Duration(milliseconds: 50),
       expect: () => <Object>[],
     );
+
+    late _FakeAdapter dismissAdapter;
+    NotificationsBloc dismissing((int, Object) response) {
+      dismissAdapter = _FakeAdapter({'/api/me/notifications/a': response});
+      return NotificationsBloc(
+        dio: Dio(BaseOptions(baseUrl: 'https://test'))
+          ..httpClientAdapter = dismissAdapter,
+      );
+    }
+
+    blocTest<NotificationsBloc, NotificationsState>(
+      'swiping one away removes it and archives it on the backend',
+      build: () => dismissing((
+        200,
+        {'success': true, 'data': null, 'errors': <Object>[]},
+      )),
+      seed: () => seeded,
+      act: (bloc) => bloc.add(const NotificationDismissed('a')),
+      wait: const Duration(milliseconds: 50),
+      expect: () => [
+        isA<NotificationsState>()
+            .having((s) => s.notifications.map((n) => n.id), 'ids', ['b'])
+            .having((s) => s.unreadCount, 'unread', 0),
+      ],
+      verify: (_) {
+        final request = dismissAdapter.requests.single;
+        expect(request.method, 'DELETE');
+        expect(request.path, '/api/me/notifications/a');
+      },
+    );
+
+    blocTest<NotificationsBloc, NotificationsState>(
+      'if the backend refuses, it comes back where it was',
+      build: () => dismissing((500, const {})),
+      seed: () => seeded,
+      act: (bloc) => bloc.add(const NotificationDismissed('a')),
+      wait: const Duration(milliseconds: 50),
+      expect: () => [
+        isA<NotificationsState>().having((s) => s.unreadCount, 'unread', 0),
+        isA<NotificationsState>()
+            .having((s) => s.notifications.map((n) => n.id), 'ids', ['a', 'b'])
+            .having((s) => s.unreadCount, 'unread', 1),
+      ],
+    );
   });
 
   group('NotificationsBloc unread count', () {

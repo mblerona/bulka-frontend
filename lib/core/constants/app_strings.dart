@@ -231,6 +231,8 @@ class AppStrings {
   static String get settingsLanguageHeading => _s.settingsLanguageHeading;
   static String get settingsLanguageRowLabel => _s.settingsLanguageRowLabel;
   static String get settingsNotificationsLabel => _s.settingsNotificationsLabel;
+  static String get settingsNotificationsSaveFailed =>
+      _s.settingsNotificationsSaveFailed;
   static String get settingsPrivacyHeading => _s.settingsPrivacyHeading;
   static String get settingsPrivacyDescription => _s.settingsPrivacyDescription;
   static String get settingsDownloadDataButton => _s.settingsDownloadDataButton;
@@ -242,6 +244,7 @@ class AppStrings {
   static String get notificationsLoadFailed => _s.notificationsLoadFailed;
   static String get notificationsEmpty => _s.notificationsEmpty;
   static String get notificationsMarkAllRead => _s.notificationsMarkAllRead;
+  static String get notificationsDismissLabel => _s.notificationsDismissLabel;
   static String get timeJustNow => _s.timeJustNow;
   static String get timeMinutesSuffix => _s.timeMinutesSuffix;
   static String get timeHoursSuffix => _s.timeHoursSuffix;

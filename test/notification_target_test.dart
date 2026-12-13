@@ -16,10 +16,20 @@ NotificationItem _notification({String type = '', String? linkUrl}) =>
 
 void main() {
   group('notificationTarget', () {
-    test('a booking opens Reservations for a Tourist', () {
+    test('a booking opens its details for a Tourist', () {
       expect(
         notificationTarget(
-          _notification(type: 'Booking', linkUrl: '/bookings/b1'),
+          _notification(type: 'Booking', linkUrl: '/bookings/B1c2'),
+          UserRole.buyer,
+        ),
+        AppRoutes.reservationDetails('B1c2'),
+      );
+    });
+
+    test('a booking without an id opens Reservations for a Tourist', () {
+      expect(
+        notificationTarget(
+          _notification(type: 'BookingConfirmed', linkUrl: '/bookings'),
           UserRole.buyer,
         ),
         AppRoutes.reservations,

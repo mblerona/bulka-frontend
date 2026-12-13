@@ -569,6 +569,10 @@ class AppLocalizationsSq extends AppLocalizations {
   String get settingsLanguageRowLabel => 'Zgjidhni gjuhën';
 
   @override
+  String get settingsNotificationsSaveFailed =>
+      'Cilësimet e njoftimeve nuk u ruajtën. Provoni përsëri.';
+
+  @override
   String get settingsNotificationsLabel => 'Njoftimet';
 
   @override
@@ -598,6 +602,9 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get notificationsEmpty => 'Nuk keni njoftime.';
+
+  @override
+  String get notificationsDismissLabel => 'Hiq njoftimin';
 
   @override
   String get notificationsMarkAllRead => 'Shëno të gjitha si të lexuara';
