@@ -256,6 +256,10 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Јана Трајкова'), findsOneWidget);
+    // Confirmed, but the stay is over: the host records how it went.
+    expect(find.text('Стефан Ристов'), findsOneWidget);
+    expect(find.text(AppStrings.dashboardMarkCompletedButton), findsOneWidget);
+    expect(find.text(AppStrings.dashboardMarkNoShowButton), findsOneWidget);
     // The host's own listings: 2 published, 1 under review.
     expect(find.text('2'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);

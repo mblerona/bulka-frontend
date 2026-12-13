@@ -37,8 +37,70 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
   /// below); this just makes sure a second tap can't re-open the form and
   /// attempt a duplicate submission.
   void _handleRateGuest(Reservation reservation) {
-    if (_ratings.hasRating(reservation.id)) return;
+    final followUp = reservation.followUp;
+    if (followUp != null) {
+      if (!followUp.canRateGuest(DateTime.now())) return;
+    } else if (_ratings.hasRating(reservation.id)) {
+      return;
+    }
     context.push(AppRoutes.rateGuest(reservation.id));
+  }
+
+  Widget? _rateAction(Reservation reservation, DateTime now) {
+    final followUp = reservation.followUp;
+    if (followUp == null || followUp.canRateGuest(now)) {
+      return _RateGuestAction(onTap: () => _handleRateGuest(reservation));
+    }
+    if (!followUp.guestRated) return null;
+    return Text(
+      AppStrings.dashboardGuestRated,
+      style: const TextStyle(
+        fontWeight: FontWeight.w600,
+        fontSize: AppDimensions.dashboardReservationMetaFontSize,
+        color: AppColors.agroGreen700,
+      ),
+    );
+  }
+
+  /// "Заврши" / "Не се појави": final once recorded, so it asks first.
+  Future<void> _recordOutcome(
+    String bookingId, {
+    required bool completed,
+  }) async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          completed
+              ? AppStrings.outcomeCompletedDialogTitle
+              : AppStrings.outcomeNoShowDialogTitle,
+        ),
+        content: Text(AppStrings.outcomeDialogMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              AppStrings.cancelReservationDialogKeep,
+              style: const TextStyle(color: AppColors.agroForest950),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              AppStrings.outcomeDialogConfirm,
+              style: const TextStyle(
+                color: AppColors.agroForest950,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    context.read<ProviderBookingsBloc>().add(
+      ProviderBookingOutcomeRecorded(bookingId, completed: completed),
+    );
   }
 
   String? get _userId => context.read<AuthBloc>().state.user?.id;
@@ -112,7 +174,8 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
               .where(
                 (b) =>
                     b.status == ReservationStatus.accepted &&
-                    !b.endDate.isBefore(today),
+                    (!b.endDate.isBefore(today) ||
+                        (b.followUp?.awaitsOutcome(now) ?? false)),
               )
               .toList()
             ..sort((a, b) => a.startDate.compareTo(b.startDate)))
@@ -269,7 +332,31 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                           height: AppDimensions.dashboardSectionGap,
                         ),
                         for (var i = 0; i < confirmed.length; i++) ...[
-                          _ReservationCard(reservation: confirmed[i]),
+                          _ReservationCard(
+                            reservation: confirmed[i],
+                            // After the guest's time: how did it go?
+                            actions:
+                                (confirmed[i].followUp?.awaitsOutcome(now) ??
+                                    false)
+                                ? _PendingActions(
+                                    enabled: !provider.busy.contains(
+                                      confirmed[i].id,
+                                    ),
+                                    acceptLabel:
+                                        AppStrings.dashboardMarkCompletedButton,
+                                    rejectLabel:
+                                        AppStrings.dashboardMarkNoShowButton,
+                                    onAccept: () => _recordOutcome(
+                                      confirmed[i].id,
+                                      completed: true,
+                                    ),
+                                    onReject: () => _recordOutcome(
+                                      confirmed[i].id,
+                                      completed: false,
+                                    ),
+                                  )
+                                : null,
+                          ),
                           if (i != confirmed.length - 1)
                             const SizedBox(
                               height: AppDimensions.dashboardSectionGap,
@@ -284,18 +371,12 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                       for (var i = 0; i < completed.length; i++) ...[
                         _ReservationCard(
                           reservation: completed[i],
-                          // TODO: once a design exists for an "already
-                          // rated" state, show it here instead of the
-                          // still-tappable "Оцени гостин" for reservations
-                          // where `_ratings.hasRating(...)` is
-                          // already true (e.g. a rated indicator/"view
-                          // rating" action) — for now the button always
-                          // reads "Оцени гостин", but `_handleRateGuest`
-                          // safely refuses to reopen the form for one that
-                          // already has a rating.
-                          actions: _RateGuestAction(
-                            onTap: () => _handleRateGuest(completed[i]),
-                          ),
+                          // A sample reservation can always be rated (a
+                          // second tap is refused in `_handleRateGuest`).
+                          // A backend booking only while the backend
+                          // allows it; once rated, a note says so (no
+                          // "already rated" design in Figma).
+                          actions: _rateAction(completed[i], now),
                         ),
                         if (i != completed.length - 1)
                           const SizedBox(
@@ -460,10 +541,16 @@ class _PendingActions extends StatelessWidget {
     required this.onAccept,
     required this.onReject,
     this.enabled = true,
+    this.acceptLabel,
+    this.rejectLabel,
   });
 
   final VoidCallback onAccept;
   final VoidCallback onReject;
+
+  /// "Прифати" / "Одбиј" unless given (e.g. "Заврши" / "Не се појави").
+  final String? acceptLabel;
+  final String? rejectLabel;
 
   /// Off (faded) while the backend handles a tap.
   final bool enabled;
@@ -481,7 +568,7 @@ class _PendingActions extends StatelessWidget {
       children: [
         Expanded(
           child: _DashboardActionButton(
-            label: AppStrings.acceptReservationButton,
+            label: acceptLabel ?? AppStrings.acceptReservationButton,
             filled: true,
             onTap: onAccept,
           ),
@@ -489,7 +576,7 @@ class _PendingActions extends StatelessWidget {
         const SizedBox(width: AppDimensions.dashboardActionButtonGap),
         Expanded(
           child: _DashboardActionButton(
-            label: AppStrings.rejectReservationButton,
+            label: rejectLabel ?? AppStrings.rejectReservationButton,
             filled: false,
             onTap: onReject,
           ),

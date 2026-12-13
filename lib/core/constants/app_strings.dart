@@ -296,6 +296,15 @@ class AppStrings {
       _s.dashboardMonthlyReservationsLabel;
   static String get dashboardPendingReservationsHeading =>
       _s.dashboardPendingReservationsHeading;
+  static String get dashboardMarkCompletedButton =>
+      _s.dashboardMarkCompletedButton;
+  static String get dashboardMarkNoShowButton => _s.dashboardMarkNoShowButton;
+  static String get outcomeCompletedDialogTitle =>
+      _s.outcomeCompletedDialogTitle;
+  static String get outcomeNoShowDialogTitle => _s.outcomeNoShowDialogTitle;
+  static String get outcomeDialogMessage => _s.outcomeDialogMessage;
+  static String get outcomeDialogConfirm => _s.outcomeDialogConfirm;
+  static String get dashboardGuestRated => _s.dashboardGuestRated;
   static String get dashboardConfirmedReservationsHeading =>
       _s.dashboardConfirmedReservationsHeading;
   static String get rejectReservationDialogTitle =>

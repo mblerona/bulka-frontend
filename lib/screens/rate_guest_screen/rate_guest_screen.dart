@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bulka_frontend/blocs/guest_ratings/guest_ratings_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
@@ -40,6 +41,18 @@ class _RateGuestScreenState extends State<RateGuestScreen> {
 
   void _handleSubmit() {
     if (!_isValid) return;
+    // A backend booking: sent to the backend; the success screen opens
+    // once it's saved (see `build`'s listener).
+    if (widget.reservation.followUp != null) {
+      context.read<ProviderBookingsBloc>().add(
+        ProviderGuestReviewSubmitted(
+          widget.reservation.id,
+          rating: _rating,
+          reviewText: _noteController.text,
+        ),
+      );
+      return;
+    }
     context.read<GuestRatingsBloc>().add(
       GuestRatingSubmitted(
         reservation: widget.reservation,
@@ -50,8 +63,36 @@ class _RateGuestScreenState extends State<RateGuestScreen> {
     context.pushReplacement(AppRoutes.ratingSaved);
   }
 
+  void _onGuestReview(BuildContext context, ProviderBookingsState state) {
+    final submission = state.guestReview;
+    if (submission.bookingId != widget.reservation.id) return;
+    if (submission.status == GuestReviewStatus.sent) {
+      context.pushReplacement(AppRoutes.ratingSaved);
+    } else if (submission.status == GuestReviewStatus.failed) {
+      final message = submission.error?.message;
+      if (message == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return BlocListener<ProviderBookingsBloc, ProviderBookingsState>(
+      listenWhen: (before, now) =>
+          before.guestReview.status != now.guestReview.status,
+      listener: _onGuestReview,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    final sending = context.select(
+      (ProviderBookingsBloc bloc) =>
+          bloc.state.guestReview.bookingId == widget.reservation.id &&
+          bloc.state.guestReview.status == GuestReviewStatus.sending,
+    );
     final reservation = widget.reservation;
     final contextLine =
         '${reservation.listingName} · '
@@ -184,7 +225,7 @@ class _RateGuestScreenState extends State<RateGuestScreen> {
             child: PrimaryButton(
               label: AppStrings.submitRatingButton,
               backgroundColor: AppColors.agroGreen600,
-              onPressed: _isValid ? _handleSubmit : null,
+              onPressed: _isValid && !sending ? _handleSubmit : null,
             ),
           ),
         ],

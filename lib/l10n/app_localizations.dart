@@ -1504,6 +1504,48 @@ abstract class AppLocalizations {
   /// **'Внесете причина за одбивање.'**
   String get bookingRejectReasonRequired;
 
+  /// No description provided for @dashboardMarkCompletedButton.
+  ///
+  /// In mk, this message translates to:
+  /// **'Заврши'**
+  String get dashboardMarkCompletedButton;
+
+  /// No description provided for @dashboardMarkNoShowButton.
+  ///
+  /// In mk, this message translates to:
+  /// **'Не се појави'**
+  String get dashboardMarkNoShowButton;
+
+  /// No description provided for @outcomeCompletedDialogTitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Гостинот дојде?'**
+  String get outcomeCompletedDialogTitle;
+
+  /// No description provided for @outcomeNoShowDialogTitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Гостинот не се појави?'**
+  String get outcomeNoShowDialogTitle;
+
+  /// No description provided for @outcomeDialogMessage.
+  ///
+  /// In mk, this message translates to:
+  /// **'Исходот е конечен и не може да се промени.'**
+  String get outcomeDialogMessage;
+
+  /// No description provided for @outcomeDialogConfirm.
+  ///
+  /// In mk, this message translates to:
+  /// **'Запиши'**
+  String get outcomeDialogConfirm;
+
+  /// No description provided for @dashboardGuestRated.
+  ///
+  /// In mk, this message translates to:
+  /// **'Гостинот е оценет'**
+  String get dashboardGuestRated;
+
   /// No description provided for @dashboardPendingReservationsHeading.
   ///
   /// In mk, this message translates to:

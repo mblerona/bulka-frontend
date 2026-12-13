@@ -754,6 +754,28 @@ class AppLocalizationsMk extends AppLocalizations {
   String get bookingRejectReasonRequired => 'Внесете причина за одбивање.';
 
   @override
+  String get dashboardMarkCompletedButton => 'Заврши';
+
+  @override
+  String get dashboardMarkNoShowButton => 'Не се појави';
+
+  @override
+  String get outcomeCompletedDialogTitle => 'Гостинот дојде?';
+
+  @override
+  String get outcomeNoShowDialogTitle => 'Гостинот не се појави?';
+
+  @override
+  String get outcomeDialogMessage =>
+      'Исходот е конечен и не може да се промени.';
+
+  @override
+  String get outcomeDialogConfirm => 'Запиши';
+
+  @override
+  String get dashboardGuestRated => 'Гостинот е оценет';
+
+  @override
   String get dashboardPendingReservationsHeading => 'Резервации кои чекаат';
 
   @override

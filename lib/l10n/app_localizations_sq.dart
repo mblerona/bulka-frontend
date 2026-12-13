@@ -755,6 +755,28 @@ class AppLocalizationsSq extends AppLocalizations {
   String get bookingRejectReasonRequired => 'Shkruani arsyen e refuzimit.';
 
   @override
+  String get dashboardMarkCompletedButton => 'Përfundoi';
+
+  @override
+  String get dashboardMarkNoShowButton => 'Nuk erdhi';
+
+  @override
+  String get outcomeCompletedDialogTitle => 'A erdhi mysafiri?';
+
+  @override
+  String get outcomeNoShowDialogTitle => 'Mysafiri nuk erdhi?';
+
+  @override
+  String get outcomeDialogMessage =>
+      'Rezultati është përfundimtar dhe nuk mund të ndryshohet.';
+
+  @override
+  String get outcomeDialogConfirm => 'Ruaj';
+
+  @override
+  String get dashboardGuestRated => 'Mysafiri u vlerësua';
+
+  @override
   String get dashboardPendingReservationsHeading => 'Rezervime në pritje';
 
   @override

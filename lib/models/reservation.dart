@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bulka_frontend/core/constants/app_colors.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:bulka_frontend/models/booking_follow_up.dart';
 
 /// A reservation's lifecycle state. [label]/[pillTextColor] centralize the
 /// Figma status styling here instead of scattering raw status strings or
@@ -27,7 +28,10 @@ enum ReservationStatus {
     if (v.contains('reject') || v.contains('declin')) {
       return ReservationStatus.rejected;
     }
-    if (v.contains('complete')) return ReservationStatus.completed;
+    // 'MixedOutcome': some items completed, some no-shows.
+    if (v.contains('complete') || v.contains('mixed')) {
+      return ReservationStatus.completed;
+    }
     // Before 'confirm': e.g. 'PendingProviderConfirmation' isn't confirmed.
     if (v.contains('pending') || v.contains('request') || v.contains('await')) {
       return ReservationStatus.pending;
@@ -126,6 +130,7 @@ class Reservation {
     this.endTime,
     this.canSelfCancel = false,
     this.cancelDeadline,
+    this.followUp,
   });
 
   /// One booking from `GET /api/bookings` or `/api/bookings/{id}`
@@ -241,6 +246,7 @@ class Reservation {
       endTime: endTime,
       canSelfCancel: json['canSelfCancel'] == true,
       cancelDeadline: _time(json['selfCancellationDeadlineUtc']),
+      followUp: BookingFollowUp.fromJson(json),
     );
   }
 
@@ -298,6 +304,10 @@ class Reservation {
   final bool canSelfCancel;
   final DateTime? cancelDeadline;
 
+  /// For a Provider's backend booking: outcomes to record and whether the
+  /// guest can be rated. Null for local reservations.
+  final BookingFollowUp? followUp;
+
   /// From `/api/bookings`, not made in the app.
   bool get isFromBackend => listingLocation != null;
 
@@ -328,6 +338,7 @@ class Reservation {
       endTime: endTime,
       canSelfCancel: canSelfCancel ?? this.canSelfCancel,
       cancelDeadline: cancelDeadline,
+      followUp: followUp,
     );
   }
 }

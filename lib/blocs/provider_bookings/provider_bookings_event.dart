@@ -27,3 +27,31 @@ final class ProviderBookingRejected extends ProviderBookingsEvent {
   final String bookingId;
   final String? reason;
 }
+
+/// "Заврши" (the guest came: [completed]) or "Не се појави" on a confirmed
+/// booking whose time has passed. Records it for every item still without
+/// an outcome, or for the whole booking if it isn't itemized.
+final class ProviderBookingOutcomeRecorded extends ProviderBookingsEvent {
+  const ProviderBookingOutcomeRecorded(
+    this.bookingId, {
+    required this.completed,
+  });
+
+  final String bookingId;
+  final bool completed;
+}
+
+/// Rate Guest's "Зачувај оценка" for a backend booking.
+final class ProviderGuestReviewSubmitted extends ProviderBookingsEvent {
+  const ProviderGuestReviewSubmitted(
+    this.bookingId, {
+    required this.rating,
+    this.reviewText,
+  });
+
+  final String bookingId;
+
+  /// 1–5.
+  final int rating;
+  final String? reviewText;
+}

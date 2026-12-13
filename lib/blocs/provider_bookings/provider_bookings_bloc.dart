@@ -14,6 +14,13 @@ part 'provider_bookings_state.dart';
 /// `POST /api/provider/bookings/{id}/reject` (`{ reason }`). Paths and
 /// rules taken from the website: confirm only before the start, neither
 /// for a booking that's part of a rural trip.
+///
+/// After the guest's time, the host records how it went
+/// ([ProviderBookingOutcomeRecorded]) and rates the guest
+/// ([ProviderGuestReviewSubmitted]); see `BookingFollowUp` for the rules.
+/// Each such action sends the booking's (and item's) `version`, so the
+/// booking is fetched again afterwards (`GET /api/provider/bookings/{id}`)
+/// for the new versions.
 class ProviderBookingsBloc
     extends Bloc<ProviderBookingsEvent, ProviderBookingsState> {
   ProviderBookingsBloc({Dio? dio})
@@ -27,6 +34,8 @@ class ProviderBookingsBloc
       (event, emit) =>
           _act(event.bookingId, 'reject', {'reason': event.reason}, emit),
     );
+    on<ProviderBookingOutcomeRecorded>(_onOutcomeRecorded);
+    on<ProviderGuestReviewSubmitted>(_onGuestReviewSubmitted);
   }
 
   final Dio _dio;
@@ -118,6 +127,140 @@ class ProviderBookingsBloc
         state.copyWith(
           busy: {...state.busy}..remove(id),
           actionError: ProviderBookingActionError(id, e),
+        ),
+      );
+    }
+  }
+
+  String _path(String id, [String rest = '']) =>
+      '/api/provider/bookings/${Uri.encodeComponent(id)}$rest';
+
+  Future<Object?> _post(String path, [Object? body]) =>
+      _send(() => _dio.post(path, data: body));
+
+  /// The booking as the backend has it now, or null if it can't be read.
+  Future<Reservation?> _fetch(String id) async {
+    try {
+      final data = await _send(() => _dio.get(_path(id)));
+      return data is Map<String, dynamic>
+          ? Reservation.fromBookingJson(data)
+          : null;
+    } on ApiException {
+      return null;
+    }
+  }
+
+  /// [id] replaced by [updated] (kept as it was if null).
+  List<Reservation> _replaced(String id, Reservation? updated) => [
+    for (final b in state.bookings)
+      if (b.id == id) updated ?? b else b,
+  ];
+
+  Future<void> _onOutcomeRecorded(
+    ProviderBookingOutcomeRecorded event,
+    Emitter<ProviderBookingsState> emit,
+  ) async {
+    final id = event.bookingId;
+    var booking = state.byId(id);
+    if (booking?.followUp == null || state.busy.contains(id)) return;
+    emit(state.copyWith(busy: {...state.busy, id}, clearError: true));
+    final outcome = event.completed ? 'Completed' : 'NoShow';
+    try {
+      final now = DateTime.now();
+      if (booking!.followUp!.itemized) {
+        // One item at a time: each changes the booking's version.
+        var pending = booking.followUp!.itemsAwaitingOutcome(now);
+        while (pending.isNotEmpty) {
+          final item = pending.first;
+          await _post(
+            _path(id, '/items/${Uri.encodeComponent(item.id)}/outcome'),
+            {
+              'outcome': outcome,
+              'expectedVersion': booking!.followUp!.version,
+              'expectedItemVersion': item.version,
+            },
+          );
+          final refreshed = await _fetch(id);
+          if (refreshed?.followUp == null) break;
+          booking = refreshed;
+          pending = refreshed!.followUp!
+              .itemsAwaitingOutcome(now)
+              .where((i) => i.id != item.id)
+              .toList();
+        }
+      } else {
+        await _post(_path(id, event.completed ? '/complete' : '/no-show'));
+      }
+      final refreshed = await _fetch(id);
+      emit(
+        state.copyWith(
+          bookings: _replaced(id, refreshed ?? booking),
+          busy: {...state.busy}..remove(id),
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          bookings: _replaced(id, booking),
+          busy: {...state.busy}..remove(id),
+          actionError: ProviderBookingActionError(id, e),
+        ),
+      );
+    }
+  }
+
+  /// Rates the guest for every item that can be rated (the same rating),
+  /// or for the whole booking if it isn't itemized.
+  Future<void> _onGuestReviewSubmitted(
+    ProviderGuestReviewSubmitted event,
+    Emitter<ProviderBookingsState> emit,
+  ) async {
+    final id = event.bookingId;
+    final followUp = state.byId(id)?.followUp;
+    if (followUp == null) return;
+    final text = event.reviewText?.trim();
+    final body = {
+      'rating': event.rating,
+      'reviewText': text == null || text.isEmpty ? null : text,
+    };
+    emit(
+      state.copyWith(
+        guestReview: GuestReviewSubmission(
+          bookingId: id,
+          status: GuestReviewStatus.sending,
+        ),
+      ),
+    );
+    try {
+      final now = DateTime.now();
+      if (followUp.itemized) {
+        for (final item in followUp.itemsToRate(now)) {
+          await _post(
+            _path(id, '/items/${Uri.encodeComponent(item.id)}/guest-review'),
+            body,
+          );
+        }
+      } else {
+        await _post(_path(id, '/guest-review'), body);
+      }
+      final refreshed = await _fetch(id);
+      emit(
+        state.copyWith(
+          bookings: _replaced(id, refreshed),
+          guestReview: GuestReviewSubmission(
+            bookingId: id,
+            status: GuestReviewStatus.sent,
+          ),
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          guestReview: GuestReviewSubmission(
+            bookingId: id,
+            status: GuestReviewStatus.failed,
+            error: e,
+          ),
         ),
       );
     }

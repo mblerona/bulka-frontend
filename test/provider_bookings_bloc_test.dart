@@ -124,6 +124,106 @@ void main() {
     },
   );
 
+  Map<String, Object?> pastStay({String? outcome, Object? review}) => {
+    'id': 'b9',
+    'listingTitle': 'асдф',
+    'status': outcome == null ? 'Confirmed' : 'Completed',
+    'mode': 'Itemized',
+    'version': outcome == null ? 4 : 5,
+    'participantSnapshot': {'buyerDisplayName': 'Milica'},
+    'items': [
+      {
+        'id': 'it1',
+        'version': outcome == null ? 2 : 3,
+        'kind': 'Accommodation',
+        'arrivalDate': '2026-12-01',
+        'departureDate': '2026-12-03',
+        'endUtc': '2026-12-03T10:00:00Z',
+        'outcome': outcome,
+        'reviewDeadlineUtc': '2099-01-01T00:00:00Z',
+        'providerGuestReview': review,
+      },
+    ],
+  };
+
+  blocTest<ProviderBookingsBloc, ProviderBookingsState>(
+    '"Заврши" records the item\'s outcome with both versions, then reloads it',
+    build: () => blocWith({
+      list: (200, ok([pastStay()])),
+      '$list/b9/items/it1/outcome': (200, ok(null)),
+      '$list/b9': (200, ok(pastStay(outcome: 'Completed'))),
+    }),
+    act: (bloc) async {
+      await load(bloc);
+      bloc.add(const ProviderBookingOutcomeRecorded('b9', completed: true));
+    },
+    wait: const Duration(milliseconds: 80),
+    verify: (bloc) {
+      final post = backend.requests.firstWhere((r) => r.method == 'POST');
+      expect(post.path, '$list/b9/items/it1/outcome');
+      expect(post.data, {
+        'outcome': 'Completed',
+        'expectedVersion': 4,
+        'expectedItemVersion': 2,
+      });
+      final booking = bloc.state.byId('b9')!;
+      expect(booking.status, ReservationStatus.completed);
+      expect(booking.followUp!.canRateGuest(DateTime.now()), isTrue);
+      expect(bloc.state.busy, isEmpty);
+    },
+  );
+
+  blocTest<ProviderBookingsBloc, ProviderBookingsState>(
+    'rating the guest posts it for the completed item and reports it sent',
+    build: () => blocWith({
+      list: (200, ok([pastStay(outcome: 'Completed')])),
+      '$list/b9/items/it1/guest-review': (200, ok(null)),
+      '$list/b9': (
+        200,
+        ok(pastStay(outcome: 'Completed', review: {'rating': 5})),
+      ),
+    }),
+    act: (bloc) async {
+      await load(bloc);
+      bloc.add(
+        const ProviderGuestReviewSubmitted('b9', rating: 5, reviewText: '  '),
+      );
+    },
+    wait: const Duration(milliseconds: 80),
+    verify: (bloc) {
+      final post = backend.requests.firstWhere((r) => r.method == 'POST');
+      expect(post.path, '$list/b9/items/it1/guest-review');
+      expect(post.data, {'rating': 5, 'reviewText': null});
+      expect(bloc.state.guestReview.status, GuestReviewStatus.sent);
+      expect(bloc.state.byId('b9')!.followUp!.guestRated, isTrue);
+    },
+  );
+
+  blocTest<ProviderBookingsBloc, ProviderBookingsState>(
+    'a refused rating is reported with the backend\'s error',
+    build: () => blocWith({
+      list: (200, ok([pastStay(outcome: 'Completed')])),
+      '$list/b9/items/it1/guest-review': (
+        400,
+        {
+          'success': false,
+          'errors': [
+            {'code': 'REVIEW_DEADLINE_PASSED', 'message': 'Too late'},
+          ],
+        },
+      ),
+    }),
+    act: (bloc) async {
+      await load(bloc);
+      bloc.add(const ProviderGuestReviewSubmitted('b9', rating: 4));
+    },
+    wait: const Duration(milliseconds: 80),
+    verify: (bloc) {
+      expect(bloc.state.guestReview.status, GuestReviewStatus.failed);
+      expect(bloc.state.guestReview.error, isNotNull);
+    },
+  );
+
   blocTest<ProviderBookingsBloc, ProviderBookingsState>(
     'a failed load says so',
     build: () => blocWith({list: (500, const {})}),

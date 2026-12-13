@@ -193,6 +193,28 @@ class FakeBackendAdapter implements HttpClientAdapter {
           ],
         },
         {
+          'id': 'pb-4',
+          'listingId': 'lx-1',
+          'listingTitle': 'Куќа кај Мирка',
+          'status': 'Confirmed',
+          'mode': 'Itemized',
+          'version': 3,
+          'participantSnapshot': {'buyerDisplayName': 'Стефан Ристов'},
+          'createdAtUtc': '2026-08-01T10:00:00Z',
+          'items': [
+            {
+              'id': 'pb-4-i1',
+              'version': 1,
+              'outcome': null,
+              'kind': 'Accommodation',
+              'arrivalDate': '2026-09-10',
+              'departureDate': '2026-09-12',
+              'endUtc': '2026-09-12T10:00:00Z',
+              'participantCount': 2,
+            },
+          ],
+        },
+        {
           'id': 'pb-2',
           'listingId': 'lx-1',
           'listingTitle': 'Куќа кај Мирка',
@@ -202,6 +224,10 @@ class FakeBackendAdapter implements HttpClientAdapter {
           'createdAtUtc': '2026-09-01T10:00:00Z',
           'items': [
             {
+              'id': 'pb-2-i1',
+              'outcome': 'Completed',
+              'reviewDeadlineUtc': '2099-01-01T00:00:00Z',
+              'providerGuestReview': null,
               'kind': 'Accommodation',
               'arrivalDate': '2026-10-01',
               'departureDate': '2026-10-03',

@@ -2,6 +2,21 @@ part of 'provider_bookings_bloc.dart';
 
 enum ProviderBookingsStatus { initial, loading, loaded, failed }
 
+enum GuestReviewStatus { idle, sending, sent, failed }
+
+/// The last guest rating sent from Rate Guest.
+final class GuestReviewSubmission {
+  const GuestReviewSubmission({
+    this.bookingId,
+    this.status = GuestReviewStatus.idle,
+    this.error,
+  });
+
+  final String? bookingId;
+  final GuestReviewStatus status;
+  final ApiException? error;
+}
+
 /// A confirm/reject the backend refused.
 final class ProviderBookingActionError {
   const ProviderBookingActionError(this.bookingId, this.error);
@@ -17,6 +32,7 @@ final class ProviderBookingsState {
     this.status = ProviderBookingsStatus.initial,
     Set<String> busy = const {},
     this.actionError,
+    this.guestReview = const GuestReviewSubmission(),
   }) : bookings = List.unmodifiable(bookings),
        busy = Set.unmodifiable(busy);
 
@@ -31,6 +47,8 @@ final class ProviderBookingsState {
 
   /// The last refused confirm/reject, for the screen to say why.
   final ProviderBookingActionError? actionError;
+
+  final GuestReviewSubmission guestReview;
 
   /// Bookings of the Provider [userId]; empty for any other account.
   List<Reservation> forProvider(String? userId) =>
@@ -50,11 +68,13 @@ final class ProviderBookingsState {
     Set<String>? busy,
     ProviderBookingActionError? actionError,
     bool clearError = false,
+    GuestReviewSubmission? guestReview,
   }) => ProviderBookingsState(
     bookings: bookings ?? this.bookings,
     fetchedFor: fetchedFor ?? this.fetchedFor,
     status: status ?? this.status,
     busy: busy ?? this.busy,
     actionError: clearError ? null : actionError ?? this.actionError,
+    guestReview: guestReview ?? this.guestReview,
   );
 }

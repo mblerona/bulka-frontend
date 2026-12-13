@@ -753,6 +753,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingRejectReasonRequired => 'Enter a reason for rejecting.';
 
   @override
+  String get dashboardMarkCompletedButton => 'Completed';
+
+  @override
+  String get dashboardMarkNoShowButton => 'No-show';
+
+  @override
+  String get outcomeCompletedDialogTitle => 'Did the guest come?';
+
+  @override
+  String get outcomeNoShowDialogTitle => 'The guest didn’t show up?';
+
+  @override
+  String get outcomeDialogMessage =>
+      'The outcome is final and can’t be changed.';
+
+  @override
+  String get outcomeDialogConfirm => 'Save';
+
+  @override
+  String get dashboardGuestRated => 'Guest rated';
+
+  @override
   String get dashboardPendingReservationsHeading => 'Pending reservations';
 
   @override
