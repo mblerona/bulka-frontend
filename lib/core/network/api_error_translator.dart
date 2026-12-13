@@ -24,6 +24,9 @@ String? translateApiError(ApiError error) {
     // The host changed the price or terms after the guest saw the quote.
     case 'BOOKING_QUOTE_CHANGED':
       return AppStrings.bookingQuoteChanged;
+    // A Provider rejected a request without saying why.
+    case 'BOOKING_REJECT_REASON_REQUIRED':
+      return AppStrings.bookingRejectReasonRequired;
     case 'VALIDATION_REQUIRED':
       return _requiredMessage(field);
     case 'VALIDATION_INVALID':

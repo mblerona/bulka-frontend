@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
@@ -291,10 +292,12 @@ GoRouter createAppRouter({
                   GoRoute(
                     path: 'rate-guest/:reservationId',
                     builder: (context, state) {
-                      final reservation = context
-                          .read<ReservationsBloc>()
-                          .state
-                          .byId(state.pathParameters['reservationId']!);
+                      final id = state.pathParameters['reservationId']!;
+                      // A backend booking of the signed-in Provider, or a
+                      // sample one.
+                      final reservation =
+                          context.read<ProviderBookingsBloc>().state.byId(id) ??
+                          context.read<ReservationsBloc>().state.byId(id);
                       return reservation == null
                           ? const RouteNotFoundScreen()
                           : RateGuestScreen(reservation: reservation);

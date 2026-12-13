@@ -3,6 +3,8 @@ import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/guest_ratings/guest_ratings_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_listing_counts/provider_listing_counts_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
@@ -11,6 +13,7 @@ import 'package:bulka_frontend/core/constants/app_dimensions.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
 import 'package:bulka_frontend/core/utils/date_range_format.dart';
 import 'package:bulka_frontend/models/reservation.dart';
+import 'package:bulka_frontend/widgets/load_failed_message.dart';
 import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/status_badge.dart';
@@ -26,7 +29,6 @@ class ProviderDashboardScreen extends StatefulWidget {
 class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
   // Read here; `build` watches the same blocs so the screen rebuilds.
   ListingsState get _listings => context.read<ListingsBloc>().state;
-  ReservationsState get _reservations => context.read<ReservationsBloc>().state;
   GuestRatingsState get _ratings => context.read<GuestRatingsBloc>().state;
 
   /// Only navigates into the rating form for a reservation that hasn't
@@ -39,6 +41,47 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
     context.push(AppRoutes.rateGuest(reservation.id));
   }
 
+  String? get _userId => context.read<AuthBloc>().state.user?.id;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBookings();
+  }
+
+  /// The signed-in Provider's bookings from the backend, again on every
+  /// visit so new requests show up. Without a signed-in user (tests, the
+  /// screen catalog) the sample reservations are shown instead.
+  void _loadBookings() {
+    final userId = _userId;
+    if (userId == null) return;
+    context.read<ProviderBookingsBloc>().add(ProviderBookingsRequested(userId));
+    context.read<ProviderListingCountsBloc>().add(
+      ProviderListingCountsRequested(userId),
+    );
+  }
+
+  /// The backend needs a reason to reject (`BOOKING_REJECT_REASON_REQUIRED`),
+  /// so "Одбиј" asks for one first (not in Figma).
+  Future<void> _rejectWithReason(String bookingId) async {
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => const _RejectDialog(),
+    );
+    if (reason == null || !mounted) return;
+    context.read<ProviderBookingsBloc>().add(
+      ProviderBookingRejected(bookingId, reason: reason),
+    );
+  }
+
+  void _showActionError(BuildContext context, ProviderBookingsState state) {
+    final message = state.actionError?.error.message;
+    if (message == null) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     context.watch<GuestRatingsBloc>();
@@ -47,124 +90,225 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
     final greetingName =
         context.select((AuthBloc bloc) => bloc.state.user?.fullName) ??
         AppStrings.providerExampleName;
+    final userId = context.select((AuthBloc bloc) => bloc.state.user?.id);
+    final provider = context.watch<ProviderBookingsBloc>().state;
     final reservations = context.watch<ReservationsBloc>().state;
-    final pending = reservations.pending;
-    final completed = reservations.completed;
+    final fromBackend = userId != null;
+    final bookings = provider.forProvider(userId);
+    // The host's own listings once counted ("–" until then); the sample
+    // listings when nobody is signed in.
+    final (activeListings, listingsInReview) = context
+        .watch<ProviderListingCountsBloc>()
+        .state
+        .forProvider(userId);
+    String count(int? backend, int sample) =>
+        fromBackend ? (backend?.toString() ?? '–') : '$sample';
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    // Confirmed and not over yet, soonest first (not in Figma: otherwise a
+    // confirmed booking isn't shown anywhere).
+    final confirmed = fromBackend
+        ? (bookings
+              .where(
+                (b) =>
+                    b.status == ReservationStatus.accepted &&
+                    !b.endDate.isBefore(today),
+              )
+              .toList()
+            ..sort((a, b) => a.startDate.compareTo(b.startDate)))
+        : const <Reservation>[];
+    final pending = fromBackend
+        ? bookings.where((b) => b.status == ReservationStatus.pending).toList()
+        : reservations.pending;
+    final completed = fromBackend
+        ? bookings
+              .where((b) => b.status == ReservationStatus.completed)
+              .toList()
+        : reservations.completed;
 
-    return Scaffold(
-      backgroundColor: AppColors.white,
-      body: Column(
-        children: [
-          ScreenHeader(
-            showActions: true,
-            title: AppStrings.dashboardTitle,
-            subtitle: '${AppStrings.dashboardGreetingPrefix}$greetingName',
-            titleFontSize: AppDimensions.dsHeaderSubtitleTitleFontSize,
-            bottomPadding: AppDimensions.dsCompactHeaderBottomPadding,
-            contentGap: AppDimensions.dsRootHeaderGap,
-            subtitleFontSize: AppDimensions.dsSubheadingFontSize,
-          ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              bottom: false,
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(
-                  left: AppDimensions.dsBodyHorizontalPadding,
-                  right: AppDimensions.dsBodyHorizontalPadding,
-                  top: AppDimensions.dsRootBodyTopPadding,
-                  bottom: AppDimensions.profileBodyBottomPadding,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    PrimaryButton(
-                      label: AppStrings.dashboardAddListingButton,
-                      backgroundColor: AppColors.agroGreen600,
-                      onPressed: () => context.push(AppRoutes.newOffer),
-                    ),
-                    const SizedBox(height: AppDimensions.dashboardBodyGap),
-                    _sectionHeading(AppStrings.dashboardListingsSummaryHeading),
-                    const SizedBox(height: AppDimensions.dashboardSectionGap),
-                    Row(
-                      children: [
-                        _CounterCard(
-                          value: '${_listings.activeCount}',
-                          label: AppStrings.dashboardActiveListingsLabel,
-                          valueColor: AppColors.agroInk500,
+    final monthlyCount = fromBackend
+        ? bookings
+              .where(
+                (b) =>
+                    b.startDate.year == now.year &&
+                    b.startDate.month == now.month &&
+                    (b.status == ReservationStatus.pending ||
+                        b.status == ReservationStatus.accepted ||
+                        b.status == ReservationStatus.completed),
+              )
+              .length
+        : reservations.monthlyCount;
+    final loading =
+        fromBackend &&
+        bookings.isEmpty &&
+        (provider.status == ProviderBookingsStatus.initial ||
+            provider.status == ProviderBookingsStatus.loading);
+    final failed =
+        fromBackend && provider.status == ProviderBookingsStatus.failed;
+
+    return BlocListener<ProviderBookingsBloc, ProviderBookingsState>(
+      listenWhen: (before, now) =>
+          now.actionError != null && now.actionError != before.actionError,
+      listener: _showActionError,
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        body: Column(
+          children: [
+            ScreenHeader(
+              showActions: true,
+              title: AppStrings.dashboardTitle,
+              subtitle: '${AppStrings.dashboardGreetingPrefix}$greetingName',
+              titleFontSize: AppDimensions.dsHeaderSubtitleTitleFontSize,
+              bottomPadding: AppDimensions.dsCompactHeaderBottomPadding,
+              contentGap: AppDimensions.dsRootHeaderGap,
+              subtitleFontSize: AppDimensions.dsSubheadingFontSize,
+            ),
+            Expanded(
+              child: SafeArea(
+                top: false,
+                bottom: false,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(
+                    left: AppDimensions.dsBodyHorizontalPadding,
+                    right: AppDimensions.dsBodyHorizontalPadding,
+                    top: AppDimensions.dsRootBodyTopPadding,
+                    bottom: AppDimensions.profileBodyBottomPadding,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      PrimaryButton(
+                        label: AppStrings.dashboardAddListingButton,
+                        backgroundColor: AppColors.agroGreen600,
+                        onPressed: () => context.push(AppRoutes.newOffer),
+                      ),
+                      const SizedBox(height: AppDimensions.dashboardBodyGap),
+                      _sectionHeading(
+                        AppStrings.dashboardListingsSummaryHeading,
+                      ),
+                      const SizedBox(height: AppDimensions.dashboardSectionGap),
+                      Row(
+                        children: [
+                          _CounterCard(
+                            value: count(activeListings, _listings.activeCount),
+                            label: AppStrings.dashboardActiveListingsLabel,
+                            valueColor: AppColors.agroInk500,
+                          ),
+                          const SizedBox(
+                            width: AppDimensions.dashboardCounterCardGap,
+                          ),
+                          _CounterCard(
+                            value: count(
+                              listingsInReview,
+                              _listings.pendingReviewCount,
+                            ),
+                            label:
+                                AppStrings.dashboardPendingReviewListingsLabel,
+                            valueColor: AppColors.dashboardPendingReviewAccent,
+                          ),
+                          const SizedBox(
+                            width: AppDimensions.dashboardCounterCardGap,
+                          ),
+                          _CounterCard(
+                            value: '$monthlyCount',
+                            label: AppStrings.dashboardMonthlyReservationsLabel,
+                            valueColor: AppColors.agroInk500,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppDimensions.dashboardBodyGap),
+                      _sectionHeading(
+                        AppStrings.dashboardPendingReservationsHeading,
+                      ),
+                      const SizedBox(height: AppDimensions.dashboardSectionGap),
+                      if (loading)
+                        const SectionLoadingIndicator()
+                      else if (failed)
+                        LoadFailedMessage(
+                          message: AppStrings.myReservationsLoadFailed,
+                          onRetry: _loadBookings,
+                        )
+                      else if (pending.isEmpty)
+                        Text(
+                          AppStrings.dashboardNoPendingReservations,
+                          style: const TextStyle(
+                            fontSize: AppDimensions.dsInputFontSize,
+                            color: AppColors.profileSecondaryText,
+                          ),
                         ),
-                        const SizedBox(
-                          width: AppDimensions.dashboardCounterCardGap,
+                      for (var i = 0; i < pending.length; i++) ...[
+                        _ReservationCard(
+                          reservation: pending[i],
+                          actions: _PendingActions(
+                            enabled: !provider.busy.contains(pending[i].id),
+                            onAccept: () => fromBackend
+                                ? context.read<ProviderBookingsBloc>().add(
+                                    ProviderBookingConfirmed(pending[i].id),
+                                  )
+                                : context.read<ReservationsBloc>().add(
+                                    ReservationAccepted(pending[i].id),
+                                  ),
+                            onReject: () => fromBackend
+                                ? _rejectWithReason(pending[i].id)
+                                : context.read<ReservationsBloc>().add(
+                                    ReservationRejected(pending[i].id),
+                                  ),
+                          ),
                         ),
-                        _CounterCard(
-                          value: '${_listings.pendingReviewCount}',
-                          label: AppStrings.dashboardPendingReviewListingsLabel,
-                          valueColor: AppColors.dashboardPendingReviewAccent,
-                        ),
-                        const SizedBox(
-                          width: AppDimensions.dashboardCounterCardGap,
-                        ),
-                        _CounterCard(
-                          value: '${_reservations.monthlyCount}',
-                          label: AppStrings.dashboardMonthlyReservationsLabel,
-                          valueColor: AppColors.agroInk500,
-                        ),
+                        if (i != pending.length - 1)
+                          const SizedBox(
+                            height: AppDimensions.dashboardSectionGap,
+                          ),
                       ],
-                    ),
-                    const SizedBox(height: AppDimensions.dashboardBodyGap),
-                    _sectionHeading(
-                      AppStrings.dashboardPendingReservationsHeading,
-                    ),
-                    const SizedBox(height: AppDimensions.dashboardSectionGap),
-                    for (var i = 0; i < pending.length; i++) ...[
-                      _ReservationCard(
-                        reservation: pending[i],
-                        actions: _PendingActions(
-                          onAccept: () => context.read<ReservationsBloc>().add(
-                            ReservationAccepted(pending[i].id),
-                          ),
-                          onReject: () => context.read<ReservationsBloc>().add(
-                            ReservationRejected(pending[i].id),
-                          ),
+                      if (confirmed.isNotEmpty) ...[
+                        const SizedBox(height: AppDimensions.dashboardBodyGap),
+                        _sectionHeading(
+                          AppStrings.dashboardConfirmedReservationsHeading,
                         ),
-                      ),
-                      if (i != pending.length - 1)
                         const SizedBox(
                           height: AppDimensions.dashboardSectionGap,
                         ),
-                    ],
-                    const SizedBox(height: AppDimensions.dashboardBodyGap),
-                    _sectionHeading(
-                      AppStrings.dashboardCompletedReservationsHeading,
-                    ),
-                    const SizedBox(height: AppDimensions.dashboardSectionGap),
-                    for (var i = 0; i < completed.length; i++) ...[
-                      _ReservationCard(
-                        reservation: completed[i],
-                        // TODO: once a design exists for an "already
-                        // rated" state, show it here instead of the
-                        // still-tappable "Оцени гостин" for reservations
-                        // where `_ratings.hasRating(...)` is
-                        // already true (e.g. a rated indicator/"view
-                        // rating" action) — for now the button always
-                        // reads "Оцени гостин", but `_handleRateGuest`
-                        // safely refuses to reopen the form for one that
-                        // already has a rating.
-                        actions: _RateGuestAction(
-                          onTap: () => _handleRateGuest(completed[i]),
-                        ),
+                        for (var i = 0; i < confirmed.length; i++) ...[
+                          _ReservationCard(reservation: confirmed[i]),
+                          if (i != confirmed.length - 1)
+                            const SizedBox(
+                              height: AppDimensions.dashboardSectionGap,
+                            ),
+                        ],
+                      ],
+                      const SizedBox(height: AppDimensions.dashboardBodyGap),
+                      _sectionHeading(
+                        AppStrings.dashboardCompletedReservationsHeading,
                       ),
-                      if (i != completed.length - 1)
-                        const SizedBox(
-                          height: AppDimensions.dashboardSectionGap,
+                      const SizedBox(height: AppDimensions.dashboardSectionGap),
+                      for (var i = 0; i < completed.length; i++) ...[
+                        _ReservationCard(
+                          reservation: completed[i],
+                          // TODO: once a design exists for an "already
+                          // rated" state, show it here instead of the
+                          // still-tappable "Оцени гостин" for reservations
+                          // where `_ratings.hasRating(...)` is
+                          // already true (e.g. a rated indicator/"view
+                          // rating" action) — for now the button always
+                          // reads "Оцени гостин", but `_handleRateGuest`
+                          // safely refuses to reopen the form for one that
+                          // already has a rating.
+                          actions: _RateGuestAction(
+                            onTap: () => _handleRateGuest(completed[i]),
+                          ),
                         ),
+                        if (i != completed.length - 1)
+                          const SizedBox(
+                            height: AppDimensions.dashboardSectionGap,
+                          ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -234,10 +378,12 @@ class _CounterCard extends StatelessWidget {
 }
 
 class _ReservationCard extends StatelessWidget {
-  const _ReservationCard({required this.reservation, required this.actions});
+  const _ReservationCard({required this.reservation, this.actions});
 
   final Reservation reservation;
-  final Widget actions;
+
+  /// None for a confirmed booking.
+  final Widget? actions;
 
   @override
   Widget build(BuildContext context) {
@@ -279,7 +425,10 @@ class _ReservationCard extends StatelessWidget {
           ),
           const SizedBox(height: AppDimensions.dashboardReservationCardGap),
           Text(
-            '${formatDateRange(reservation.startDate, reservation.endDate)} · '
+            '${formatDateRange(reservation.startDate, reservation.endDate)}'
+            // An experience also has its start time.
+            '${reservation.startTime == null ? '' : ', ${formatTime(reservation.startTime!)}'}'
+            ' · '
             '${_guestCountLabel(reservation.guestCount)}',
             style: const TextStyle(
               fontWeight: FontWeight.w400,
@@ -296,8 +445,10 @@ class _ReservationCard extends StatelessWidget {
               color: AppColors.agroInk500,
             ),
           ),
-          const SizedBox(height: AppDimensions.dashboardReservationCardGap),
-          actions,
+          if (actions != null) ...[
+            const SizedBox(height: AppDimensions.dashboardReservationCardGap),
+            actions!,
+          ],
         ],
       ),
     );
@@ -305,13 +456,27 @@ class _ReservationCard extends StatelessWidget {
 }
 
 class _PendingActions extends StatelessWidget {
-  const _PendingActions({required this.onAccept, required this.onReject});
+  const _PendingActions({
+    required this.onAccept,
+    required this.onReject,
+    this.enabled = true,
+  });
 
   final VoidCallback onAccept;
   final VoidCallback onReject;
 
+  /// Off (faded) while the backend handles a tap.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
+    return IgnorePointer(
+      ignoring: !enabled,
+      child: Opacity(opacity: enabled ? 1 : 0.5, child: _buttons()),
+    );
+  }
+
+  Widget _buttons() {
     return Row(
       children: [
         Expanded(
@@ -399,4 +564,66 @@ String _guestCountLabel(int count) {
       ? AppStrings.reservationGuestSingular
       : AppStrings.reservationGuestsPlural;
   return '$count $suffix';
+}
+
+/// Asks why a request is rejected; "Одбиј" stays off until there's a
+/// reason. Pops with the reason, or null when cancelled.
+class _RejectDialog extends StatefulWidget {
+  const _RejectDialog();
+
+  @override
+  State<_RejectDialog> createState() => _RejectDialogState();
+}
+
+class _RejectDialogState extends State<_RejectDialog> {
+  final TextEditingController _reason = TextEditingController();
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reason = _reason.text.trim();
+    return AlertDialog(
+      title: Text(AppStrings.rejectReservationDialogTitle),
+      content: TextField(
+        controller: _reason,
+        autofocus: true,
+        maxLines: 3,
+        minLines: 1,
+        textCapitalization: TextCapitalization.sentences,
+        onChanged: (_) => setState(() {}),
+        decoration: InputDecoration(
+          hintText: AppStrings.rejectReservationReasonHint,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            AppStrings.cancelReservationDialogKeep,
+            style: const TextStyle(color: AppColors.agroForest950),
+          ),
+        ),
+        TextButton(
+          onPressed: reason.isEmpty
+              ? null
+              : () => Navigator.pop(context, reason),
+          child: Text(
+            AppStrings.rejectReservationButton,
+            style: TextStyle(
+              color: reason.isEmpty
+                  ? AppColors.profileSecondaryText
+                  : AppColors.settingsDangerColor,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }

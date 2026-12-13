@@ -70,7 +70,7 @@ Last worked on: **the start of real backend integration** — the app now makes 
 | Tourist · My Reservations | ✅ Implemented | Претстојни/Минати toggle; loads the Tourist's bookings from `GET /api/bookings` next to local ones; rejected/cancelled reservations intentionally not shown yet |
 | Tourist · Leave Review | ✅ Implemented | Only reachable from a completed, not-yet-reviewed reservation |
 | Tourist · Review Submitted | ✅ Implemented | "Назад кон резервации" → My Reservations, Минати tab |
-| Provider Dashboard | ✅ Implemented | Hosts `ProviderBottomNav`; "Оцени гостин" now opens the real Rate Guest flow |
+| Provider Dashboard | ✅ Implemented, **real backend call** | Hosts `ProviderBottomNav`; pending and completed bookings from `GET /api/provider/bookings`, "Прифати"/"Одбиј" confirm/reject on the backend; confirmed upcoming bookings listed; listing counters from `/api/provider/itemized-listings/page`; "Оцени гостин" opens Rate Guest (still local) |
 | Provider · Моите понуди (Offers) | ✅ Implemented | Listing photos now render correctly; 2 of its per-card actions are `TODO` (need an Edit Listing screen) |
 | Provider · Availability Calendar | ✅ Implemented | Reachable via nav "Календар" |
 | Provider · Create Offer Wizard (7 steps + Review) | ✅ Implemented | Reachable via both "+ Додади нова понуда" buttons (Dashboard, Offers) |
@@ -352,6 +352,26 @@ In `ChatBloc` (`lib/blocs/chat/`); the mock conversations are deleted.
 - **Also still to do:** real availability and price before booking (`/availability`, `/quote`); booking experiences (needs a time-slot picker); showing cancelled/rejected bookings; starting a chat from a confirmed booking (`POST /api/bookings/{id}/chat`).
 
 **Listing reviews** — in `ListingReviewsBloc`. `ListingReviewsRequested` loads the first page of `GET /api/listings/{slug}/reviews` (public, no token) when a backend listing's details open. A failed request keeps whatever was shown. **The response shape is a guess:** Swagger doesn't describe it and no listing had a review to check against. `ListingReview.fromJson` accepts `rating`, `reviewText`/`comment`/`text`, `submittedAtUtc`/`createdAtUtc` and several author-name keys, and shows "Guest" when no name is sent. Reviews with no rating are left out. Leaving a review is still local only.
+
+## Provider bookings (backend)
+
+In `ProviderBookingsBloc` (`lib/blocs/provider_bookings/`), added 2026-12-13. Paths and rules taken from the website's code (`listProviderBookings`, `confirmProviderBooking`, ...).
+
+**Implemented:**
+- **List** — `GET /api/provider/bookings`, the signed-in Provider's bookings (same `BookingDetailDto` shape as the Tourist's, read with `Reservation.fromBookingJson`; the guest's name comes from `participantSnapshot.buyerDisplayName`). `ProviderBookingsRequested(userId)` is sent each time the Dashboard opens; bookings are kept per account. Confirmed live on a phone with the host account "Local Provider".
+- **Dashboard** — when someone is signed in, "Резервации кои чекаат" lists the `Pending` bookings, "Завршени резервации" the `Completed` ones, and "Резервации овој месец" counts this month's pending/confirmed/completed bookings. Spinner while loading, "Couldn't load your bookings" with "Try again", or "You have no requests waiting for confirmation" (new string `dashboardNoPendingReservations`). Without a signed-in user (tests, screen catalog) it still shows the sample reservations. A one-day booking shows as "14 декември, 10:00" instead of "14–14 декември".
+- **Confirm** — `POST /api/provider/bookings/{id}/confirm` (no body). Confirmed live (200): the booking leaves the pending list. The response replaces the booking if it's a booking, otherwise its status is set to confirmed.
+- **Reject** — `POST /api/provider/bookings/{id}/reject` with `{ reason }`. The backend requires a reason (`BOOKING_REJECT_REASON_REQUIRED`, found in the website's error texts, now translated), so "Одбиј" first opens a dialog (not in Figma) asking why; its "Одбиј" stays off until something is typed, "Назад" sends nothing. **Not yet tried live.**
+- **Confirmed bookings** — a "Потврдени резервации" section (not in Figma) between pending and completed lists the confirmed bookings that aren't over yet, soonest first, without buttons. Before, a confirmed booking wasn't shown anywhere.
+- **Listing counters** — `ProviderListingCountsBloc` (`lib/blocs/provider_listing_counts/`): "Активни понуди" and "На преглед" count the host's listings from `GET /api/provider/itemized-listings/page?page=1&pageSize=100&view=active` (the website's listings page; response read as `data.page.items`, also `data.items`). `Published` = active; a status with "moderation"/"review"/"submitted" (e.g. `PendingModeration`) = under review. "–" until loaded. The statuses seen are printed in debug builds (`[API] Provider listing statuses: ...`). **Not yet checked live.**
+- While a confirm/reject is on its way that card's buttons are faded and inactive; a refusal shows the backend's message in a snackbar and the booking stays pending.
+
+**Website rules** (`ke()` in `ItemizedBookingItems-*.js`): confirm only while `Pending` and before the start; reject while `Pending`; cancel while `Pending`/`Confirmed` and not paid (`POST .../cancel`, `{ reason }`); a confirmed booking can be cancelled with a refund before the start (`POST .../cancel-confirmed`, `{ reason, expectedVersion }`); complete / no-show (`POST .../complete`, `.../no-show`) only for non-itemized bookings within a day after the end; itemized bookings record an outcome per item (`POST .../items/{itemId}/outcome`, `{ outcome, expectedVersion, expectedItemVersion }`). None of these act on bookings that are part of a rural trip.
+
+**Still to do:**
+- Rating the guest on the backend (`POST /api/provider/bookings/{id}/guest-review`, or per item `.../items/{itemId}/guest-review`); Rate Guest still only saves on the device.
+- Completing / no-show / item outcomes, cancelling, and a details screen for a Provider's booking.
+- The Offers screen still uses sample listings (`/api/provider/itemized-listings/page` is only used for the Dashboard counters so far).
 
 ## Header actions
 

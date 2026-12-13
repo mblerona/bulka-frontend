@@ -14,6 +14,8 @@ import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
 import 'package:bulka_frontend/blocs/notification_preferences/notification_preferences_bloc.dart';
 import 'package:bulka_frontend/blocs/notifications/notifications_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_listing_counts/provider_listing_counts_bloc.dart';
 import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
 import 'package:bulka_frontend/blocs/regions/regions_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
@@ -67,6 +69,8 @@ class AppBlocProviders extends StatelessWidget {
         BlocProvider(create: (_) => FavoritesBloc()),
         BlocProvider(create: (_) => NotificationsBloc()),
         BlocProvider(create: (_) => NotificationPreferencesBloc()),
+        BlocProvider(create: (_) => ProviderBookingsBloc()),
+        BlocProvider(create: (_) => ProviderListingCountsBloc()),
         BlocProvider(create: (_) => SupportTicketsBloc()),
       ],
       child: child,

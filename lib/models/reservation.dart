@@ -209,10 +209,16 @@ class Reservation {
     final nights = end.difference(start).inDays;
     final created = _date(json['createdAtUtc']) ?? start;
 
+    // A Provider's booking (`/api/provider/bookings`) says who the guest is.
+    final participant = json['participantSnapshot'];
+    final guestName = participant is Map<String, dynamic>
+        ? (participant['buyerDisplayName'] as String?)?.trim()
+        : null;
+
     return Reservation(
       id: id,
       guestId: json['buyerUserId'] as String?,
-      guestName: '',
+      guestName: guestName ?? '',
       listingName: (json['listingTitle'] as String?)?.trim() ?? '',
       listingId: json['listingId'] as String?,
       startDate: start,

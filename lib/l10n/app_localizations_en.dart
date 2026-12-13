@@ -736,6 +736,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashboardMonthlyReservationsLabel => 'Reservations this month';
 
   @override
+  String get dashboardNoPendingReservations =>
+      'You have no requests waiting for confirmation.';
+
+  @override
+  String get dashboardConfirmedReservationsHeading => 'Confirmed reservations';
+
+  @override
+  String get rejectReservationDialogTitle =>
+      'Why are you rejecting this request?';
+
+  @override
+  String get rejectReservationReasonHint => 'Reason (the guest will see it)';
+
+  @override
+  String get bookingRejectReasonRequired => 'Enter a reason for rejecting.';
+
+  @override
   String get dashboardPendingReservationsHeading => 'Pending reservations';
 
   @override

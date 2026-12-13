@@ -153,6 +153,84 @@ class FakeBackendAdapter implements HttpClientAdapter {
         'images': [],
       },
     },
+    // The signed-in Provider's bookings: one request waiting, one completed.
+    '/api/provider/bookings': {
+      'success': true,
+      'data': [
+        {
+          'id': 'pb-1',
+          'listingId': 'lx-1',
+          'listingTitle': 'Куќа кај Мирка',
+          'status': 'Pending',
+          'mode': 'Itemized',
+          'participantSnapshot': {'buyerDisplayName': 'Ана Петрова'},
+          'priceAmountSnapshot': 2000,
+          'createdAtUtc': '2027-04-01T10:00:00Z',
+          'items': [
+            {
+              'kind': 'Accommodation',
+              'arrivalDate': '2027-05-01',
+              'departureDate': '2027-05-03',
+              'participantCount': 2,
+            },
+          ],
+        },
+        {
+          'id': 'pb-3',
+          'listingId': 'lx-1',
+          'listingTitle': 'Куќа кај Мирка',
+          'status': 'Confirmed',
+          'mode': 'Itemized',
+          'participantSnapshot': {'buyerDisplayName': 'Јана Трајкова'},
+          'createdAtUtc': '2027-04-02T10:00:00Z',
+          'items': [
+            {
+              'kind': 'Accommodation',
+              'arrivalDate': '2099-06-01',
+              'departureDate': '2099-06-04',
+              'participantCount': 3,
+            },
+          ],
+        },
+        {
+          'id': 'pb-2',
+          'listingId': 'lx-1',
+          'listingTitle': 'Куќа кај Мирка',
+          'status': 'Completed',
+          'mode': 'Itemized',
+          'participantSnapshot': {'buyerDisplayName': 'Петар Илиев'},
+          'createdAtUtc': '2026-09-01T10:00:00Z',
+          'items': [
+            {
+              'kind': 'Accommodation',
+              'arrivalDate': '2026-10-01',
+              'departureDate': '2026-10-03',
+              'participantCount': 1,
+            },
+          ],
+        },
+      ],
+    },
+    // The signed-in Provider's listings: 2 published, 1 waiting for review.
+    '/api/provider/itemized-listings/page': {
+      'success': true,
+      'data': {
+        'page': {
+          'items': [
+            {'id': 'pl-1', 'status': 'Published'},
+            {'id': 'pl-2', 'status': 'Published'},
+            {'id': 'pl-3', 'status': 'PendingModeration'},
+            {'id': 'pl-4', 'status': 'Draft'},
+          ],
+          'page': 1,
+          'pageSize': 100,
+          'totalCount': 4,
+          'totalPages': 1,
+        },
+        'activeCount': 4,
+        'archiveCount': 0,
+      },
+    },
     // The signed-in Tourist's bookings; their listings aren't loaded.
     '/api/bookings': {
       'success': true,

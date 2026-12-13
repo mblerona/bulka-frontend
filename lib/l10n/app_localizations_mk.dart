@@ -738,6 +738,22 @@ class AppLocalizationsMk extends AppLocalizations {
   String get dashboardMonthlyReservationsLabel => 'Резервации овој месец';
 
   @override
+  String get dashboardNoPendingReservations =>
+      'Немате барања што чекаат потврда.';
+
+  @override
+  String get dashboardConfirmedReservationsHeading => 'Потврдени резервации';
+
+  @override
+  String get rejectReservationDialogTitle => 'Зошто го одбивате барањето?';
+
+  @override
+  String get rejectReservationReasonHint => 'Причина (гостинот ќе ја види)';
+
+  @override
+  String get bookingRejectReasonRequired => 'Внесете причина за одбивање.';
+
+  @override
   String get dashboardPendingReservationsHeading => 'Резервации кои чекаат';
 
   @override

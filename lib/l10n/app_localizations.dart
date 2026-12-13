@@ -1474,6 +1474,36 @@ abstract class AppLocalizations {
   /// **'Резервации овој месец'**
   String get dashboardMonthlyReservationsLabel;
 
+  /// No description provided for @dashboardNoPendingReservations.
+  ///
+  /// In mk, this message translates to:
+  /// **'Немате барања што чекаат потврда.'**
+  String get dashboardNoPendingReservations;
+
+  /// No description provided for @dashboardConfirmedReservationsHeading.
+  ///
+  /// In mk, this message translates to:
+  /// **'Потврдени резервации'**
+  String get dashboardConfirmedReservationsHeading;
+
+  /// No description provided for @rejectReservationDialogTitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Зошто го одбивате барањето?'**
+  String get rejectReservationDialogTitle;
+
+  /// No description provided for @rejectReservationReasonHint.
+  ///
+  /// In mk, this message translates to:
+  /// **'Причина (гостинот ќе ја види)'**
+  String get rejectReservationReasonHint;
+
+  /// No description provided for @bookingRejectReasonRequired.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете причина за одбивање.'**
+  String get bookingRejectReasonRequired;
+
   /// No description provided for @dashboardPendingReservationsHeading.
   ///
   /// In mk, this message translates to:

@@ -738,6 +738,23 @@ class AppLocalizationsSq extends AppLocalizations {
   String get dashboardMonthlyReservationsLabel => 'Rezervime këtë muaj';
 
   @override
+  String get dashboardNoPendingReservations =>
+      'Nuk keni kërkesa që presin konfirmim.';
+
+  @override
+  String get dashboardConfirmedReservationsHeading =>
+      'Rezervime të konfirmuara';
+
+  @override
+  String get rejectReservationDialogTitle => 'Pse po e refuzoni kërkesën?';
+
+  @override
+  String get rejectReservationReasonHint => 'Arsyeja (mysafiri do ta shohë)';
+
+  @override
+  String get bookingRejectReasonRequired => 'Shkruani arsyen e refuzimit.';
+
+  @override
   String get dashboardPendingReservationsHeading => 'Rezervime në pritje';
 
   @override

@@ -16,9 +16,11 @@ String _shortMonth(DateTime date) =>
     DateFormat.MMM().format(date).replaceAll('.', '');
 
 /// Date range, e.g. "12–15 август" in one month or "28 јули – 2 август"
-/// across months (Provider Dashboard, booking forms).
+/// across months (Provider Dashboard, booking forms); just "14 декември"
+/// when both are the same day (e.g. a one-day experience).
 String formatDateRange(DateTime start, DateTime end) {
   if (start.year == end.year && start.month == end.month) {
+    if (start.day == end.day) return '${start.day} ${_fullMonth(start)}';
     return '${start.day}–${end.day} ${_fullMonth(start)}';
   }
   return '${start.day} ${_fullMonth(start)} – ${end.day} ${_fullMonth(end)}';

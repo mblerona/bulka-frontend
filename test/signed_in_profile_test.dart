@@ -241,6 +241,49 @@ void main() {
     expect(find.textContaining('Марко Стојанов'), findsOneWidget);
   });
 
+  testWidgets('Provider Dashboard shows the bookings from the backend', (
+    tester,
+  ) async {
+    // From the fake backend (test_helpers.dart), not the sample data.
+    await _pumpSignedIn(tester, _provider, const ProviderDashboardScreen());
+    expect(find.text('Ана Петрова'), findsOneWidget);
+    expect(find.text(AppStrings.acceptReservationButton), findsOneWidget);
+    expect(find.text('Петар Илиев'), findsOneWidget);
+    expect(find.text(AppStrings.rateGuestButton), findsOneWidget);
+    // Confirmed and upcoming: listed, without buttons.
+    expect(
+      find.text(AppStrings.dashboardConfirmedReservationsHeading),
+      findsOneWidget,
+    );
+    expect(find.text('Јана Трајкова'), findsOneWidget);
+    // The host's own listings: 2 published, 1 under review.
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+  });
+
+  testWidgets('rejecting asks for a reason first', (tester) async {
+    await _pumpSignedIn(tester, _provider, const ProviderDashboardScreen());
+    await tester.tap(find.text(AppStrings.rejectReservationButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.rejectReservationDialogTitle), findsOneWidget);
+    final reject = find.descendant(
+      of: find.byType(AlertDialog),
+      matching: find.widgetWithText(
+        TextButton,
+        AppStrings.rejectReservationButton,
+      ),
+    );
+    // Off until there's a reason.
+    expect(tester.widget<TextButton>(reject).onPressed, isNull);
+    await tester.enterText(find.byType(TextField), 'Зафатено');
+    await tester.pump();
+    expect(tester.widget<TextButton>(reject).onPressed, isNotNull);
+    // Backing out sends nothing and keeps the request.
+    await tester.tap(find.text(AppStrings.cancelReservationDialogKeep));
+    await tester.pumpAndSettle();
+    expect(find.text('Ана Петрова'), findsOneWidget);
+  });
+
   testWidgets('Provider Profile shows the signed-in user', (tester) async {
     await _pumpSignedIn(tester, _provider, const ProviderProfileScreen());
     expect(find.text('Марко Стојанов'), findsWidgets);
