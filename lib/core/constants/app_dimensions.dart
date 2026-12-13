@@ -772,4 +772,9 @@ class AppDimensions {
   // have no existing equivalent.
   static const double leaveReviewThumbSize = 56;
   static const double leaveReviewListingTitleFontSize = 16;
+
+  // ── Booking Request: the quote (price and cancellation terms) ──
+  static const double bookingQuotePadding = 16;
+  static const double bookingQuoteRowGap = 6;
+  static const double bookingQuoteSpinnerSize = 22;
 }

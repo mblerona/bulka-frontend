@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
@@ -18,7 +19,6 @@ import 'package:bulka_frontend/models/reservation.dart';
 import 'package:bulka_frontend/widgets/load_failed_message.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/status_badge.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
 
 enum ReservationsTab { upcoming, past }
 
@@ -86,6 +86,25 @@ class _TouristMyReservationsScreenState
   // confirmation of where a no-longer-active reservation belongs on this
   // screen. Do not silently fold them into either tab above.
 
+  /// Bookings only carry their listing's id, so a listing the Tourist
+  /// hasn't opened or seen on Home is loaded here, for the card's photo.
+  /// The bloc skips listings it already has or already looked for.
+  void _loadBookedListings(List<Reservation> reservations) {
+    final loaded = context.read<PublicListingsBloc>().state;
+    final missing = {
+      for (final r in reservations)
+        if (r.isFromBackend &&
+            r.listingId != null &&
+            loaded.byId(r.listingId!) == null)
+          r.listingId!,
+    };
+    if (missing.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<PublicListingsBloc>().add(BookedListingsRequested(missing));
+    });
+  }
+
   ProviderListing? _resolveListing(Reservation reservation) {
     final listing = listingForReservation(context, reservation);
     if (listing != null) return listing;
@@ -115,6 +134,7 @@ class _TouristMyReservationsScreenState
     final entries = _resolvedEntries(
       _tab == ReservationsTab.upcoming ? _upcoming : _past,
     );
+    _loadBookedListings(_myReservations);
 
     return Scaffold(
       backgroundColor: AppColors.beigeBackground,
@@ -429,18 +449,12 @@ class _ReservationCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              listing.photoPaths.isEmpty
-                  ? Container(
-                      width: double.infinity,
-                      height: AppDimensions.offersCardImageHeight,
-                      color: AppColors.profileSoftMint,
-                    )
-                  : XFileImage(
-                      path: listing.photoPaths.first,
-                      width: double.infinity,
-                      height: AppDimensions.offersCardImageHeight,
-                      fit: BoxFit.cover,
-                    ),
+              ProviderListingPhoto(
+                listing: listing,
+                width: double.infinity,
+                height: AppDimensions.offersCardImageHeight,
+                placeholderColor: AppColors.profileSoftMint,
+              ),
               Padding(
                 padding: const EdgeInsets.all(
                   AppDimensions.offersCardInfoPadding,

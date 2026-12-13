@@ -161,6 +161,12 @@ void main() {
       find.text('3 ${AppStrings.reservationGuestsPlural}'),
       findsOneWidget,
     );
+    // Only the backend's price (priceAmountSnapshot 3000): no service fee
+    // and no averaged "price x nights" row.
+    expect(find.text(AppStrings.totalLabel), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^3.000 ')), findsOneWidget);
+    expect(find.text(AppStrings.serviceFeeLabel), findsNothing);
+    expect(find.textContaining(' x 3 '), findsNothing);
   });
 
   testWidgets('an experience shows its date and time, and can be cancelled', (

@@ -18,8 +18,9 @@ ProviderListing? findBookedListing(BuildContext context, String listingId) {
 }
 
 /// [reservation]'s listing for its card and details: [findBookedListing],
-/// or, for a backend booking whose listing isn't loaded, one made from what
-/// the booking itself says (title and address, no photo).
+/// or, for a backend booking whose listing isn't loaded with its items, one
+/// made from what the booking itself says (title and address), with the
+/// listing's photo if it's in the listings list.
 ProviderListing? listingForReservation(
   BuildContext context,
   Reservation reservation,
@@ -29,11 +30,19 @@ ProviderListing? listingForReservation(
       ? null
       : findBookedListing(context, listingId);
   if (found != null || !reservation.isFromBackend) return found;
+  final listed = listingId == null
+      ? null
+      : context.read<PublicListingsBloc>().state.byId(listingId);
   return ProviderListing(
     id: listingId ?? reservation.id,
     title: reservation.listingName,
     status: ListingStatus.active,
     location: reservation.listingLocation!,
     updatedAt: reservation.updatedAt,
+    imageUrl:
+        listed?.coverImageUrl ??
+        (listed == null || listed.imageUrls.isEmpty
+            ? null
+            : listed.imageUrls.first),
   );
 }

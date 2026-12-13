@@ -1308,6 +1308,29 @@ class AppLocalizationsSq extends AppLocalizations {
       'Kjo ofertë nuk ka net të lira për momentin.';
 
   @override
+  String get bookingPriceHint => 'Zgjidhni datat për të parë çmimin.';
+
+  @override
+  String get bookingQuoteChanged =>
+      'Çmimi ose kushtet ndryshuan. Shikoni çmimin e ri dhe rezervoni përsëri.';
+
+  @override
+  String get bookingCancellationHeading => 'Anulimi';
+
+  @override
+  String bookingRefundBeforeStart(int percent, int hours) {
+    return '$percent% rimbursim nëse anuloni të paktën $hours orë para fillimit';
+  }
+
+  @override
+  String bookingRefundUntilStart(int percent) {
+    return '$percent% rimbursim nëse anuloni para fillimit';
+  }
+
+  @override
+  String get bookingNoRefund => 'Pa rimbursim në rast anulimi';
+
+  @override
   String get bookingRequestSentHeading => 'Kërkesa për rezervim u dërgua!';
 
   @override

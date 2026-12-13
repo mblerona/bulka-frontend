@@ -20,6 +20,7 @@ import 'package:bulka_frontend/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:bulka_frontend/core/network/api_exception.dart';
 import 'package:bulka_frontend/core/network/token_storage.dart';
 import 'package:bulka_frontend/models/auth_user.dart';
+import 'package:bulka_frontend/models/booking_quote.dart';
 import 'package:bulka_frontend/models/availability_status.dart';
 import 'package:bulka_frontend/models/chat_conversation.dart';
 import 'package:bulka_frontend/models/chat_message.dart';
@@ -360,22 +361,11 @@ void main() {
       });
 
       group('booking on the backend', () {
-        const quotePath = '/api/itemized-listings/farm/quote';
         const createPath = '/api/bookings/itemized';
-        const quoted = (
-          200,
-          {
-            'success': true,
-            'data': {'totalAmount': 2000, 'quoteFingerprint': 'FP1'},
-          },
-        );
         late _FakeAdapter adapter;
 
-        ReservationsBloc createBloc(
-          (int, Object) response, {
-          (int, Object) quote = quoted,
-        }) {
-          adapter = _FakeAdapter({quotePath: quote, createPath: response});
+        ReservationsBloc createBloc((int, Object) response) {
+          adapter = _FakeAdapter({createPath: response});
           return ReservationsBloc(
             initialReservations: const [],
             dio: Dio(BaseOptions(baseUrl: 'https://test'))
@@ -386,18 +376,21 @@ void main() {
         void book(ReservationsBloc bloc) => bloc.add(
           BookingCreateRequested(
             listingId: 'l1',
-            listingSlug: 'farm',
-            listingItemId: 'item-1',
+            selection: BookingSelection(
+              listingSlug: 'farm',
+              listingItemId: 'item-1',
+              arrivalDate: DateTime(2027, 5, 1),
+              departureDate: DateTime(2027, 5, 4),
+              guestCount: 3,
+            ),
+            quoteFingerprint: 'FP1',
+            idempotencyKey: 'key-1',
             userId: 'u1',
-            arrivalDate: DateTime(2027, 5, 1),
-            departureDate: DateTime(2027, 5, 4),
-            guestCount: 3,
           ),
         );
 
         blocTest<ReservationsBloc, ReservationsState>(
-          'quotes the selection, books it with the quote\'s fingerprint, '
-          'and keeps the booking',
+          'books the selection at the quote the guest saw, and keeps it',
           build: () => createBloc((
             200,
             {'success': true, 'data': booking('new', 'Pending')},
@@ -405,32 +398,26 @@ void main() {
           act: book,
           wait: const Duration(milliseconds: 50),
           verify: (bloc) {
-            final selections = [
-              {
-                'listingItemId': 'item-1',
-                'participantCount': 3,
-                'unitCount': null,
-                'arrivalDate': '2027-05-01',
-                'departureDate': '2027-05-04',
-                'experienceSlotId': null,
-                'adultCount': 3,
-                'childCount': 0,
-                'seniorCount': 0,
-                'studentCount': 0,
-              },
-            ];
-            expect(adapter.requests.map((r) => r.path), [
-              quotePath,
-              createPath,
-            ]);
-            final quote = adapter.requests.first;
-            expect(quote.method, 'POST');
-            expect(quote.data, {'selections': selections, 'couponCode': null});
-            final post = adapter.requests.last;
+            final post = adapter.requests.single;
             expect(post.method, 'POST');
+            expect(post.path, createPath);
+            expect(post.headers['Idempotency-Key'], 'key-1');
             expect(post.data, {
               'listingId': 'l1',
-              'selections': selections,
+              'selections': [
+                {
+                  'listingItemId': 'item-1',
+                  'participantCount': 3,
+                  'unitCount': null,
+                  'arrivalDate': '2027-05-01',
+                  'departureDate': '2027-05-04',
+                  'experienceSlotId': null,
+                  'adultCount': 3,
+                  'childCount': 0,
+                  'seniorCount': 0,
+                  'studentCount': 0,
+                },
+              ],
               'quoteFingerprint': 'FP1',
               'turnstileToken': null,
               'couponCode': null,
@@ -461,37 +448,13 @@ void main() {
         );
 
         blocTest<ReservationsBloc, ReservationsState>(
-          'a refused quote (e.g. nights not open) doesn\'t book',
-          build: () => createBloc(
-            (200, {'success': true, 'data': booking('new', 'Pending')}),
-            quote: (
-              409,
-              {
-                'success': false,
-                'errors': [
-                  {'code': 'BOOKING_CAPACITY_EXCEEDED', 'field': 'selections'},
-                ],
-              },
-            ),
-          ),
-          act: book,
-          wait: const Duration(milliseconds: 50),
-          verify: (bloc) {
-            expect(adapter.requests.map((r) => r.path), [quotePath]);
-            expect(bloc.state.create.status, BookingCreateStatus.failed);
-            expect(bloc.state.create.error, isNotNull);
-            expect(bloc.state.forGuest('u1'), isEmpty);
-          },
-        );
-
-        blocTest<ReservationsBloc, ReservationsState>(
-          'a refused booking says why and adds nothing',
+          'a changed price is refused with BOOKING_QUOTE_CHANGED',
           build: () => createBloc((
-            400,
+            409,
             {
               'success': false,
               'errors': [
-                {'code': 'BOOKING_DATES_UNAVAILABLE'},
+                {'code': 'BOOKING_QUOTE_CHANGED', 'field': 'quoteFingerprint'},
               ],
             },
           )),
@@ -499,7 +462,10 @@ void main() {
           wait: const Duration(milliseconds: 50),
           verify: (bloc) {
             expect(bloc.state.create.status, BookingCreateStatus.failed);
-            expect(bloc.state.create.error, isNotNull);
+            expect(
+              bloc.state.create.error?.hasErrorCode('BOOKING_QUOTE_CHANGED'),
+              isTrue,
+            );
             expect(bloc.state.forGuest('u1'), isEmpty);
           },
         );
@@ -1567,6 +1533,29 @@ void main() {
           ..httpClientAdapter = adapter,
       );
     }
+
+    blocTest<PublicListingsBloc, PublicListingsState>(
+      'finds booked listings by id in the listings list, once',
+      build: () => listingsWith({
+        '/api/listings': (
+          200,
+          page([searchItem('1', cover: '/media/a.jpg'), searchItem('2')]),
+        ),
+      }),
+      act: (bloc) async {
+        bloc.add(const BookedListingsRequested({'1', 'gone'}));
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+        bloc.add(const BookedListingsRequested({'1', 'gone'}));
+      },
+      wait: const Duration(milliseconds: 60),
+      verify: (bloc) {
+        expect(bloc.state.byId('1')?.coverImageUrl, endsWith('/media/a.jpg'));
+        expect(bloc.state.byId('gone'), isNull);
+        // The second request finds nothing new to look for.
+        expect(adapter.requests, hasLength(1));
+        expect(adapter.requests.single.queryParameters['pageSize'], 100);
+      },
+    );
 
     blocTest<PublicListingsBloc, PublicListingsState>(
       'loads the recommended (newest) listings',

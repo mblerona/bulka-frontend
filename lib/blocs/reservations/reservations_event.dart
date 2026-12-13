@@ -27,33 +27,33 @@ final class ReservationRequested extends ReservationsEvent {
   final int guestCount;
 }
 
-/// The Tourist books one item of a backend listing from the Booking
-/// Request screen: quoted, then booked (`POST /api/bookings/itemized`).
-/// How it went is in [ReservationsState.create].
+/// The Tourist books [selection] from Booking Request
+/// (`POST /api/bookings/itemized`), at the quote they saw. How it went is
+/// in [ReservationsState.create].
 final class BookingCreateRequested extends ReservationsEvent {
   const BookingCreateRequested({
     required this.listingId,
-    required this.listingSlug,
-    required this.listingItemId,
+    required this.selection,
+    required this.quoteFingerprint,
+    required this.idempotencyKey,
     required this.userId,
-    required this.arrivalDate,
-    required this.departureDate,
-    required this.guestCount,
   });
 
   final String listingId;
+  final BookingSelection selection;
 
-  /// For the quote (`/api/itemized-listings/{slug}/quote`).
-  final String listingSlug;
+  /// The `quoteFingerprint` of the quote shown to the guest.
+  final String quoteFingerprint;
 
-  /// The accommodation item being booked (`PublicListing.bookableItem`).
-  final String listingItemId;
+  /// Sent as the `Idempotency-Key` header, so a repeated request (e.g. a
+  /// retry after a lost response) can't book twice. The same key for the
+  /// same quote; a new one for a new quote (the fingerprint is part of the
+  /// request, and reusing a key with other data is
+  /// `BOOKING_IDEMPOTENCY_CONFLICT`).
+  final String idempotencyKey;
 
   /// `AuthUser.id`: the new booking joins this account's bookings.
   final String userId;
-  final DateTime arrivalDate;
-  final DateTime departureDate;
-  final int guestCount;
 }
 
 /// My Reservations loads the signed-in Tourist's bookings

@@ -26,10 +26,13 @@ class PublicListingsBloc
     on<ListingSearchRequested>(_onSearchRequested);
     on<MoreSearchResultsRequested>(_onMoreResultsRequested);
     on<ListingDetailsRequested>(_onDetailsRequested);
+    on<BookedListingsRequested>(_onBookedListingsRequested);
   }
 
   static const int recommendedCount = 6;
   static const int searchPageSize = 20;
+  static const int bookedPageSize = 100;
+  static const int bookedMaxPages = 5;
 
   final Dio _dio;
 
@@ -204,6 +207,45 @@ class PublicListingsBloc
     } on ApiException {
       return const [];
     }
+  }
+
+  /// Listings already looked for, so a listing that isn't in the list
+  /// (e.g. no longer published) isn't searched for again on every visit.
+  final Set<String> _bookedLookedUp = {};
+
+  /// Reads the listings list (all of it, a page of 100 at a time, at most
+  /// [bookedMaxPages]) until every missing listing is found. A failure
+  /// leaves them to be tried again next time.
+  Future<void> _onBookedListingsRequested(
+    BookedListingsRequested event,
+    Emitter<PublicListingsState> emit,
+  ) async {
+    final missing = {
+      for (final id in event.listingIds)
+        if (state.byId(id) == null && !_bookedLookedUp.contains(id)) id,
+    };
+    if (missing.isEmpty) return;
+    _bookedLookedUp.addAll(missing);
+    final found = <String, PublicListing>{};
+    try {
+      for (var page = 1; page <= bookedMaxPages; page++) {
+        final result = await _search(
+          listingSearchQuery(
+            ListingSearchFilter(),
+            page: page,
+            pageSize: bookedPageSize,
+          ),
+        );
+        for (final listing in result.items) {
+          found[listing.id] = listing;
+        }
+        if (missing.every(found.containsKey) || !result.hasMore) break;
+      }
+    } on ApiException {
+      _bookedLookedUp.removeAll(missing);
+      return;
+    }
+    emit(state.copyWith(booked: {...state.booked, ...found}));
   }
 
   Future<PaginatedResponse<PublicListing>> _search(

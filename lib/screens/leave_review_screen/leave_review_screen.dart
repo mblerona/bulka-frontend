@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,7 +13,6 @@ import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/models/reservation.dart';
 import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
 
 /// The Figma "27 – Buyer · Остави рецензија" frame — reviews one specific
 /// completed [reservation]/[listing] pair, both passed in directly by the
@@ -101,18 +101,12 @@ class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
-                  child: listing.photoPaths.isEmpty
-                      ? Container(
-                          width: AppDimensions.leaveReviewThumbSize,
-                          height: AppDimensions.leaveReviewThumbSize,
-                          color: AppColors.agroGold100,
-                        )
-                      : XFileImage(
-                          path: listing.photoPaths.first,
-                          width: AppDimensions.leaveReviewThumbSize,
-                          height: AppDimensions.leaveReviewThumbSize,
-                          fit: BoxFit.cover,
-                        ),
+                  child: ProviderListingPhoto(
+                    listing: listing,
+                    width: AppDimensions.leaveReviewThumbSize,
+                    height: AppDimensions.leaveReviewThumbSize,
+                    placeholderColor: AppColors.agroGold100,
+                  ),
                 ),
                 const SizedBox(width: AppDimensions.calendarListingContextGap),
                 Expanded(

@@ -1303,6 +1303,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bookingNoOpenNights => 'This offer has no open nights right now.';
 
   @override
+  String get bookingPriceHint => 'Pick dates to see the price.';
+
+  @override
+  String get bookingQuoteChanged =>
+      'The price or terms changed. Check the new price and book again.';
+
+  @override
+  String get bookingCancellationHeading => 'Cancellation';
+
+  @override
+  String bookingRefundBeforeStart(int percent, int hours) {
+    return '$percent% refund if you cancel at least $hours h before the start';
+  }
+
+  @override
+  String bookingRefundUntilStart(int percent) {
+    return '$percent% refund if you cancel before the start';
+  }
+
+  @override
+  String get bookingNoRefund => 'No refund if you cancel';
+
+  @override
   String get bookingRequestSentHeading =>
       'Your reservation request has been sent!';
 

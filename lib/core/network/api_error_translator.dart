@@ -21,6 +21,9 @@ String? translateApiError(ApiError error) {
     // A booking's quote: some picked night isn't open, or is full.
     case 'BOOKING_CAPACITY_EXCEEDED':
       return AppStrings.bookingDatesUnavailableError;
+    // The host changed the price or terms after the guest saw the quote.
+    case 'BOOKING_QUOTE_CHANGED':
+      return AppStrings.bookingQuoteChanged;
     case 'VALIDATION_REQUIRED':
       return _requiredMessage(field);
     case 'VALIDATION_INVALID':

@@ -2584,6 +2584,42 @@ abstract class AppLocalizations {
   /// **'Оваа понуда моментално нема слободни ноќи.'**
   String get bookingNoOpenNights;
 
+  /// No description provided for @bookingPriceHint.
+  ///
+  /// In mk, this message translates to:
+  /// **'Изберете датуми за да ја видите цената.'**
+  String get bookingPriceHint;
+
+  /// No description provided for @bookingQuoteChanged.
+  ///
+  /// In mk, this message translates to:
+  /// **'Цената или условите се променија. Прегледајте ја новата цена и резервирајте повторно.'**
+  String get bookingQuoteChanged;
+
+  /// No description provided for @bookingCancellationHeading.
+  ///
+  /// In mk, this message translates to:
+  /// **'Откажување'**
+  String get bookingCancellationHeading;
+
+  /// No description provided for @bookingRefundBeforeStart.
+  ///
+  /// In mk, this message translates to:
+  /// **'{percent}% поврат ако откажете најмалку {hours} ч. пред почетокот'**
+  String bookingRefundBeforeStart(int percent, int hours);
+
+  /// No description provided for @bookingRefundUntilStart.
+  ///
+  /// In mk, this message translates to:
+  /// **'{percent}% поврат ако откажете пред почетокот'**
+  String bookingRefundUntilStart(int percent);
+
+  /// No description provided for @bookingNoRefund.
+  ///
+  /// In mk, this message translates to:
+  /// **'Без поврат при откажување'**
+  String get bookingNoRefund;
+
   /// No description provided for @bookingRequestSentHeading.
   ///
   /// In mk, this message translates to:

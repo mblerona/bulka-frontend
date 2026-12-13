@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/core/network/api_client.dart';
+import 'package:bulka_frontend/core/utils/uuid.dart';
 import 'package:bulka_frontend/core/network/api_exception.dart';
 import 'package:bulka_frontend/core/network/api_response.dart';
 import 'package:bulka_frontend/models/chat_conversation.dart';
@@ -380,15 +381,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   /// A random version 4 UUID, for `clientMessageKey`.
-  String _newMessageKey() {
-    final bytes = List<int>.generate(16, (_) => _random.nextInt(256));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40;
-    bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-    return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
-        '${hex.substring(12, 16)}-${hex.substring(16, 20)}-'
-        '${hex.substring(20)}';
-  }
+  String _newMessageKey() => randomUuidV4(_random);
 
   /// [change] applied to the message with [clientMessageKey] in
   /// conversation [id]. If the result has the id of a message already

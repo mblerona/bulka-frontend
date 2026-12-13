@@ -17,6 +17,7 @@ final class PublicListingsState {
     this.details = const {},
     this.detailsStatus = const {},
     this.detailsLanguage = const {},
+    this.booked = const {},
   });
 
   // ── Home ──
@@ -43,6 +44,12 @@ final class PublicListingsState {
   final Map<String, ListingsLoadStatus> detailsStatus;
   final Map<String, String> detailsLanguage;
 
+  // ── My Reservations: the listings of the Tourist's bookings, by id ──
+  /// A booking only has its listing's id, and listings can only be fetched
+  /// by slug, so these come from the listings list
+  /// ([BookedListingsRequested]).
+  final Map<String, PublicListing> booked;
+
   PublicListing? detailsFor(String slug) => details[slug];
 
   ListingsLoadStatus detailsStatusFor(String slug) =>
@@ -57,7 +64,7 @@ final class PublicListingsState {
     for (final listing in [...results, ...recommended]) {
       if (listing.id == id) return listing;
     }
-    return null;
+    return booked[id];
   }
 
   bool needsRecommendedFor(String languageCode) =>
@@ -86,6 +93,7 @@ final class PublicListingsState {
     bool? resultsHasMore,
     String? resultsKey,
     bool? loadingMoreResults,
+    Map<String, PublicListing>? booked,
   }) {
     return PublicListingsState(
       recommended: recommended ?? this.recommended,
@@ -101,6 +109,7 @@ final class PublicListingsState {
       details: details,
       detailsStatus: detailsStatus,
       detailsLanguage: detailsLanguage,
+      booked: booked ?? this.booked,
     );
   }
 
@@ -128,6 +137,7 @@ final class PublicListingsState {
       detailsLanguage: language == null
           ? detailsLanguage
           : {...detailsLanguage, slug: language},
+      booked: booked,
     );
   }
 }

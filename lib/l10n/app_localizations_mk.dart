@@ -1307,6 +1307,29 @@ class AppLocalizationsMk extends AppLocalizations {
       'Оваа понуда моментално нема слободни ноќи.';
 
   @override
+  String get bookingPriceHint => 'Изберете датуми за да ја видите цената.';
+
+  @override
+  String get bookingQuoteChanged =>
+      'Цената или условите се променија. Прегледајте ја новата цена и резервирајте повторно.';
+
+  @override
+  String get bookingCancellationHeading => 'Откажување';
+
+  @override
+  String bookingRefundBeforeStart(int percent, int hours) {
+    return '$percent% поврат ако откажете најмалку $hours ч. пред почетокот';
+  }
+
+  @override
+  String bookingRefundUntilStart(int percent) {
+    return '$percent% поврат ако откажете пред почетокот';
+  }
+
+  @override
+  String get bookingNoRefund => 'Без поврат при откажување';
+
+  @override
   String get bookingRequestSentHeading =>
       'Барањето за резервација е испратено!';
 

@@ -191,6 +191,7 @@ class PublicListing {
       description: description,
       price: item.price!,
       guestCapacity: item.capacity ?? 1,
+      imageUrl: coverImageUrl ?? (imageUrls.isEmpty ? null : imageUrls.first),
     );
   }
 

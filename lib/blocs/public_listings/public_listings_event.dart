@@ -31,3 +31,11 @@ final class ListingDetailsRequested extends PublicListingsEvent {
   final String slug;
   final String languageCode;
 }
+
+/// My Reservations shows bookings of these listings: loads any that
+/// aren't loaded yet, for their photos.
+final class BookedListingsRequested extends PublicListingsEvent {
+  const BookedListingsRequested(this.listingIds);
+
+  final Set<String> listingIds;
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
@@ -16,7 +17,6 @@ import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/secondary_button.dart';
 import 'package:bulka_frontend/widgets/status_badge.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
 
 /// The Figma "25 – Buyer · Booking Confirmed" frame — reached only after
 /// `ReservationsBloc` (`ReservationRequested`) has already created a real
@@ -75,7 +75,14 @@ class ReservationConfirmationScreen extends StatelessWidget {
     final nightlyPrice = reservation.nightlyPriceAtBooking ?? listing.price;
     final subtotal = nightlyPrice * nights;
     final serviceFee = reservation.serviceFee ?? 0;
-    final total = reservation.totalAmount ?? (subtotal + serviceFee);
+    // A backend booking shows only what the backend charged
+    // (`priceAmountSnapshot`): it has no service fee, and its nights can
+    // cost different amounts. None at all if the backend sent no price,
+    // rather than one made up from the listing.
+    final fromBackend = reservation.isFromBackend;
+    final total = fromBackend
+        ? reservation.totalAmount
+        : reservation.totalAmount ?? (subtotal + serviceFee);
 
     // The reservation is already created — there is no safe "back"
     // destination that isn't the (already-submitted) booking form, so both
@@ -120,15 +127,20 @@ class ReservationConfirmationScreen extends StatelessWidget {
                         const _SectionDivider(),
                         _TripDetailsSection(reservation: reservation),
                         const _SectionDivider(),
-                        _PriceBreakdownSection(
-                          showNights: !reservation.isTimed && nights > 0,
-                          nightlyPrice: nightlyPrice,
-                          nights: nights,
-                          subtotal: subtotal,
-                          serviceFee: serviceFee,
-                          total: total,
-                        ),
-                        const _SectionDivider(),
+                        if (total != null) ...[
+                          _PriceBreakdownSection(
+                            showNights:
+                                !fromBackend &&
+                                !reservation.isTimed &&
+                                nights > 0,
+                            nightlyPrice: nightlyPrice,
+                            nights: nights,
+                            subtotal: subtotal,
+                            serviceFee: serviceFee,
+                            total: total,
+                          ),
+                          const _SectionDivider(),
+                        ],
                         _ReferenceSection(reservation: reservation),
                         if (isDetailsView) ...[
                           if (_canCancel)
@@ -324,18 +336,12 @@ class _ListingCardRow extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
-            child: listing.photoPaths.isEmpty
-                ? Container(
-                    width: AppDimensions.confirmationThumbSize,
-                    height: AppDimensions.confirmationThumbSize,
-                    color: AppColors.agroGreen100,
-                  )
-                : XFileImage(
-                    path: listing.photoPaths.first,
-                    width: AppDimensions.confirmationThumbSize,
-                    height: AppDimensions.confirmationThumbSize,
-                    fit: BoxFit.cover,
-                  ),
+            child: ProviderListingPhoto(
+              listing: listing,
+              width: AppDimensions.confirmationThumbSize,
+              height: AppDimensions.confirmationThumbSize,
+              placeholderColor: AppColors.agroGreen100,
+            ),
           ),
           const SizedBox(width: AppDimensions.calendarListingContextGap),
           Expanded(

@@ -96,6 +96,7 @@ class ProviderListing {
     this.bedCount = 0,
     this.amenities = const {},
     this.photoPaths = const [],
+    this.imageUrl,
     this.hostSinceYear,
   });
 
@@ -117,6 +118,10 @@ class ProviderListing {
   final int bedCount;
   final Set<ListingAmenity> amenities;
   final List<String> photoPaths;
+
+  /// A backend listing's photo (its cover image); null for listings made
+  /// on this device, which use [photoPaths].
+  final String? imageUrl;
   final int? hostSinceYear;
 
   ProviderListing copyWith({
@@ -141,6 +146,7 @@ class ProviderListing {
       bedCount: bedCount,
       amenities: amenities,
       photoPaths: photoPaths,
+      imageUrl: imageUrl,
       hostSinceYear: hostSinceYear,
     );
   }

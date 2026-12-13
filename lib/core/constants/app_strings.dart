@@ -493,6 +493,14 @@ class AppStrings {
   static String get bookingDatesUnavailableError =>
       _s.bookingDatesUnavailableError;
   static String get bookingNoOpenNights => _s.bookingNoOpenNights;
+  static String get bookingPriceHint => _s.bookingPriceHint;
+  static String get bookingQuoteChanged => _s.bookingQuoteChanged;
+  static String get bookingCancellationHeading => _s.bookingCancellationHeading;
+  static String bookingRefundBeforeStart(int percent, int hours) =>
+      _s.bookingRefundBeforeStart(percent, hours);
+  static String bookingRefundUntilStart(int percent) =>
+      _s.bookingRefundUntilStart(percent);
+  static String get bookingNoRefund => _s.bookingNoRefund;
   static String get bookingRequestSentHeading => _s.bookingRequestSentHeading;
   static String get bookingRequestSentSubtitle => _s.bookingRequestSentSubtitle;
   static String get tripDetailsHeading => _s.tripDetailsHeading;

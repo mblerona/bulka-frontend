@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
+import 'package:bulka_frontend/blocs/booking_quote/booking_quote_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_availability/listing_availability_bloc.dart';
+import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,11 +13,13 @@ import 'package:bulka_frontend/core/constants/app_strings.dart';
 import 'package:bulka_frontend/core/routing/app_router.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:bulka_frontend/core/utils/date_range_format.dart';
+import 'package:bulka_frontend/core/utils/price_format.dart';
+import 'package:bulka_frontend/core/utils/uuid.dart';
+import 'package:bulka_frontend/models/booking_quote.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/widgets/date_range_picker_theme.dart';
 import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
 
 /// The minimal date/guest-count input step the Tourist booking flow needs
 /// between Listing Details and the Reservation Confirmation screen.
@@ -80,6 +85,16 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
   /// only reacts to the booking this screen made.
   bool _submitted = false;
 
+  /// The `Idempotency-Key` for booking the quote with
+  /// [_idempotencyKeyQuote]'s fingerprint: kept for retries of that quote,
+  /// replaced for a new one (the fingerprint is part of the request).
+  String _idempotencyKey = randomUuidV4();
+  String? _idempotencyKeyQuote;
+
+  /// The last booking was refused because the price or terms changed; the
+  /// new quote is shown with a note until the guest books again.
+  bool _quoteChanged = false;
+
   DateTime? _startDate;
   DateTime? _endDate;
   int _guestCount = 1;
@@ -88,8 +103,17 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
   int get _maxGuests =>
       widget.listing.guestCapacity > 0 ? widget.listing.guestCapacity : 1;
 
-  bool get _canSubmit =>
-      _startDate != null && _endDate != null && _dateError == null;
+  /// What's being booked, once the dates are picked and valid.
+  BookingSelection? get _selection =>
+      _startDate == null || _endDate == null || _dateError != null
+      ? null
+      : BookingSelection(
+          listingSlug: widget.listingSlug,
+          listingItemId: widget.listingItemId,
+          arrivalDate: _startDate!,
+          departureDate: _endDate!,
+          guestCount: _guestCount,
+        );
 
   @override
   void initState() {
@@ -97,6 +121,18 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
     // Asked every time: nights fill up.
     context.read<ListingAvailabilityBloc>().add(
       ListingAvailabilityRequested(widget.listingSlug),
+    );
+    context.read<BookingQuoteBloc>().add(const BookingQuoteCleared());
+  }
+
+  /// Prices the current selection, so the guest sees the price and terms
+  /// before booking. Called whenever the dates or guests change.
+  void _requestQuote() {
+    final selection = _selection;
+    context.read<BookingQuoteBloc>().add(
+      selection == null
+          ? const BookingQuoteCleared()
+          : BookingQuoteRequested(selection),
     );
   }
 
@@ -143,6 +179,7 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
     final start = DateUtils.dateOnly(picked.start);
     final end = DateUtils.dateOnly(picked.end);
     setState(() {
+      _quoteChanged = false;
       _startDate = start;
       _endDate = end;
       _dateError =
@@ -151,32 +188,44 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
           ? AppStrings.bookingDatesUnavailableError
           : null;
     });
+    _requestQuote();
   }
 
   void _adjustGuests(int delta) {
+    final count = (_guestCount + delta).clamp(1, _maxGuests);
+    if (count == _guestCount) return;
     setState(() {
-      _guestCount = (_guestCount + delta).clamp(1, _maxGuests);
+      _guestCount = count;
+      _quoteChanged = false;
     });
+    _requestQuote();
   }
 
   void _handleSubmit() {
-    if (!_canSubmit || _submitted) return;
+    final selection = _selection;
+    final quote = context.read<BookingQuoteBloc>().state.quoteFor(selection);
+    if (selection == null || quote == null || _submitted) return;
     // A booking belongs to the signed-in Tourist; without one, sign in first.
     final user = context.read<AuthBloc>().state.user;
     if (user == null) {
       context.push(AppRoutes.login);
       return;
     }
-    setState(() => _submitted = true);
+    if (_idempotencyKeyQuote != quote.fingerprint) {
+      _idempotencyKeyQuote = quote.fingerprint;
+      _idempotencyKey = randomUuidV4();
+    }
+    setState(() {
+      _submitted = true;
+      _quoteChanged = false;
+    });
     context.read<ReservationsBloc>().add(
       BookingCreateRequested(
         listingId: widget.listing.id,
-        listingSlug: widget.listingSlug,
-        listingItemId: widget.listingItemId,
+        selection: selection,
+        quoteFingerprint: quote.fingerprint,
+        idempotencyKey: _idempotencyKey,
         userId: user.id,
-        arrivalDate: _startDate!,
-        departureDate: _endDate!,
-        guestCount: _guestCount,
       ),
     );
   }
@@ -184,7 +233,8 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
   /// Created: clear this tab (Home or Search) so coming back to it doesn't
   /// show this form again, then show the confirmation under Reservations
   /// (or My Reservations, if the response had no booking id). Failed: say
-  /// why and let the Tourist try again.
+  /// why and let the Tourist try again; if the price or terms changed, the
+  /// new quote is fetched and shown for the guest to accept.
   void _handleBookingResult(BuildContext context, ReservationsState state) {
     switch (state.create.status) {
       case BookingCreateStatus.created:
@@ -196,8 +246,17 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
               : AppRoutes.reservationConfirmation(id),
         );
       case BookingCreateStatus.failed:
-        setState(() => _submitted = false);
-        final message = state.create.error?.message;
+        final error = state.create.error;
+        final changed = error?.hasErrorCode('BOOKING_QUOTE_CHANGED') ?? false;
+        setState(() {
+          _submitted = false;
+          _quoteChanged = changed;
+        });
+        if (changed) {
+          _requestQuote();
+          return;
+        }
+        final message = error?.message;
         if (message == null) return;
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -219,6 +278,9 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
 
   Widget _buildScreen(BuildContext context) {
     final listing = widget.listing;
+    final selection = _selection;
+    final quoteState = context.watch<BookingQuoteBloc>().state;
+    final quote = quoteState.quoteFor(selection);
     return Scaffold(
       backgroundColor: AppColors.beigeBackground,
       body: Column(
@@ -276,13 +338,21 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                         onDecrement: () => _adjustGuests(-1),
                         onIncrement: () => _adjustGuests(1),
                       ),
+                      const SizedBox(height: AppDimensions.wizardContentGap),
+                      _QuoteSection(
+                        selection: selection,
+                        state: quoteState,
+                        showHint: _dateError == null,
+                        changed: _quoteChanged,
+                      ),
                       const SizedBox(
                         height: AppDimensions.wizardContentGap * 2,
                       ),
+                      // Only the quote on screen can be booked.
                       PrimaryButton(
                         label: AppStrings.detailsReserveButton,
                         backgroundColor: AppColors.agroGreen600,
-                        onPressed: _canSubmit && !_submitted
+                        onPressed: quote != null && !_submitted
                             ? _handleSubmit
                             : null,
                       ),
@@ -313,18 +383,12 @@ class _ListingSummaryRow extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
-            child: listing.photoPaths.isEmpty
-                ? Container(
-                    width: AppDimensions.calendarListingThumbSize,
-                    height: AppDimensions.calendarListingThumbSize,
-                    color: AppColors.agroGreen100,
-                  )
-                : XFileImage(
-                    path: listing.photoPaths.first,
-                    width: AppDimensions.calendarListingThumbSize,
-                    height: AppDimensions.calendarListingThumbSize,
-                    fit: BoxFit.cover,
-                  ),
+            child: ProviderListingPhoto(
+              listing: listing,
+              width: AppDimensions.calendarListingThumbSize,
+              height: AppDimensions.calendarListingThumbSize,
+              placeholderColor: AppColors.agroGreen100,
+            ),
           ),
           const SizedBox(width: AppDimensions.calendarListingContextGap),
           Column(
@@ -354,6 +418,230 @@ class _ListingSummaryRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The price and cancellation terms the backend quotes for the current
+/// selection: what the guest accepts by booking. Not in Figma; built from
+/// the confirmation screen's price rows.
+class _QuoteSection extends StatelessWidget {
+  const _QuoteSection({
+    required this.selection,
+    required this.state,
+    required this.showHint,
+    required this.changed,
+  });
+
+  final BookingSelection? selection;
+  final BookingQuoteState state;
+
+  /// "Pick dates to see the price" while there's no selection (not when
+  /// the dates are invalid: their own error says why).
+  final bool showHint;
+
+  /// The price or terms changed since the guest last saw them.
+  final bool changed;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = selection;
+    if (current == null) {
+      return showHint ? _note(AppStrings.bookingPriceHint) : const SizedBox();
+    }
+    final forThis = state.selection == current;
+    final quote = state.quoteFor(current);
+    if (quote != null) {
+      return BookingQuoteCard(quote: quote, changed: changed);
+    }
+    if (forThis && state.status == BookingQuoteStatus.failed) {
+      return _note(state.error?.message ?? '', error: true);
+    }
+    return const Padding(
+      padding: EdgeInsets.symmetric(vertical: AppDimensions.wizardContentGap),
+      child: Center(
+        child: SizedBox.square(
+          dimension: AppDimensions.bookingQuoteSpinnerSize,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        ),
+      ),
+    );
+  }
+
+  static Widget _note(String text, {bool error = false}) => Text(
+    text,
+    style: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: AppDimensions.dsFieldLabelFontSize,
+      color: error
+          ? AppColors.settingsDangerColor
+          : AppColors.profileSecondaryText,
+    ),
+  );
+}
+
+/// The quote's price (per night, total) and cancellation terms, with a
+/// note when they changed since the guest last saw them.
+class BookingQuoteCard extends StatelessWidget {
+  const BookingQuoteCard({
+    super.key,
+    required this.quote,
+    this.changed = false,
+  });
+
+  final BookingQuote quote;
+  final bool changed;
+
+  static String _money(double amount) =>
+      '${formatPrice(amount)} ${AppStrings.wizardPriceSuffix}';
+
+  @override
+  Widget build(BuildContext context) {
+    final language = context.watch<LocaleBloc>().state.locale.languageCode;
+    final nights = quote.nights;
+    final nightsWord = nights.length == 1
+        ? AppStrings.nightSingular
+        : AppStrings.nightsPlural;
+    final policy = quote.cancellation;
+    final policyName = policy?.nameIn(language);
+    final policyDescription = policy?.descriptionIn(language);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppDimensions.bookingQuotePadding),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border.all(
+          color: changed
+              ? AppColors.settingsDangerColor
+              : AppColors.agroBorder300,
+        ),
+        borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (changed) ...[
+            Text(
+              AppStrings.bookingQuoteChanged,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+                fontSize: AppDimensions.dsFieldLabelFontSize,
+                color: AppColors.settingsDangerColor,
+              ),
+            ),
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+          ],
+          _heading(AppStrings.paymentDetailsHeading),
+          if (nights.isNotEmpty) ...[
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            if (quote.hasOneNightlyPrice)
+              _row(
+                '${_money(nights.first.amount)} x ${nights.length} $nightsWord',
+                _money(quote.total),
+              )
+            else
+              for (final night in nights) ...[
+                _row(
+                  '${night.date.day}.${night.date.month}.${night.date.year}',
+                  _money(night.amount),
+                ),
+                if (night != nights.last)
+                  const SizedBox(height: AppDimensions.bookingQuoteRowGap),
+              ],
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            Container(height: 1, color: AppColors.agroBorder300),
+          ],
+          const SizedBox(height: AppDimensions.detailsAmenityListGap),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                AppStrings.totalLabel,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: AppDimensions.confirmationTotalFontSize,
+                  color: AppColors.agroForest950,
+                ),
+              ),
+              Text(
+                _money(quote.total),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: AppDimensions.confirmationTotalFontSize,
+                  color: AppColors.agroForest950,
+                ),
+              ),
+            ],
+          ),
+          if (policy != null) ...[
+            const SizedBox(height: AppDimensions.wizardContentGap),
+            _heading(AppStrings.bookingCancellationHeading),
+            const SizedBox(height: AppDimensions.detailsAmenityListGap),
+            if (policyName != null) ...[
+              Text(
+                policyName,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: AppDimensions.detailsBodyFontSize,
+                  color: AppColors.agroForest950,
+                ),
+              ),
+              const SizedBox(height: AppDimensions.bookingQuoteRowGap),
+            ],
+            if (policyDescription != null) ...[
+              _body(policyDescription),
+              const SizedBox(height: AppDimensions.bookingQuoteRowGap),
+            ],
+            if (policy.refundTiers.isEmpty)
+              _body(AppStrings.bookingNoRefund)
+            else
+              for (final tier in policy.refundTiers)
+                _body(
+                  tier.hoursBeforeStart <= 0
+                      ? AppStrings.bookingRefundUntilStart(tier.percentage)
+                      : AppStrings.bookingRefundBeforeStart(
+                          tier.percentage,
+                          tier.hoursBeforeStart,
+                        ),
+                ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  static Widget _heading(String text) => Text(
+    text,
+    style: const TextStyle(
+      fontWeight: FontWeight.w700,
+      fontSize: AppDimensions.detailsSectionHeadingFontSize,
+      color: AppColors.agroForest950,
+    ),
+  );
+
+  static Widget _body(String text) => Text(
+    text,
+    style: const TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: AppDimensions.detailsBodyFontSize,
+      color: AppColors.profileSecondaryText,
+    ),
+  );
+
+  static Widget _row(String label, String value) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Flexible(child: _body(label)),
+      const SizedBox(width: AppDimensions.bookingQuoteRowGap),
+      Text(
+        value,
+        style: const TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: AppDimensions.detailsBodyFontSize,
+          color: AppColors.agroForest950,
+        ),
+      ),
+    ],
+  );
 }
 
 /// The dates field. Waits for the open nights before it can be tapped,

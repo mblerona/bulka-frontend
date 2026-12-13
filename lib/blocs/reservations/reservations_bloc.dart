@@ -5,6 +5,7 @@ import 'package:bulka_frontend/core/network/api_client.dart';
 import 'package:bulka_frontend/core/network/api_exception.dart';
 import 'package:bulka_frontend/core/network/api_response.dart';
 import 'package:bulka_frontend/core/utils/booking_price.dart';
+import 'package:bulka_frontend/models/booking_quote.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/models/reservation.dart';
 
@@ -192,10 +193,11 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
     add(BookingDetailsRequested(id, userId: event.userId));
   }
 
-  /// Books on the backend: gets a quote for the selection
-  /// (`POST /api/itemized-listings/{slug}/quote`), then books it with the
-  /// quote's `quoteFingerprint`. The booking response isn't known yet: if it is the
-  /// booking, it's added to the Tourist's bookings straight away;
+  /// Books on the backend (`POST /api/bookings/itemized`) with the quote
+  /// the guest saw on Booking Request (its `quoteFingerprint`); if the price
+  /// or terms changed since, the backend refuses with
+  /// `BOOKING_QUOTE_CHANGED`. The booking response isn't known yet: if it
+  /// is the booking, it's added to the Tourist's bookings straight away;
   /// otherwise only its id is kept and the confirmation loads it
   /// (`GET /api/bookings/{id}`). Ignored while a booking is being made.
   Future<void> _onBookingCreateRequested(
@@ -208,51 +210,24 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
         create: const BookingCreate(status: BookingCreateStatus.creating),
       ),
     );
-    // The same selection is priced first (the quote) and then booked.
-    final selections = [
-      {
-        'listingItemId': event.listingItemId,
-        'participantCount': event.guestCount,
-        // Null: the backend takes the item's own unit count. 1 is refused
-        // for shared accommodation ("select one item per unit").
-        'unitCount': null,
-        'arrivalDate': _apiDate(event.arrivalDate),
-        'departureDate': _apiDate(event.departureDate),
-        'experienceSlotId': null,
-        'adultCount': event.guestCount,
-        'childCount': 0,
-        'seniorCount': 0,
-        'studentCount': 0,
-      },
-    ];
     final Object? data;
     try {
-      final quote = await _send(
-        () => _dio.post<Object?>(
-          '/api/itemized-listings/'
-          '${Uri.encodeComponent(event.listingSlug)}/quote',
-          data: {'selections': selections, 'couponCode': null},
-        ),
-      );
-      final fingerprint = quote is Map<String, dynamic>
-          ? quote['quoteFingerprint']
-          : null;
-      if (fingerprint is! String || fingerprint.isEmpty) {
-        throw const ApiException(kind: ApiErrorKind.unknown);
-      }
       data = await _send(
         () => _dio.post<Object?>(
           '/api/bookings/itemized',
           data: {
             'listingId': event.listingId,
-            'selections': selections,
-            // Ties the booking to the price the quote gave; the backend
-            // refuses a booking without one (BOOKING_QUOTE_REQUIRED).
-            'quoteFingerprint': fingerprint,
+            'selections': [event.selection.toJson()],
+            // The quote the guest accepted; without one the backend refuses
+            // (BOOKING_QUOTE_REQUIRED).
+            'quoteFingerprint': event.quoteFingerprint,
             // Not used by the app yet: no Turnstile or coupons.
             'turnstileToken': null,
             'couponCode': null,
           },
+          // Required (BOOKING_IDEMPOTENCY_REQUIRED without it); the website
+          // sends it the same way.
+          options: Options(headers: {'Idempotency-Key': event.idempotencyKey}),
         ),
       );
     } on ApiException catch (e) {
@@ -304,12 +279,6 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
     }
     return null;
   }
-
-  /// `yyyy-MM-dd`, as the bookings API takes dates.
-  static String _apiDate(DateTime date) =>
-      '${date.year.toString().padLeft(4, '0')}-'
-      '${date.month.toString().padLeft(2, '0')}-'
-      '${date.day.toString().padLeft(2, '0')}';
 
   /// The envelope's `data` for a signed-in GET to [path].
   Future<Object?> _getData(String path) => _send(() => _dio.get<Object?>(path));
