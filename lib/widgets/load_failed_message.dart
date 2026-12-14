@@ -36,7 +36,7 @@ class LoadFailedMessage extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: fontSize,
-              color: AppColors.agroGreen600,
+              color: AppColors.agroGreen700,
             ),
           ),
         ),

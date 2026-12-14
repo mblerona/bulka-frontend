@@ -351,7 +351,6 @@ class _BookingRequestScreenState extends State<BookingRequestScreen> {
                       // Only the quote on screen can be booked.
                       PrimaryButton(
                         label: AppStrings.detailsReserveButton,
-                        backgroundColor: AppColors.agroGreen600,
                         onPressed: quote != null && !_submitted
                             ? _handleSubmit
                             : null,

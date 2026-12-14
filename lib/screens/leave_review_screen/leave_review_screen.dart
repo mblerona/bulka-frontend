@@ -242,7 +242,7 @@ class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
             ),
             child: PrimaryButton(
               label: AppStrings.submitReviewButton,
-              backgroundColor: AppColors.agroGreen600,
+              backgroundColor: AppColors.agroGreen700,
               onPressed: _isValid && !sending ? _handleSubmit : null,
             ),
           ),

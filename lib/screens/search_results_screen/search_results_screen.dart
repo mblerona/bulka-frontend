@@ -528,7 +528,7 @@ class _ListingsSection extends StatelessWidget {
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: AppDimensions.dashboardActionButtonFontSize,
-                          color: AppColors.agroGreen600,
+                          color: AppColors.agroGreen700,
                         ),
                       ),
                     ),

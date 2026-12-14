@@ -213,7 +213,7 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
                     const SizedBox(height: AppDimensions.newTicketBodyGap),
                     PrimaryButton(
                       label: AppStrings.newTicketSubmitButton,
-                      backgroundColor: AppColors.agroGreen600,
+                      backgroundColor: AppColors.agroGreen700,
                       disabledBackgroundColor: AppColors.agroGreen600,
                       disabledForegroundColor: AppColors.white,
                       onPressed: _isValid ? _handleSubmit : null,

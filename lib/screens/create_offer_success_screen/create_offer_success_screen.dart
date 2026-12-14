@@ -107,7 +107,7 @@ class CreateOfferSuccessScreen extends StatelessWidget {
                         children: [
                           PrimaryButton(
                             label: AppStrings.offerPublishedViewOffersButton,
-                            backgroundColor: AppColors.agroGreen600,
+                            backgroundColor: AppColors.agroGreen700,
                             onPressed: () => _goToOffers(context),
                           ),
                           const SizedBox(

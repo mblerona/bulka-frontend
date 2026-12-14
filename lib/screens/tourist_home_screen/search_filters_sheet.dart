@@ -908,7 +908,7 @@ class _ActionsRow extends StatelessWidget {
         Expanded(
           child: PrimaryButton(
             label: AppStrings.filtersShowResultsButton,
-            backgroundColor: AppColors.agroGreen600,
+            backgroundColor: AppColors.agroGreen700,
             onPressed: onApply,
           ),
         ),

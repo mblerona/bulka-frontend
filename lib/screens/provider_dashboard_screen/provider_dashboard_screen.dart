@@ -241,7 +241,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                     children: [
                       PrimaryButton(
                         label: AppStrings.dashboardAddListingButton,
-                        backgroundColor: AppColors.agroGreen600,
+                        backgroundColor: AppColors.agroGreen700,
                         onPressed: () => context.push(AppRoutes.newOffer),
                       ),
                       const SizedBox(height: AppDimensions.dashboardBodyGap),

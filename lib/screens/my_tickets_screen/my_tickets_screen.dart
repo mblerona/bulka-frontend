@@ -96,7 +96,7 @@ class _MyTicketsScreenState extends State<MyTicketsScreen> {
                     ],
                     PrimaryButton(
                       label: AppStrings.createTicketButton,
-                      backgroundColor: AppColors.agroGreen600,
+                      backgroundColor: AppColors.agroGreen700,
                       onPressed: _openNewTicket,
                     ),
                   ],

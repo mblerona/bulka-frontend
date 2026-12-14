@@ -158,7 +158,7 @@ class _ProviderAvailabilityCalendarScreenState
                         children: [
                           PrimaryButton(
                             label: AppStrings.blockSelectedDatesButton,
-                            backgroundColor: AppColors.agroGreen600,
+                            backgroundColor: AppColors.agroGreen700,
                             onPressed: _canBlock ? _handleBlock : null,
                           ),
                           const SizedBox(

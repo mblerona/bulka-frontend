@@ -711,7 +711,7 @@ class _WizardPrimaryButton extends StatelessWidget {
           vertical: AppDimensions.dsButtonVerticalPadding,
         ),
         decoration: BoxDecoration(
-          color: enabled ? AppColors.agroGreen600 : AppColors.agroBorder300,
+          color: enabled ? AppColors.agroGreen700 : AppColors.agroBorder300,
           borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
         ),
         child: Text(

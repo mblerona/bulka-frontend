@@ -611,7 +611,7 @@ class _ActionsSection extends StatelessWidget {
         children: [
           PrimaryButton(
             label: AppStrings.viewMyReservationsButton,
-            backgroundColor: AppColors.agroGreen600,
+            backgroundColor: AppColors.agroGreen700,
             onPressed: onViewReservations,
           ),
           const SizedBox(height: AppDimensions.successActionsGap),
@@ -646,7 +646,7 @@ class _MessageHostSection extends StatelessWidget {
         asProvider: false,
         builder: (context, onPressed) => PrimaryButton(
           label: AppStrings.bookingMessageHostButton,
-          backgroundColor: AppColors.agroGreen600,
+          backgroundColor: AppColors.agroGreen700,
           onPressed: onPressed,
         ),
       ),

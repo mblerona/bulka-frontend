@@ -195,7 +195,7 @@ class _MarkAllReadLink extends StatelessWidget {
           style: const TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: AppDimensions.dsInputFontSize,
-            color: AppColors.agroGreen600,
+            color: AppColors.agroGreen700,
           ),
         ),
       ),
