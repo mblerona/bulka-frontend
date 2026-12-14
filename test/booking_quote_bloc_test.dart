@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bulka_frontend/blocs/booking_quote/booking_quote_bloc.dart';
 import 'package:bulka_frontend/models/booking_quote.dart';
+import 'bloc_timing.dart';
 
 void main() {
   const path = '/api/itemized-listings/asdf/quote';
@@ -82,7 +83,7 @@ void main() {
     'posts the selection and reads the price, nights and cancellation terms',
     build: () => blocAnswering(200, realQuote),
     act: (bloc) => bloc.add(BookingQuoteRequested(selection)),
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       final request = adapter.requests.single;
       expect(request.method, 'POST');
@@ -109,7 +110,7 @@ void main() {
     'a quote is only used for its own selection',
     build: () => blocAnswering(200, realQuote),
     act: (bloc) => bloc.add(BookingQuoteRequested(selection)),
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       final otherGuests = BookingSelection(
         listingSlug: 'asdf',
@@ -133,7 +134,7 @@ void main() {
       ],
     }),
     act: (bloc) => bloc.add(BookingQuoteRequested(selection)),
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.status, BookingQuoteStatus.failed);
       expect(bloc.state.quoteFor(selection), isNull);

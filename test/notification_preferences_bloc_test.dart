@@ -5,6 +5,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bulka_frontend/blocs/notification_preferences/notification_preferences_bloc.dart';
+import 'bloc_timing.dart';
 
 void main() {
   const path = NotificationPreferencesBloc.path;
@@ -30,7 +31,7 @@ void main() {
     'loads the settings; the switch is on while any type is emailed',
     build: () => blocWith(_Backend(get: (200, ok(saved)))),
     act: (bloc) => bloc.add(const NotificationPreferencesRequested()),
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.status, NotificationPreferencesStatus.loaded);
       expect(bloc.state.preferences, hasLength(2));
@@ -53,10 +54,10 @@ void main() {
     ),
     act: (bloc) async {
       bloc.add(const NotificationPreferencesRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await Future<void>.delayed(blocStep);
       bloc.add(const EmailNotificationsToggled(false));
     },
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       final put = backend.requests.last;
       expect(put.method, 'PUT');
@@ -77,10 +78,10 @@ void main() {
     build: () => blocWith(_Backend(get: (200, ok(saved)), put: (500, {}))),
     act: (bloc) async {
       bloc.add(const NotificationPreferencesRequested());
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await Future<void>.delayed(blocStep);
       bloc.add(const EmailNotificationsToggled(false));
     },
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.emailEnabled, isTrue);
       expect(bloc.state.saveFailed, isTrue);
@@ -91,7 +92,7 @@ void main() {
     'a failed load leaves the switch unknown (inactive)',
     build: () => blocWith(_Backend(get: (500, {}))),
     act: (bloc) => bloc.add(const NotificationPreferencesRequested()),
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.status, NotificationPreferencesStatus.failed);
       expect(bloc.state.emailEnabled, isNull);

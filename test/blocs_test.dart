@@ -33,6 +33,7 @@ import 'package:bulka_frontend/models/reservation.dart';
 import 'package:bulka_frontend/models/support_attachment.dart';
 import 'package:bulka_frontend/models/support_ticket.dart';
 import 'package:bulka_frontend/models/user_role.dart';
+import 'bloc_timing.dart';
 
 ProviderListing _listing({
   String id = 'l1',
@@ -122,7 +123,7 @@ void main() {
           ),
         }),
         act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final byId = {
             for (final r in bloc.state.forGuest('u1')) r.id: r.status,
@@ -171,7 +172,7 @@ void main() {
           ),
         }),
         act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final r = bloc.state.byId('a')!;
           expect(r.startDate, DateTime(2027, 5, 1));
@@ -190,7 +191,7 @@ void main() {
         build: () => withBackend({}),
         seed: () => ReservationsState([_reservation()]),
         act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           expect(bloc.state.fetchStatus, BookingsLoadStatus.failed);
           expect(bloc.state.reservations, hasLength(1));
@@ -209,7 +210,7 @@ void main() {
         act: (bloc) => bloc
           ..add(const BookingDetailsRequested('x', userId: 'u1'))
           ..add(const BookingDetailsRequested('missing', userId: 'u1')),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           expect(bloc.state.byId('x')?.status, ReservationStatus.accepted);
           expect(bloc.state.detailsStatusFor('x'), BookingsLoadStatus.loaded);
@@ -256,7 +257,7 @@ void main() {
           ),
         }),
         act: (bloc) => bloc.add(const MyBookingsRequested('u1')),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final experience = bloc.state.byId('exp')!;
           expect(
@@ -311,7 +312,7 @@ void main() {
 
         Future<void> loadThenCancel(ReservationsBloc bloc) async {
           bloc.add(const MyBookingsRequested('u1'));
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await Future<void>.delayed(blocStep);
           bloc.add(
             const BookingCancelRequested(
               'x',
@@ -325,7 +326,7 @@ void main() {
           'posts the trimmed reason, then shows the backend\'s new status',
           build: () => cancelBloc((200, {'success': true, 'data': null})),
           act: loadThenCancel,
-          wait: const Duration(milliseconds: 100),
+          wait: blocWait,
           verify: (bloc) {
             final post = adapter.requests.singleWhere(
               (r) => r.path == '/api/bookings/x/cancel',
@@ -351,7 +352,7 @@ void main() {
             },
           )),
           act: loadThenCancel,
-          wait: const Duration(milliseconds: 100),
+          wait: blocWait,
           verify: (bloc) {
             expect(bloc.state.cancel.status, BookingCancelStatus.failed);
             expect(bloc.state.cancel.error, isNotNull);
@@ -396,7 +397,7 @@ void main() {
             {'success': true, 'data': booking('new', 'Pending')},
           )),
           act: book,
-          wait: const Duration(milliseconds: 50),
+          wait: blocWait,
           verify: (bloc) {
             final post = adapter.requests.single;
             expect(post.method, 'POST');
@@ -439,7 +440,7 @@ void main() {
             },
           )),
           act: book,
-          wait: const Duration(milliseconds: 50),
+          wait: blocWait,
           verify: (bloc) {
             expect(bloc.state.create.status, BookingCreateStatus.created);
             expect(bloc.state.create.bookingId, 'new');
@@ -459,7 +460,7 @@ void main() {
             },
           )),
           act: book,
-          wait: const Duration(milliseconds: 50),
+          wait: blocWait,
           verify: (bloc) {
             expect(bloc.state.create.status, BookingCreateStatus.failed);
             expect(
@@ -484,10 +485,10 @@ void main() {
         }),
         act: (bloc) async {
           bloc.add(const MyBookingsRequested('u1'));
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await Future<void>.delayed(blocStep);
           bloc.add(const BookingDetailsRequested('nope', userId: 'u2'));
         },
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           expect(bloc.state.byId('a'), isNull);
           expect(bloc.state.fetchedFor, 'u2');
@@ -654,7 +655,7 @@ void main() {
           },
         )),
         act: (bloc) => bloc.add(request),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final reviews = bloc.state.forListing('listing-1');
           expect(reviews.map((r) => r.id), ['rv1', 'rv2']);
@@ -670,7 +671,7 @@ void main() {
         'a failed request changes nothing',
         build: () => withResponse((500, const {})),
         act: (bloc) => bloc.add(request),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         expect: () => isEmpty,
       );
 
@@ -689,10 +690,10 @@ void main() {
         )),
         act: (bloc) async {
           bloc.add(request);
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await Future<void>.delayed(blocStep);
           bloc.add(review(_reservation()));
         },
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           expect(bloc.state.forListing('listing-1'), hasLength(1));
           expect(bloc.state.forListing('l1'), hasLength(1));
@@ -790,7 +791,7 @@ void main() {
         },
       )),
       act: (bloc) => bloc.add(const ChatConversationsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<ChatState>().having((s) => s.status, 'status', ChatStatus.loading),
         isA<ChatState>().having((s) => s.status, 'status', ChatStatus.loaded),
@@ -814,7 +815,7 @@ void main() {
       'a failed request ends in failed',
       build: () => chatWith((401, const {'success': false})),
       act: (bloc) => bloc.add(const ChatConversationsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, ChatStatus.failed);
         expect(bloc.state.conversations, isEmpty);
@@ -895,7 +896,7 @@ void main() {
       )),
       act: (bloc) =>
           bloc.add(const ChatConversationDetailsRequested(conversationId)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<ChatState>().having(
           (s) => s.detailsStatusFor(conversationId),
@@ -928,7 +929,7 @@ void main() {
       build: () => detailsWith((404, const {'success': false})),
       act: (bloc) =>
           bloc.add(const ChatConversationDetailsRequested(conversationId)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(
           bloc.state.detailsStatusFor(conversationId),
@@ -947,7 +948,7 @@ void main() {
       ),
       act: (bloc) =>
           bloc.add(const ChatConversationDetailsRequested(conversationId)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.detailsStatusFor(conversationId), ChatStatus.failed);
         expect(bloc.state.detailsFor(conversationId)!.messages, hasLength(3));
@@ -1002,7 +1003,7 @@ void main() {
             text: ' Супер ',
           ),
         ),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         expect: () => [
           isA<ChatState>().having(
             (s) => s.detailsFor(conversationId)!.messages.last.sendStatus,
@@ -1041,7 +1042,7 @@ void main() {
         act: (bloc) => bloc.add(
           const ChatMessageSent(conversationId: conversationId, text: 'Да'),
         ),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final last = bloc.state.detailsFor(conversationId)!.messages.last;
           expect(last.text, 'Да');
@@ -1058,7 +1059,7 @@ void main() {
           bloc.add(
             const ChatMessageSent(conversationId: conversationId, text: 'Да'),
           );
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await Future<void>.delayed(blocStep);
           final failed = bloc.state.detailsFor(conversationId)!.messages.last;
           expect(failed.sendStatus, ChatMessageSendStatus.failed);
           adapter.responses[sendPath] = (200, {'success': true, 'data': null});
@@ -1069,7 +1070,7 @@ void main() {
             ),
           );
         },
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final sends = adapter.requests.where((r) => r.path == sendPath);
           expect(sends, hasLength(2));
@@ -1107,7 +1108,7 @@ void main() {
         act: (bloc) => bloc.add(
           const ChatMessageSent(conversationId: conversationId, text: 'Да'),
         ),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final conversation = bloc.state.detailsFor(conversationId)!;
           expect(conversation.isOpen, isFalse);
@@ -1126,7 +1127,7 @@ void main() {
         act: (bloc) => bloc.add(
           const ChatMessageSent(conversationId: conversationId, text: 'Да'),
         ),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         expect: () => <ChatState>[],
         verify: (_) => expect(adapter.requests, isEmpty),
       );
@@ -1144,10 +1145,10 @@ void main() {
           bloc.add(
             const ChatMessageSent(conversationId: conversationId, text: 'Да'),
           );
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+          await Future<void>.delayed(blocStep);
           bloc.add(const ChatConversationDetailsRequested(conversationId));
         },
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final messages = bloc.state.detailsFor(conversationId)!.messages;
           expect(messages, hasLength(4));
@@ -1185,7 +1186,7 @@ void main() {
         build: () => readingWith((200, {'success': true, 'data': null})),
         seed: unread,
         act: (bloc) => bloc.add(const ConversationRead(conversationId)),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           final request = adapter.requests.single;
           expect(request.path, readPath);
@@ -1201,7 +1202,7 @@ void main() {
         build: () => readingWith((500, const {})),
         seed: unread,
         act: (bloc) => bloc.add(const ConversationRead(conversationId)),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         expect: () => [
           isA<ChatState>().having((s) => s.totalUnreadMessages, 'unread', 0),
           isA<ChatState>().having((s) => s.totalUnreadMessages, 'unread', 3),
@@ -1222,7 +1223,7 @@ void main() {
         act: (bloc) => bloc
           ..add(const ConversationRead(conversationId))
           ..add(ConversationRead(older['id']! as String)),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         verify: (bloc) {
           expect(adapter.requests, isEmpty);
           // Still cleared on this device straight away.
@@ -1240,7 +1241,7 @@ void main() {
       ),
       act: (bloc) =>
           bloc.add(const ChatConversationsRequested(keepShown: true)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<ChatState>()
             .having((s) => s.status, 'status', ChatStatus.loading)
@@ -1315,7 +1316,7 @@ void main() {
           build: () => startingWith((200, {'success': true, 'data': data})),
           act: (bloc) =>
               bloc.add(const ChatConversationStartRequested(providerId)),
-          wait: const Duration(milliseconds: 50),
+          wait: blocWait,
           expect: () => [
             startIs(ChatStartStatus.starting),
             startIs(ChatStartStatus.started, conversationId: 'c9'),
@@ -1335,7 +1336,7 @@ void main() {
         build: () => startingWith((500, const {'success': false})),
         act: (bloc) =>
             bloc.add(const ChatConversationStartRequested(providerId)),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         expect: () => [
           startIs(ChatStartStatus.starting),
           startIs(ChatStartStatus.failed),
@@ -1347,7 +1348,7 @@ void main() {
         build: () => startingWith((200, const {'success': true, 'data': null})),
         act: (bloc) =>
             bloc.add(const ChatConversationStartRequested(providerId)),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         expect: () => [
           startIs(ChatStartStatus.starting),
           startIs(ChatStartStatus.failed),
@@ -1365,7 +1366,7 @@ void main() {
         ),
         act: (bloc) =>
             bloc.add(const ChatConversationStartRequested(providerId)),
-        wait: const Duration(milliseconds: 50),
+        wait: blocWait,
         expect: () => isEmpty,
         verify: (_) => expect(adapter.requests, isEmpty),
       );
@@ -1544,10 +1545,10 @@ void main() {
       }),
       act: (bloc) async {
         bloc.add(const BookedListingsRequested({'1', 'gone'}));
-        await Future<void>.delayed(const Duration(milliseconds: 30));
+        await Future<void>.delayed(blocStep);
         bloc.add(const BookedListingsRequested({'1', 'gone'}));
       },
-      wait: const Duration(milliseconds: 60),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.byId('1')?.coverImageUrl, endsWith('/media/a.jpg'));
         expect(bloc.state.byId('gone'), isNull);
@@ -1566,7 +1567,7 @@ void main() {
         ),
       }),
       act: (bloc) => bloc.add(const RecommendedListingsRequested('mk')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         final state = bloc.state;
         expect(state.recommendedStatus, ListingsLoadStatus.loaded);
@@ -1597,7 +1598,7 @@ void main() {
             'mk',
           ),
         );
-        await Future<void>.delayed(const Duration(milliseconds: 30));
+        await Future<void>.delayed(blocStep);
         // Page 2 has a new listing.
         adapter.responses['/api/listings'] = (
           200,
@@ -1605,7 +1606,7 @@ void main() {
         );
         bloc.add(const MoreSearchResultsRequested());
       },
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         final state = bloc.state;
         expect(state.resultsStatus, ListingsLoadStatus.loaded);
@@ -1634,7 +1635,7 @@ void main() {
       act: (bloc) => bloc.add(
         ListingSearchRequested(ListingSearchFilter()..minRating = 4.5, 'mk'),
       ),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.results.map((l) => l.id), ['1']);
         expect(bloc.state.resultsTotal, 1);
@@ -1646,7 +1647,7 @@ void main() {
       build: () => listingsWith({}),
       act: (bloc) =>
           bloc.add(ListingSearchRequested(ListingSearchFilter(), 'mk')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) =>
           expect(bloc.state.resultsStatus, ListingsLoadStatus.failed),
     );
@@ -1703,7 +1704,7 @@ void main() {
         ),
       }),
       act: (bloc) => bloc.add(const ListingDetailsRequested('stay', 'mk')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         final listing = bloc.state.detailsFor('stay')!;
         expect(bloc.state.detailsStatusFor('stay'), ListingsLoadStatus.loaded);
@@ -1737,7 +1738,7 @@ void main() {
         ),
       }),
       act: (bloc) => bloc.add(const ListingDetailsRequested('nope', 'mk')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) => expect(
         bloc.state.detailsStatusFor('nope'),
         ListingsLoadStatus.notFound,
@@ -1781,7 +1782,7 @@ void main() {
         },
       )),
       act: (bloc) => bloc.add(const SupportTicketsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<SupportTicketsState>().having(
           (s) => s.status,
@@ -1835,7 +1836,7 @@ void main() {
         },
       )),
       act: (bloc) => bloc.add(const SupportTicketsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, SupportTicketsStatus.loaded);
         final ticket = bloc.state.tickets.single;
@@ -1866,7 +1867,7 @@ void main() {
         },
       )),
       act: (bloc) => bloc.add(const SupportTicketsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(
           bloc.state.tickets.single.updatedAt,
@@ -1880,7 +1881,7 @@ void main() {
       build: () =>
           ticketsWith((200, {'success': true, 'data': <String, Object>{}})),
       act: (bloc) => bloc.add(const SupportTicketsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, SupportTicketsStatus.failed);
       },
@@ -1890,7 +1891,7 @@ void main() {
       'a failed request ends in failed',
       build: () => ticketsWith((401, const {'success': false})),
       act: (bloc) => bloc.add(const SupportTicketsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, SupportTicketsStatus.failed);
         expect(bloc.state.tickets, isEmpty);
@@ -1905,7 +1906,7 @@ void main() {
         status: SupportTicketsStatus.loaded,
       ),
       act: (bloc) => bloc.add(const SupportTicketsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<SupportTicketsState>()
             .having((s) => s.status, 'status', SupportTicketsStatus.loading)
@@ -1954,7 +1955,7 @@ void main() {
       'loads one ticket\'s details with its attachments',
       build: () => detailsWith((200, {'success': true, 'data': details})),
       act: (bloc) => bloc.add(const SupportTicketDetailsRequested(detailsId)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<SupportTicketsState>().having(
           (s) => s.detailsStatusFor(detailsId),
@@ -1989,7 +1990,7 @@ void main() {
       'an unknown ticket ends in notFound',
       build: () => detailsWith((404, const {'success': false})),
       act: (bloc) => bloc.add(const SupportTicketDetailsRequested(detailsId)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(
           bloc.state.detailsStatusFor(detailsId),
@@ -2007,7 +2008,7 @@ void main() {
         detailsStatus: {detailsId: SupportTicketsStatus.loaded},
       ),
       act: (bloc) => bloc.add(const SupportTicketDetailsRequested(detailsId)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(
           bloc.state.detailsStatusFor(detailsId),
@@ -2090,7 +2091,7 @@ void main() {
         },
       )),
       act: (bloc) => bloc.add(const NotificationsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<NotificationsState>().having(
           (s) => s.status,
@@ -2124,7 +2125,7 @@ void main() {
       'a failed request ends in failed',
       build: () => notificationsWith((401, const {'success': false})),
       act: (bloc) => bloc.add(const NotificationsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, NotificationsStatus.failed);
         expect(bloc.state.notifications, isEmpty);
@@ -2180,7 +2181,7 @@ void main() {
         status: NotificationsStatus.loaded,
       ),
       act: (bloc) => bloc.add(const NotificationRead('n2')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<NotificationsState>().having((s) => s.unreadCount, 'unread', 0),
         isA<NotificationsState>().having((s) => s.unreadCount, 'unread', 1),
@@ -2195,7 +2196,7 @@ void main() {
         status: NotificationsStatus.loaded,
       ),
       act: (bloc) => bloc.add(NotificationRead(read['id']!)),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => <Object>[],
     );
   });
@@ -2246,7 +2247,7 @@ void main() {
       final shown = await bloc.stream.first;
       expect(shown.notifications.every((n) => n.isRead), isTrue);
       expect(shown.unreadCount, 0);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      await Future<void>.delayed(blocStep);
       expect(bloc.state.unreadCount, 0);
       final request = adapter.requests.single;
       expect(request.method, 'POST');
@@ -2262,7 +2263,7 @@ void main() {
       ),
       seed: () => seeded,
       act: (bloc) => bloc.add(const AllNotificationsRead()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<NotificationsState>().having((s) => s.unreadCount, 'unread', 0),
         isA<NotificationsState>().having((s) => s.unreadCount, 'unread', 1),
@@ -2286,7 +2287,7 @@ void main() {
         serverUnreadCount: 0,
       ),
       act: (bloc) => bloc.add(const AllNotificationsRead()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => <Object>[],
     );
 
@@ -2307,7 +2308,7 @@ void main() {
       )),
       seed: () => seeded,
       act: (bloc) => bloc.add(const NotificationDismissed('a')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<NotificationsState>()
             .having((s) => s.notifications.map((n) => n.id), 'ids', ['b'])
@@ -2325,7 +2326,7 @@ void main() {
       build: () => dismissing((500, const {})),
       seed: () => seeded,
       act: (bloc) => bloc.add(const NotificationDismissed('a')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<NotificationsState>().having((s) => s.unreadCount, 'unread', 0),
         isA<NotificationsState>()
@@ -2376,7 +2377,7 @@ void main() {
       act: (bloc) => bloc
         ..add(const NotificationsRequested())
         ..add(const UnreadNotificationsCountRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, NotificationsStatus.loaded);
         expect(bloc.state.serverUnreadCount, 7);
@@ -2399,7 +2400,7 @@ void main() {
       act: (bloc) => bloc
         ..add(const NotificationsRequested())
         ..add(const UnreadNotificationsCountRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.serverUnreadCount, isNull);
         expect(bloc.state.unreadCount, 1);
@@ -2417,7 +2418,7 @@ void main() {
           },
         ),
       }),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       seed: () => NotificationsState(
         notifications: [NotificationItem.fromJson(unread)],
         status: NotificationsStatus.loaded,
@@ -2432,7 +2433,7 @@ void main() {
       build: () => notificationsWith({}),
       seed: () => NotificationsState(serverUnreadCount: 3),
       act: (bloc) => bloc.add(const NotificationsRequested()),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, NotificationsStatus.failed);
         expect(bloc.state.serverUnreadCount, isNull);
@@ -2460,7 +2461,7 @@ void main() {
         return AmenitiesBloc(dio: dio);
       },
       act: (bloc) => bloc.add(const AmenitiesRequested('en')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<AmenitiesState>().having(
           (s) => s.status,
@@ -2490,7 +2491,7 @@ void main() {
           ..httpClientAdapter = _FakeAdapter({}),
       ),
       act: (bloc) => bloc.add(const AmenitiesRequested('mk')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       verify: (bloc) {
         expect(bloc.state.status, AmenitiesStatus.failed);
         expect(bloc.state.needsLoadFor('mk'), isTrue);
@@ -2534,7 +2535,7 @@ void main() {
       build: () =>
           categoriesWith({'/api/categories': (200, categoriesResponse)}),
       act: (bloc) => bloc.add(const CategoriesRequested('mk')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<CategoriesState>().having(
           (s) => s.status,
@@ -2564,7 +2565,7 @@ void main() {
       'a failed request ends in failed and can be retried',
       build: () => categoriesWith({}),
       act: (bloc) => bloc.add(const CategoriesRequested('mk')),
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       expect: () => [
         isA<CategoriesState>().having(
           (s) => s.status,
@@ -2600,7 +2601,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'login stores the tokens and signs the user in',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/auth/login': (
           200,
@@ -2628,7 +2629,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'admin accounts are refused and their tokens are not stored',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/auth/login': (
           200,
@@ -2661,7 +2662,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'a saved admin session is not restored',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/users/me': (
           200,
@@ -2691,7 +2692,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'wrong credentials fail with an unauthorized error',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/auth/login': (
           401,
@@ -2716,7 +2717,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'registration reports whether email verification is needed',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/auth/register/buyer': (
           200,
@@ -2746,7 +2747,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'restoring a saved session loads the user',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/users/me': (200, {'success': true, 'data': userJson}),
       }),
@@ -2775,7 +2776,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'forgot password and reset password succeed',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/auth/forgot-password': (200, {'success': true}),
         '/api/auth/reset-password': (200, {'success': true}),
@@ -2817,7 +2818,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'an unverified email is reported by its error code',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({
         '/api/auth/login': (
           403,
@@ -2843,7 +2844,7 @@ void main() {
     blocTest<AuthBloc, AuthState>(
       'logout clears the user and the tokens, even if the request fails',
       // The handlers await the (fake) HTTP request.
-      wait: const Duration(milliseconds: 50),
+      wait: blocWait,
       build: () => authWith({}),
       seed: () => AuthState(user: _user()),
       setUp: () => tokens.refresh = 'refresh',

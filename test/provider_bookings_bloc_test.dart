@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
 import 'package:bulka_frontend/models/reservation.dart';
+import 'bloc_timing.dart';
 
 void main() {
   Map<String, Object?> booking(String id, String status) => {
@@ -41,7 +42,7 @@ void main() {
 
   Future<void> load(ProviderBookingsBloc bloc) async {
     bloc.add(const ProviderBookingsRequested('host'));
-    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await Future<void>.delayed(blocStep);
   }
 
   blocTest<ProviderBookingsBloc, ProviderBookingsState>(
@@ -71,7 +72,7 @@ void main() {
       await load(bloc);
       bloc.add(const ProviderBookingConfirmed('b1'));
     },
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       final post = backend.requests.last;
       expect(post.method, 'POST');
@@ -91,7 +92,7 @@ void main() {
       await load(bloc);
       bloc.add(const ProviderBookingRejected('b1', reason: 'Full that week'));
     },
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(backend.requests.last.data, {'reason': 'Full that week'});
       expect(bloc.state.byId('b1')?.status, ReservationStatus.rejected);
@@ -116,7 +117,7 @@ void main() {
       await load(bloc);
       bloc.add(const ProviderBookingConfirmed('b1'));
     },
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.byId('b1')?.status, ReservationStatus.pending);
       expect(bloc.state.actionError?.bookingId, 'b1');
@@ -157,7 +158,7 @@ void main() {
       await load(bloc);
       bloc.add(const ProviderBookingOutcomeRecorded('b9', completed: true));
     },
-    wait: const Duration(milliseconds: 80),
+    wait: blocWait,
     verify: (bloc) {
       final post = backend.requests.firstWhere((r) => r.method == 'POST');
       expect(post.path, '$list/b9/items/it1/outcome');
@@ -189,7 +190,7 @@ void main() {
         const ProviderGuestReviewSubmitted('b9', rating: 5, reviewText: '  '),
       );
     },
-    wait: const Duration(milliseconds: 80),
+    wait: blocWait,
     verify: (bloc) {
       final post = backend.requests.firstWhere((r) => r.method == 'POST');
       expect(post.path, '$list/b9/items/it1/guest-review');
@@ -217,7 +218,7 @@ void main() {
       await load(bloc);
       bloc.add(const ProviderGuestReviewSubmitted('b9', rating: 4));
     },
-    wait: const Duration(milliseconds: 80),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.guestReview.status, GuestReviewStatus.failed);
       expect(bloc.state.guestReview.error, isNotNull);

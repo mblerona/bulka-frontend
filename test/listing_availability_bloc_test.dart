@@ -5,6 +5,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bulka_frontend/blocs/listing_availability/listing_availability_bloc.dart';
+import 'bloc_timing.dart';
 
 void main() {
   const path = '/api/itemized-listings/farm/availability';
@@ -40,7 +41,7 @@ void main() {
       },
     }),
     act: (bloc) => bloc.add(const ListingAvailabilityRequested('farm')),
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.statusFor('farm'), ListingAvailabilityStatus.loaded);
       expect(bloc.state.openNightsFor('farm', 'room'), {
@@ -58,7 +59,7 @@ void main() {
     'a failed request leaves no nights (so any dates can be picked)',
     build: () => blocAnswering(500, const {}),
     act: (bloc) => bloc.add(const ListingAvailabilityRequested('farm')),
-    wait: const Duration(milliseconds: 50),
+    wait: blocWait,
     verify: (bloc) {
       expect(bloc.state.statusFor('farm'), ListingAvailabilityStatus.failed);
       expect(bloc.state.openNightsFor('farm', 'room'), isNull);
