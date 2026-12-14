@@ -27,6 +27,10 @@ String? translateApiError(ApiError error) {
     // A Provider rejected a request without saying why.
     case 'BOOKING_REJECT_REASON_REQUIRED':
       return AppStrings.bookingRejectReasonRequired;
+    // Starting a chat from Listing Details without a confirmed booking with
+    // that host (confirmed live).
+    case 'CHAT_CONFIRMED_BOOKING_REQUIRED':
+      return AppStrings.chatConfirmedBookingRequired;
     case 'VALIDATION_REQUIRED':
       return _requiredMessage(field);
     case 'VALIDATION_INVALID':

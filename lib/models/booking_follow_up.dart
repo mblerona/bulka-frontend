@@ -12,6 +12,12 @@
 ///   review deadline (`.../items/{itemId}/guest-review`), or, for a booking
 ///   that isn't itemized, once it's `Completed` and before its deadline
 ///   (`.../guest-review`).
+///
+/// The Tourist's side (`/api/bookings`) uses the same booking: they review
+/// each item that was `Completed`, before its review deadline
+/// (`POST /api/bookings/{id}/items/{itemId}/review`), or a booking that
+/// isn't itemized once it's `Completed` and before its deadline
+/// (`POST /api/bookings/{id}/review`). Rules from the website's `G`/`K`/`q`.
 class BookingFollowUp {
   const BookingFollowUp({
     required this.version,
@@ -20,6 +26,7 @@ class BookingFollowUp {
     required this.completed,
     this.end,
     this.guestReviewed = false,
+    this.reviewed = false,
     this.reviewDeadline,
     this.items = const [],
   });
@@ -35,6 +42,7 @@ class BookingFollowUp {
       completed: status == 'completed',
       end: _time(json['endUtc']),
       guestReviewed: json['providerGuestReview'] != null,
+      reviewed: json['hasReview'] == true || json['review'] != null,
       reviewDeadline: _time(json['reviewDeadlineUtc']),
       items: [
         for (final item in (json['items'] as List?) ?? const [])
@@ -52,6 +60,10 @@ class BookingFollowUp {
   final bool completed;
   final DateTime? end;
   final bool guestReviewed;
+
+  /// The Tourist reviewed the booking (`hasReview` / `review`; for a booking
+  /// that isn't itemized).
+  final bool reviewed;
   final DateTime? reviewDeadline;
   final List<BookingItemFollowUp> items;
 
@@ -102,6 +114,34 @@ class BookingFollowUp {
   /// The guest was already rated (for the whole booking or an item).
   bool get guestRated => guestReviewed || items.any((i) => i.guestReviewed);
 
+  // ── The Tourist's review of the booking ──
+
+  /// Items the Tourist can review now.
+  List<BookingItemFollowUp> itemsToReview(DateTime now) => [
+    if (itemized)
+      for (final item in items)
+        if (item.outcome == 'Completed' &&
+            !item.reviewed &&
+            item.reviewDeadline != null &&
+            !item.reviewDeadline!.isBefore(now))
+          item,
+  ];
+
+  /// A booking that isn't itemized: the Tourist can review it now.
+  bool canReviewWhole(DateTime now) =>
+      !itemized &&
+      completed &&
+      !reviewed &&
+      (reviewDeadline == null || !reviewDeadline!.isBefore(now));
+
+  /// Whether "Остави рецензија" applies.
+  bool canReview(DateTime now) =>
+      itemsToReview(now).isNotEmpty || canReviewWhole(now);
+
+  /// The Tourist already reviewed it (the whole booking or an item).
+  bool get touristReviewed =>
+      itemized ? items.any((i) => i.reviewed) : reviewed;
+
   static DateTime? _time(Object? value) =>
       value is String ? DateTime.tryParse(value)?.toLocal() : null;
 }
@@ -115,6 +155,7 @@ class BookingItemFollowUp {
     this.outcome,
     this.reviewDeadline,
     this.guestReviewed = false,
+    this.reviewed = false,
   });
 
   factory BookingItemFollowUp.fromJson(Map<String, dynamic> json) {
@@ -129,6 +170,7 @@ class BookingItemFollowUp {
       outcome: json['outcome'] as String?,
       reviewDeadline: BookingFollowUp._time(json['reviewDeadlineUtc']),
       guestReviewed: json['providerGuestReview'] != null,
+      reviewed: json['review'] != null,
     );
   }
 
@@ -140,4 +182,7 @@ class BookingItemFollowUp {
   final String? outcome;
   final DateTime? reviewDeadline;
   final bool guestReviewed;
+
+  /// The Tourist reviewed this item (`review`).
+  final bool reviewed;
 }

@@ -3,6 +3,7 @@ import 'package:bulka_frontend/core/constants/app_colors.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
 import 'package:bulka_frontend/models/listing_amenity.dart';
 import 'package:bulka_frontend/models/listing_category.dart';
+import 'package:bulka_frontend/models/public_listing.dart' show resolveMediaUrl;
 
 /// A provider's listing lifecycle state. [label]/[badgeBackground]/
 /// [badgeTextColor] centralize the Figma status styling here instead of
@@ -13,7 +14,34 @@ enum ListingStatus {
   active,
   pendingReview,
   rejected,
+
+  /// Not sent for review yet (a backend `Draft`). Not in the Figma design;
+  /// shown under "Сите" only.
+  draft,
   archived;
+
+  /// A host's listing from `/api/provider/itemized-listings/page`, by the
+  /// website's rules (`s`/`o` in `itemizedListingUi-*.js`): a `Draft` or
+  /// `Unpublished` listing with `submittedForApprovalAtUtc` is waiting for
+  /// review; a `Draft` with a `rejectionReason` was sent back by the
+  /// moderator. `Unpublished`, `Suspended` and `Archived` are all shown as
+  /// archived (the app has no separate states for them).
+  static ListingStatus fromApi(
+    String? status, {
+    required bool submitted,
+    String? rejectionReason,
+  }) {
+    final s = (status ?? '').toLowerCase();
+    if (s == 'published') return ListingStatus.active;
+    final notLive = s == 'draft' || s == 'unpublished';
+    if (notLive && submitted) return ListingStatus.pendingReview;
+    if (s == 'draft') {
+      return (rejectionReason ?? '').trim().isNotEmpty
+          ? ListingStatus.rejected
+          : ListingStatus.draft;
+    }
+    return ListingStatus.archived;
+  }
 
   String get label {
     switch (this) {
@@ -23,6 +51,8 @@ enum ListingStatus {
         return AppStrings.listingStatusPendingReview;
       case ListingStatus.rejected:
         return AppStrings.listingStatusRejected;
+      case ListingStatus.draft:
+        return AppStrings.listingStatusDraft;
       case ListingStatus.archived:
         return AppStrings.listingStatusArchived;
     }
@@ -36,6 +66,7 @@ enum ListingStatus {
         return AppColors.listingPendingReviewBadgeBackground;
       case ListingStatus.rejected:
         return AppColors.listingRejectedBadgeBackground;
+      case ListingStatus.draft:
       case ListingStatus.archived:
         return AppColors.profileStatCardBorder;
     }
@@ -49,6 +80,7 @@ enum ListingStatus {
         return AppColors.dashboardPendingReviewAccent;
       case ListingStatus.rejected:
         return AppColors.settingsDangerColor;
+      case ListingStatus.draft:
       case ListingStatus.archived:
         return AppColors.profileSecondaryText;
     }
@@ -98,7 +130,43 @@ class ProviderListing {
     this.photoPaths = const [],
     this.imageUrl,
     this.hostSinceYear,
+    this.regionId,
+    this.isFromBackend = false,
   });
+
+  /// One of the signed-in host's listings from
+  /// `GET /api/provider/itemized-listings/page`
+  /// (`ProviderItemizedListingSummaryDto`). Null without an id. The summary
+  /// has no place name, only [regionId] (the screen names the region), and
+  /// no price or capacity.
+  static ProviderListing? fromProviderSummaryJson(Map<String, dynamic> json) {
+    final id = json['id'];
+    if (id is! String || id.isEmpty) return null;
+    DateTime? time(Object? value) =>
+        value is String ? DateTime.tryParse(value)?.toLocal() : null;
+    final submitted = time(json['submittedForApprovalAtUtc']);
+    final rejectionReason = (json['rejectionReason'] as String?)?.trim();
+    return ProviderListing(
+      id: id,
+      title: (json['title'] as String?)?.trim() ?? '',
+      status: ListingStatus.fromApi(
+        json['status'] as String?,
+        submitted: submitted != null,
+        rejectionReason: rejectionReason,
+      ),
+      location: '',
+      regionId: json['regionId'] as String?,
+      // When it was sent for review, else when it was made: the summary has
+      // no "last changed" time.
+      updatedAt: submitted ?? time(json['createdAtUtc']) ?? DateTime.now(),
+      rejectionReason: rejectionReason == null || rejectionReason.isEmpty
+          ? null
+          : rejectionReason,
+      description: (json['shortDescription'] as String?)?.trim() ?? '',
+      imageUrl: resolveMediaUrl(json['coverImageUrl'] as String?),
+      isFromBackend: true,
+    );
+  }
 
   final String id;
   final String title;
@@ -124,6 +192,14 @@ class ProviderListing {
   final String? imageUrl;
   final int? hostSinceYear;
 
+  /// A backend listing's region (`Region.id`), shown when [location] is
+  /// empty.
+  final String? regionId;
+
+  /// One of the signed-in host's listings from the backend, not made on
+  /// this device.
+  final bool isFromBackend;
+
   ProviderListing copyWith({
     ListingStatus? status,
     DateTime? updatedAt,
@@ -148,6 +224,8 @@ class ProviderListing {
       photoPaths: photoPaths,
       imageUrl: imageUrl,
       hostSinceYear: hostSinceYear,
+      regionId: regionId,
+      isFromBackend: isFromBackend,
     );
   }
 }

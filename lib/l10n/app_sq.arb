@@ -488,5 +488,12 @@
   "routeNotFoundButton": "SHKO NË FILLIM",
   "agoMinutes": "{count, plural, =1{para 1 minute} other{para {count} minutash}}",
   "agoHours": "{count, plural, =1{para 1 ore} other{para {count} orësh}}",
-  "agoDays": "{count, plural, =1{para 1 dite} other{para {count} ditësh}}"
+  "agoDays": "{count, plural, =1{para 1 dite} other{para {count} ditësh}}",
+  "bookingMessageHostButton": "Shkruaji mikpritësit",
+  "bookingMessageGuestButton": "Shkruaji mysafirit",
+  "chatConfirmedBookingRequired": "Mund t’i shkruani mikpritësit pasi të keni një rezervim të konfirmuar tek ai.",
+  "reviewAwaitingModeration": "Vlerësimi do të publikohet pasi ta kontrollojë një moderator.",
+  "listingStatusDraft": "SKICË",
+  "listingDraftInfo": "Ende nuk është dërguar për shqyrtim.",
+  "offersEmpty": "Ende nuk keni oferta."
 }

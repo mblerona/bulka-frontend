@@ -3033,6 +3033,48 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'{count, plural, =1{пред 1 ден} other{пред {count} дена}}'**
   String agoDays(int count);
+
+  /// No description provided for @bookingMessageHostButton.
+  ///
+  /// In mk, this message translates to:
+  /// **'Пиши му на домаќинот'**
+  String get bookingMessageHostButton;
+
+  /// No description provided for @bookingMessageGuestButton.
+  ///
+  /// In mk, this message translates to:
+  /// **'Пиши му на гостинот'**
+  String get bookingMessageGuestButton;
+
+  /// No description provided for @chatConfirmedBookingRequired.
+  ///
+  /// In mk, this message translates to:
+  /// **'На домаќинот може да му пишете откако ќе имате потврдена резервација кај него.'**
+  String get chatConfirmedBookingRequired;
+
+  /// No description provided for @reviewAwaitingModeration.
+  ///
+  /// In mk, this message translates to:
+  /// **'Рецензијата ќе биде објавена откако ќе ја прегледа модератор.'**
+  String get reviewAwaitingModeration;
+
+  /// No description provided for @listingStatusDraft.
+  ///
+  /// In mk, this message translates to:
+  /// **'НАЦРТ'**
+  String get listingStatusDraft;
+
+  /// No description provided for @listingDraftInfo.
+  ///
+  /// In mk, this message translates to:
+  /// **'Сè уште не е испратена на преглед.'**
+  String get listingDraftInfo;
+
+  /// No description provided for @offersEmpty.
+  ///
+  /// In mk, this message translates to:
+  /// **'Сè уште немате понуди.'**
+  String get offersEmpty;
 }
 
 class _AppLocalizationsDelegate

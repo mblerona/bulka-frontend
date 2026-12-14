@@ -20,6 +20,7 @@ import 'package:bulka_frontend/models/public_listing.dart';
 import 'package:bulka_frontend/screens/listing_details_screen/listing_details_screen.dart';
 import 'package:bulka_frontend/screens/profile_screen/profile_screen.dart';
 import 'package:bulka_frontend/screens/provider_dashboard_screen/provider_dashboard_screen.dart';
+import 'package:bulka_frontend/screens/provider_offers_screen/provider_offers_screen.dart';
 import 'package:bulka_frontend/screens/provider_profile_screen/provider_profile_screen.dart';
 import 'package:bulka_frontend/screens/tourist_home_screen/tourist_home_screen.dart';
 import 'package:bulka_frontend/screens/tourist_my_reservations_screen/tourist_my_reservations_screen.dart';
@@ -174,6 +175,8 @@ void main() {
     expect(find.textContaining(RegExp(r'^3.000 ')), findsOneWidget);
     expect(find.text(AppStrings.serviceFeeLabel), findsNothing);
     expect(find.textContaining(' x 3 '), findsNothing);
+    // Not confirmed yet: no conversation with the host.
+    expect(find.text(AppStrings.bookingMessageHostButton), findsNothing);
   });
 
   testWidgets('an experience shows its date and time, and can be cancelled', (
@@ -212,6 +215,8 @@ void main() {
       findsOneWidget,
     );
 
+    // Confirmed: the Tourist can message the host.
+    expect(find.text(AppStrings.bookingMessageHostButton), findsOneWidget);
     final cancelButton = find.widgetWithText(
       SecondaryButton,
       AppStrings.cancelReservationButton,
@@ -321,6 +326,8 @@ void main() {
     expect(find.text('Стефан Ристов'), findsOneWidget);
     expect(find.text(AppStrings.dashboardMarkCompletedButton), findsOneWidget);
     expect(find.text(AppStrings.dashboardMarkNoShowButton), findsOneWidget);
+    // Each confirmed booking: a way to message the guest.
+    expect(find.text(AppStrings.bookingMessageGuestButton), findsNWidgets(2));
     // The host's own listings: 2 published, 1 under review.
     expect(find.text('2'), findsOneWidget);
     expect(find.text('1'), findsOneWidget);
@@ -347,6 +354,26 @@ void main() {
     await tester.tap(find.text(AppStrings.cancelReservationDialogKeep));
     await tester.pumpAndSettle();
     expect(find.text('Ана Петрова'), findsOneWidget);
+  });
+
+  testWidgets('My Offers shows the host\'s listings from the backend', (
+    tester,
+  ) async {
+    await _pumpSignedIn(tester, _provider, const ProviderOffersScreen());
+    expect(find.text('Куќа кај Ристови'), findsOneWidget);
+    expect(find.text('Дегустација на сирење'), findsOneWidget);
+    expect(find.text(AppStrings.listingDraftInfo), findsOneWidget);
+    // Only the region is known for a backend listing.
+    expect(find.text('Пелагониски Регион'), findsWidgets);
+    // The backend has no "reactivate".
+    await tester.scrollUntilVisible(
+      find.text('Стара воденица'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(AppStrings.reactivateListingButton), findsNothing);
+    // The sample listings aren't mixed in.
+    expect(find.text(AppStrings.listingRejectedReasonPrefix), findsNothing);
   });
 
   testWidgets('Provider Profile shows the signed-in user', (tester) async {

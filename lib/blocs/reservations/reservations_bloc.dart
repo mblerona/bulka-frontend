@@ -13,9 +13,11 @@ part 'reservations_event.dart';
 part 'reservations_state.dart';
 
 /// Every reservation — the Tourist's bookings and the Provider's incoming
-/// requests. The Tourist's own bookings come from `GET /api/bookings` and
-/// are made with `POST /api/bookings/itemized`; the Provider's side is
-/// still local (mock data) until it moves to the bookings API too.
+/// requests. The Tourist's own bookings come from `GET /api/bookings`, are
+/// made with `POST /api/bookings/itemized`, and reviewed with
+/// [BookingReviewSubmitted]. The local (sample) reservations here stand in
+/// for a signed-out user; the signed-in host's bookings are in
+/// `ProviderBookingsBloc`.
 class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
   ReservationsBloc({List<Reservation>? initialReservations, Dio? dio})
     : _dio = dio ?? ApiClient.instance.dio,
@@ -24,6 +26,7 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
     on<BookingDetailsRequested>(_onBookingDetailsRequested);
     on<BookingCancelRequested>(_onCancelRequested);
     on<BookingCreateRequested>(_onBookingCreateRequested);
+    on<BookingReviewSubmitted>(_onReviewSubmitted);
     on<ReservationRequested>(_onReservationRequested);
     on<ReservationAccepted>(
       (event, emit) =>
@@ -61,6 +64,7 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
             ? state.cancel
             : const BookingCancel(),
         create: state.create,
+        review: state.review,
       ),
     );
     try {
@@ -106,6 +110,7 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
         },
         cancel: sameAccount ? state.cancel : const BookingCancel(),
         create: state.create,
+        review: state.review,
       ),
     );
     final request = _latestRequest;
@@ -263,6 +268,87 @@ class ReservationsBloc extends Bloc<ReservationsEvent, ReservationsState> {
         create: BookingCreate(
           status: BookingCreateStatus.created,
           bookingId: id,
+        ),
+      ),
+    );
+  }
+
+  /// Sends the Tourist's review, then reloads the booking so it shows as
+  /// reviewed. The response is the review (`BuyerReviewDto`); its `status`
+  /// says whether a moderator checks it first. Ignored while one is sending.
+  Future<void> _onReviewSubmitted(
+    BookingReviewSubmitted event,
+    Emitter<ReservationsState> emit,
+  ) async {
+    if (state.review.status == BookingReviewStatus.sending) return;
+    final id = event.bookingId;
+    final followUp = state.byId(id)?.followUp;
+    if (followUp == null) return;
+    final text = event.reviewText?.trim();
+    final body = {
+      'rating': event.rating,
+      'reviewText': text == null || text.isEmpty ? null : text,
+    };
+    emit(
+      state.copyWith(
+        review: BookingReview(
+          status: BookingReviewStatus.sending,
+          bookingId: id,
+        ),
+      ),
+    );
+    final path = '/api/bookings/${Uri.encodeComponent(id)}';
+    final awaitsModeration = <bool>[];
+    try {
+      Future<void> post(String to) async {
+        final data = await _send(() => _dio.post<Object?>(to, data: body));
+        awaitsModeration.add(
+          data is Map<String, dynamic> &&
+              '${data['status']}'.toLowerCase().contains('moderation'),
+        );
+      }
+
+      if (followUp.itemized) {
+        final items = followUp.itemsToReview(DateTime.now());
+        if (items.isEmpty) throw const ApiException(kind: ApiErrorKind.unknown);
+        for (final item in items) {
+          await post('$path/items/${Uri.encodeComponent(item.id)}/review');
+        }
+      } else {
+        await post('$path/review');
+      }
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          review: BookingReview(
+            status: BookingReviewStatus.failed,
+            bookingId: id,
+            error: e,
+          ),
+        ),
+      );
+      return;
+    }
+    // Saved. The reload only refreshes what's shown; if it fails, the
+    // booking still shows its old state until My Reservations reloads.
+    Reservation? refreshed;
+    try {
+      final data = await _getData(path);
+      if (data is Map<String, dynamic>) {
+        refreshed = Reservation.fromBookingJson(data);
+      }
+    } on ApiException {
+      refreshed = null;
+    }
+    emit(
+      state.copyWith(
+        fetched: state.fetchedFor == event.userId && refreshed != null
+            ? [for (final r in state.fetched) r.id == id ? refreshed : r]
+            : null,
+        review: BookingReview(
+          status: BookingReviewStatus.sent,
+          bookingId: id,
+          awaitsModeration: awaitsModeration.any((m) => m),
         ),
       ),
     );

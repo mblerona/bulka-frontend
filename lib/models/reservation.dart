@@ -131,6 +131,7 @@ class Reservation {
     this.canSelfCancel = false,
     this.cancelDeadline,
     this.followUp,
+    this.chatConversationId,
   });
 
   /// One booking from `GET /api/bookings` or `/api/bookings/{id}`
@@ -247,8 +248,12 @@ class Reservation {
       canSelfCancel: json['canSelfCancel'] == true,
       cancelDeadline: _time(json['selfCancellationDeadlineUtc']),
       followUp: BookingFollowUp.fromJson(json),
+      chatConversationId: _nonEmpty(json['chatConversationId']),
     );
   }
+
+  static String? _nonEmpty(Object? value) =>
+      value is String && value.isNotEmpty ? value : null;
 
   /// A UTC timestamp in local time, keeping the time of day.
   static DateTime? _time(Object? value) {
@@ -304,9 +309,17 @@ class Reservation {
   final bool canSelfCancel;
   final DateTime? cancelDeadline;
 
-  /// For a Provider's backend booking: outcomes to record and whether the
-  /// guest can be rated. Null for local reservations.
+  /// For a backend booking: the host's outcomes to record, whether the
+  /// guest can be rated, and whether the Tourist can review it. Null for
+  /// local reservations.
   final BookingFollowUp? followUp;
+
+  /// The booking's conversation, once one was started (backend bookings).
+  final String? chatConversationId;
+
+  /// The guest and the host can message each other about it: a confirmed
+  /// backend booking (the website's rule; the backend refuses otherwise).
+  bool get canChat => isFromBackend && status == ReservationStatus.accepted;
 
   /// From `/api/bookings`, not made in the app.
   bool get isFromBackend => listingLocation != null;
@@ -339,6 +352,7 @@ class Reservation {
       canSelfCancel: canSelfCancel ?? this.canSelfCancel,
       cancelDeadline: cancelDeadline,
       followUp: followUp,
+      chatConversationId: chatConversationId,
     );
   }
 }

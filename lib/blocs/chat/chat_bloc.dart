@@ -30,6 +30,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<ChatMessageSent>(_onMessageSent);
     on<ChatMessageRetried>(_onMessageRetried);
     on<ChatConversationStartRequested>(_onStartRequested);
+    on<ChatBookingConversationStartRequested>(_onBookingStartRequested);
   }
 
   final Dio _dio;
@@ -237,52 +238,78 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   /// Starts (or, if the backend already has one, reuses) a conversation
   /// with the provider. Ignored while another start is in progress.
+  ///
+  /// Confirmed live: without a confirmed booking with that provider the
+  /// backend refuses (`CHAT_CONFIRMED_BOOKING_REQUIRED`); the conversation
+  /// has to be started from the booking instead
+  /// ([ChatBookingConversationStartRequested]).
   Future<void> _onStartRequested(
     ChatConversationStartRequested event,
     Emitter<ChatState> emit,
-  ) async {
-    if (state.start.status == ChatStartStatus.starting) return;
-    final providerId = event.providerProfileId;
-    emit(
-      state.copyWith(
-        start: ChatStart(
-          status: ChatStartStatus.starting,
-          providerProfileId: providerId,
-        ),
-      ),
+  ) => _start(
+    emit,
+    path: '/api/chat/conversations',
+    body: {'providerProfileId': event.providerProfileId, 'initialMessage': null},
+    providerProfileId: event.providerProfileId,
+  );
+
+  /// Same as [_onStartRequested], for a confirmed booking. The website
+  /// calls the same endpoints whether or not the booking already has a
+  /// conversation (`chatConversationId`); the answer is the conversation.
+  Future<void> _onBookingStartRequested(
+    ChatBookingConversationStartRequested event,
+    Emitter<ChatState> emit,
+  ) {
+    final id = Uri.encodeComponent(event.bookingId);
+    return _start(
+      emit,
+      path: event.asProvider
+          ? '/api/provider/bookings/$id/chat'
+          : '/api/bookings/$id/chat',
+      body: const {'initialMessage': null},
+      bookingId: event.bookingId,
     );
+  }
+
+  /// Posts [body] to [path] and keeps the conversation's id (or the error)
+  /// in [ChatState.start]. Ignored while another start is in progress.
+  Future<void> _start(
+    Emitter<ChatState> emit, {
+    required String path,
+    required Map<String, Object?> body,
+    String? providerProfileId,
+    String? bookingId,
+  }) async {
+    if (state.start.status == ChatStartStatus.starting) return;
+    ChatStart start(
+      ChatStartStatus status, {
+      String? conversationId,
+      ApiException? error,
+    }) => ChatStart(
+      status: status,
+      providerProfileId: providerProfileId,
+      bookingId: bookingId,
+      conversationId: conversationId,
+      error: error,
+    );
+    emit(state.copyWith(start: start(ChatStartStatus.starting)));
     try {
-      final data = await _postData('/api/chat/conversations', {
-        'providerProfileId': providerId,
-        'initialMessage': null,
-      });
-      final conversationId = _conversationIdFrom(data);
+      final conversationId = _conversationIdFrom(await _postData(path, body));
       if (conversationId == null) {
         throw const ApiException(kind: ApiErrorKind.unknown);
       }
       emit(
         state.copyWith(
-          start: ChatStart(
-            status: ChatStartStatus.started,
-            providerProfileId: providerId,
-            conversationId: conversationId,
-          ),
+          start: start(ChatStartStatus.started, conversationId: conversationId),
         ),
       );
-    } on ApiException {
-      emit(
-        state.copyWith(
-          start: ChatStart(
-            status: ChatStartStatus.failed,
-            providerProfileId: providerId,
-          ),
-        ),
-      );
+    } on ApiException catch (e) {
+      emit(state.copyWith(start: start(ChatStartStatus.failed, error: e)));
     }
   }
 
-  /// The new conversation's id. The response isn't documented, so this
-  /// takes the conversation itself (`id`), a `conversationId`, or a bare id.
+  /// The new conversation's id. The website reads the conversation itself
+  /// (`id`); a `conversationId` or a bare id are accepted too.
   static String? _conversationIdFrom(Object? data) {
     if (data is String && data.isNotEmpty) return data;
     if (data is! Map<String, dynamic>) return null;

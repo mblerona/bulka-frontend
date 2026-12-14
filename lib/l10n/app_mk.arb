@@ -541,5 +541,12 @@
   "agoHours": "{count, plural, =1{пред 1 час} other{пред {count} часа}}",
   "@agoHours": {"placeholders": {"count": {"type": "int"}}},
   "agoDays": "{count, plural, =1{пред 1 ден} other{пред {count} дена}}",
-  "@agoDays": {"placeholders": {"count": {"type": "int"}}}
+  "@agoDays": {"placeholders": {"count": {"type": "int"}}},
+  "bookingMessageHostButton": "Пиши му на домаќинот",
+  "bookingMessageGuestButton": "Пиши му на гостинот",
+  "chatConfirmedBookingRequired": "На домаќинот може да му пишете откако ќе имате потврдена резервација кај него.",
+  "reviewAwaitingModeration": "Рецензијата ќе биде објавена откако ќе ја прегледа модератор.",
+  "listingStatusDraft": "НАЦРТ",
+  "listingDraftInfo": "Сè уште не е испратена на преглед.",
+  "offersEmpty": "Сè уште немате понуди."
 }

@@ -13,6 +13,7 @@ import 'package:bulka_frontend/core/utils/date_range_format.dart';
 import 'package:bulka_frontend/core/utils/price_format.dart';
 import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/models/reservation.dart';
+import 'package:bulka_frontend/widgets/booking_chat_launcher.dart';
 import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/secondary_button.dart';
@@ -36,7 +37,8 @@ import 'package:bulka_frontend/widgets/status_badge.dart';
 /// Reservations' "Прегледај детали": the booking's status replaces the
 /// "request sent" block, there are no action buttons, and back returns to
 /// My Reservations. A backend booking the Tourist may still cancel
-/// (`canSelfCancel`) gets "Откажи резервација" (not in the Figma design).
+/// (`canSelfCancel`) gets "Откажи резервација", and a confirmed one "Пиши
+/// му на домаќинот" (neither is in the Figma design).
 /// Bookings that aren't stays (e.g. experiences) show their date and time
 /// slot instead of check-in/check-out, and only the total price.
 class ReservationConfirmationScreen extends StatelessWidget {
@@ -143,6 +145,8 @@ class ReservationConfirmationScreen extends StatelessWidget {
                         ],
                         _ReferenceSection(reservation: reservation),
                         if (isDetailsView) ...[
+                          if (reservation.canChat)
+                            _MessageHostSection(reservation: reservation),
                           if (_canCancel)
                             _CancelSection(reservation: reservation),
                           const SizedBox(
@@ -616,6 +620,35 @@ class _ActionsSection extends StatelessWidget {
             onPressed: onBackHome,
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// "Пиши му на домаќинот" on a confirmed booking (not in the Figma design):
+/// opens the booking's conversation with the host.
+class _MessageHostSection extends StatelessWidget {
+  const _MessageHostSection({required this.reservation});
+
+  final Reservation reservation;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppDimensions.dsBodyHorizontalPadding,
+        AppDimensions.successActionsTopPadding,
+        AppDimensions.dsBodyHorizontalPadding,
+        0,
+      ),
+      child: BookingChatLauncher(
+        reservation: reservation,
+        asProvider: false,
+        builder: (context, onPressed) => PrimaryButton(
+          label: AppStrings.bookingMessageHostButton,
+          backgroundColor: AppColors.agroGreen600,
+          onPressed: onPressed,
+        ),
       ),
     );
   }

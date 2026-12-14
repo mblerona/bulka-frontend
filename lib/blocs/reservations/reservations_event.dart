@@ -90,6 +90,29 @@ final class BookingCancelRequested extends ReservationsEvent {
   final String? reason;
 }
 
+/// Leave Review's "Испрати рецензија" for a backend booking: reviews each
+/// item that can still be reviewed (`POST /api/bookings/{id}/items/
+/// {itemId}/review`), or the whole booking if it isn't itemized
+/// (`POST /api/bookings/{id}/review`). How it went is in
+/// [ReservationsState.review].
+final class BookingReviewSubmitted extends ReservationsEvent {
+  const BookingReviewSubmitted(
+    this.bookingId, {
+    required this.userId,
+    required this.rating,
+    this.reviewText,
+  });
+
+  final String bookingId;
+  final String userId;
+
+  /// 1–5.
+  final int rating;
+
+  /// Sent as null when empty.
+  final String? reviewText;
+}
+
 /// The Provider accepts a pending request.
 final class ReservationAccepted extends ReservationsEvent {
   const ReservationAccepted(this.reservationId);

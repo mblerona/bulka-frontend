@@ -7,8 +7,10 @@ part 'listings_event.dart';
 part 'listings_state.dart';
 
 /// All provider listings — the Provider's own offers and, for Tourists,
-/// the active ones they can browse and book. Mock data until the listings
-/// API is connected.
+/// the active ones they can browse and book — as sample data, plus the
+/// offers made with the Create Offer wizard on this device (`ListingsState.created`: the
+/// wizard doesn't reach the backend yet). A signed-in host's listings from
+/// the backend are in `ProviderListingsBloc`.
 class ListingsBloc extends Bloc<ListingsEvent, ListingsState> {
   ListingsBloc({List<ProviderListing>? initialListings})
     : super(ListingsState(initialListings ?? mockListings())) {
@@ -36,7 +38,12 @@ class ListingsBloc extends Bloc<ListingsEvent, ListingsState> {
       amenities: Set.of(draft.amenities),
       photoPaths: draft.photos.map((f) => f.path).toList(),
     );
-    emit(ListingsState([listing, ...state.listings]));
+    emit(
+      ListingsState(
+        [listing, ...state.listings],
+        createdIds: {...state.createdIds, listing.id},
+      ),
+    );
   }
 
   void _onListingReactivated(
@@ -52,7 +59,7 @@ class ListingsBloc extends Bloc<ListingsEvent, ListingsState> {
             l.copyWith(status: ListingStatus.active, updatedAt: now)
           else
             l,
-      ]),
+      ], createdIds: state.createdIds),
     );
   }
 }

@@ -341,6 +341,14 @@ class AppStrings {
   static String get listingStatusPendingReview => _s.listingStatusPendingReview;
   static String get listingStatusRejected => _s.listingStatusRejected;
   static String get listingStatusArchived => _s.listingStatusArchived;
+  static String get listingStatusDraft => _s.listingStatusDraft;
+  static String get listingDraftInfo => _s.listingDraftInfo;
+  static String get offersEmpty => _s.offersEmpty;
+  static String get bookingMessageHostButton => _s.bookingMessageHostButton;
+  static String get bookingMessageGuestButton => _s.bookingMessageGuestButton;
+  static String get chatConfirmedBookingRequired =>
+      _s.chatConfirmedBookingRequired;
+  static String get reviewAwaitingModeration => _s.reviewAwaitingModeration;
   static String get listingReservationsThisMonthLabel =>
       _s.listingReservationsThisMonthLabel;
   static String get listingSubmittedForReviewLabel =>

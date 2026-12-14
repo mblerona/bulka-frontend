@@ -237,16 +237,42 @@ class FakeBackendAdapter implements HttpClientAdapter {
         },
       ],
     },
-    // The signed-in Provider's listings: 2 published, 1 waiting for review.
+    // The signed-in Provider's listings (`view=active`): 2 published,
+    // 1 sent for review, 1 draft.
     '/api/provider/itemized-listings/page': {
       'success': true,
       'data': {
         'page': {
           'items': [
-            {'id': 'pl-1', 'status': 'Published'},
-            {'id': 'pl-2', 'status': 'Published'},
-            {'id': 'pl-3', 'status': 'PendingModeration'},
-            {'id': 'pl-4', 'status': 'Draft'},
+            {
+              'id': 'pl-1',
+              'title': 'Куќа кај Ристови',
+              'status': 'Published',
+              'regionId': 'r1',
+              'createdAtUtc': '2026-11-01T10:00:00Z',
+            },
+            {
+              'id': 'pl-2',
+              'title': 'Јавање низ Шар Планина',
+              'status': 'Published',
+              'regionId': 'r1',
+              'createdAtUtc': '2026-11-01T10:00:00Z',
+            },
+            {
+              'id': 'pl-3',
+              'title': 'Дегустација на сирење',
+              'status': 'Draft',
+              'regionId': 'r1',
+              'createdAtUtc': '2026-11-01T10:00:00Z',
+              'submittedForApprovalAtUtc': '2026-12-01T10:00:00Z',
+            },
+            {
+              'id': 'pl-4',
+              'title': 'Берба на јаболка',
+              'status': 'Draft',
+              'regionId': 'r1',
+              'createdAtUtc': '2026-11-01T10:00:00Z',
+            },
           ],
           'page': 1,
           'pageSize': 100,
@@ -254,7 +280,30 @@ class FakeBackendAdapter implements HttpClientAdapter {
           'totalPages': 1,
         },
         'activeCount': 4,
-        'archiveCount': 0,
+        'archiveCount': 1,
+      },
+    },
+    // ...and the archived ones (`view=archive`).
+    '/api/provider/itemized-listings/page?view=archive': {
+      'success': true,
+      'data': {
+        'page': {
+          'items': [
+            {
+              'id': 'pl-5',
+              'title': 'Стара воденица',
+              'status': 'Archived',
+              'regionId': 'r1',
+              'createdAtUtc': '2026-11-01T10:00:00Z',
+            },
+          ],
+          'page': 1,
+          'pageSize': 100,
+          'totalCount': 1,
+          'totalPages': 1,
+        },
+        'activeCount': 4,
+        'archiveCount': 1,
       },
     },
     // The signed-in Tourist's bookings; their listings aren't loaded.
@@ -469,7 +518,13 @@ class FakeBackendAdapter implements HttpClientAdapter {
     Future<void>? cancelFuture,
   ) async {
     requests.add(options);
-    final body = responses[options.path];
+    // A view other than the default has its own answer, if any.
+    final view = options.queryParameters['view'];
+    final body =
+        (view != null && view != 'active'
+            ? responses['${options.path}?view=$view']
+            : null) ??
+        responses[options.path];
     return ResponseBody.fromString(
       jsonEncode(body ?? const {'success': false}),
       body == null ? 404 : 200,

@@ -1570,4 +1570,27 @@ class AppLocalizationsSq extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get bookingMessageHostButton => 'Shkruaji mikpritësit';
+
+  @override
+  String get bookingMessageGuestButton => 'Shkruaji mysafirit';
+
+  @override
+  String get chatConfirmedBookingRequired =>
+      'Mund t’i shkruani mikpritësit pasi të keni një rezervim të konfirmuar tek ai.';
+
+  @override
+  String get reviewAwaitingModeration =>
+      'Vlerësimi do të publikohet pasi ta kontrollojë një moderator.';
+
+  @override
+  String get listingStatusDraft => 'SKICË';
+
+  @override
+  String get listingDraftInfo => 'Ende nuk është dërguar për shqyrtim.';
+
+  @override
+  String get offersEmpty => 'Ende nuk keni oferta.';
 }

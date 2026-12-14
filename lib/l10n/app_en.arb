@@ -488,5 +488,12 @@
   "routeNotFoundButton": "GO TO START",
   "agoMinutes": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
   "agoHours": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
-  "agoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}"
+  "agoDays": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "bookingMessageHostButton": "Message the host",
+  "bookingMessageGuestButton": "Message the guest",
+  "chatConfirmedBookingRequired": "You can message the host once you have a confirmed booking with them.",
+  "reviewAwaitingModeration": "Your review will be published once a moderator has checked it.",
+  "listingStatusDraft": "DRAFT",
+  "listingDraftInfo": "Not sent for review yet.",
+  "offersEmpty": "You don’t have any offers yet."
 }

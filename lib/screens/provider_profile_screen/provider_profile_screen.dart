@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_listings/provider_listings_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:bulka_frontend/core/constants/app_colors.dart';
@@ -56,13 +57,22 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   ListingsState get _listings => context.read<ListingsBloc>().state;
   ListingReviewsState get _reviews => context.read<ListingReviewsBloc>().state;
 
-  int get _activeOffersCount => _listings.activeCount;
+  /// The signed-in host's listings from the backend; the sample listings
+  /// when nobody is signed in (tests, the screen catalog).
+  List<ProviderListing> get _myListings {
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (userId == null) return _listings.listings;
+    return context.read<ProviderListingsBloc>().state.forProvider(userId);
+  }
+
+  int get _activeOffersCount =>
+      _myListings.where((l) => l.status == ListingStatus.active).length;
 
   // Average of active listings' own *effective* ratings (the real review
   // average where reviews exist, same as everywhere else in the app) — 0
   // if none are rated yet.
   double get _averageRating {
-    final ratings = _listings.listings
+    final ratings = _myListings
         .where((l) => l.status == ListingStatus.active)
         .map((l) => _reviews.effectiveRating(l))
         .whereType<double>()
@@ -123,6 +133,12 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     _savedLocation = '';
     _savedCategories = {ListingCategory.accommodation};
     _selectedCategories = Set.of(_savedCategories);
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (userId != null) {
+      context.read<ProviderListingsBloc>().add(
+        ProviderListingsRequested(userId),
+      );
+    }
 
     _nameController = TextEditingController(text: _savedName)
       ..addListener(_handleFieldChanged);
@@ -332,6 +348,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   @override
   Widget build(BuildContext context) {
     context.watch<ListingsBloc>();
+    context.watch<ProviderListingsBloc>();
     context.watch<ListingReviewsBloc>();
     final isLegalEntity = _subjectTypeIndex == 1;
     return Scaffold(

@@ -38,6 +38,28 @@ final class BookingCreate {
   final ApiException? error;
 }
 
+enum BookingReviewStatus { idle, sending, sent, failed }
+
+/// The latest [BookingReviewSubmitted] and how it went.
+final class BookingReview {
+  const BookingReview({
+    this.status = BookingReviewStatus.idle,
+    this.bookingId,
+    this.awaitsModeration = false,
+    this.error,
+  });
+
+  final BookingReviewStatus status;
+  final String? bookingId;
+
+  /// Once sent: a moderator checks it before it's published
+  /// (`status: PendingModeration` in the response).
+  final bool awaitsModeration;
+
+  /// Why it failed, in the app's language.
+  final ApiException? error;
+}
+
 final class ReservationsState {
   ReservationsState(
     List<Reservation> reservations, {
@@ -48,6 +70,7 @@ final class ReservationsState {
     Map<String, BookingsLoadStatus> detailsStatus = const {},
     this.cancel = const BookingCancel(),
     this.create = const BookingCreate(),
+    this.review = const BookingReview(),
   }) : reservations = List.unmodifiable(reservations),
        fetched = List.unmodifiable(fetched),
        detailsStatus = Map.unmodifiable(detailsStatus);
@@ -71,6 +94,7 @@ final class ReservationsState {
 
   final BookingCancel cancel;
   final BookingCreate create;
+  final BookingReview review;
 
   BookingsLoadStatus detailsStatusFor(String id) =>
       detailsStatus[id] ?? BookingsLoadStatus.initial;
@@ -120,6 +144,7 @@ final class ReservationsState {
     Map<String, BookingsLoadStatus>? detailsStatus,
     BookingCancel? cancel,
     BookingCreate? create,
+    BookingReview? review,
   }) => ReservationsState(
     reservations ?? this.reservations,
     lastCreated: lastCreated ?? this.lastCreated,
@@ -129,5 +154,6 @@ final class ReservationsState {
     detailsStatus: detailsStatus ?? this.detailsStatus,
     cancel: cancel ?? this.cancel,
     create: create ?? this.create,
+    review: review ?? this.review,
   );
 }

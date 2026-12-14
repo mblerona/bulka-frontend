@@ -5,6 +5,7 @@ import 'package:bulka_frontend/blocs/favorites/favorites_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
 import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
 import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
+import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bulka_frontend/core/constants/app_colors.dart';
@@ -17,6 +18,7 @@ import 'package:bulka_frontend/models/amenity.dart';
 import 'package:bulka_frontend/models/listing_review.dart';
 import 'package:bulka_frontend/models/public_listing.dart';
 import 'package:bulka_frontend/screens/route_not_found_screen/route_not_found_screen.dart';
+import 'package:bulka_frontend/widgets/booking_chat_launcher.dart';
 import 'package:bulka_frontend/widgets/header_actions.dart';
 import 'package:bulka_frontend/widgets/listing_image.dart';
 import 'package:bulka_frontend/widgets/load_failed_message.dart';
@@ -181,7 +183,10 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
             showActions: true,
             trailing: listing.providerId == null
                 ? null
-                : _MessageHostButton(providerId: listing.providerId!),
+                : _MessageHostButton(
+                    providerId: listing.providerId!,
+                    listingId: listing.id,
+                  ),
           ),
           Expanded(
             child: SafeArea(
@@ -237,19 +242,42 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
   }
 }
 
-/// The header's chat button (Figma "24 – Buyer · Listing Details"): starts
-/// a conversation with the listing's provider, or reuses the existing one,
-/// and opens it.
+/// The header's chat button (Figma "24 – Buyer · Listing Details"). The
+/// backend only lets a Tourist message a host about a confirmed booking,
+/// so with one for this listing it opens that booking's conversation
+/// ([BookingChatLauncher]). Otherwise it asks to start a conversation with
+/// the provider, and shows why if the backend refuses
+/// (`CHAT_CONFIRMED_BOOKING_REQUIRED`).
 class _MessageHostButton extends StatelessWidget {
-  const _MessageHostButton({required this.providerId});
+  const _MessageHostButton({required this.providerId, required this.listingId});
 
   final String providerId;
+  final String listingId;
 
   bool _isForThisProvider(ChatState state) =>
       state.start.providerProfileId == providerId;
 
   @override
   Widget build(BuildContext context) {
+    final userId = context.select((AuthBloc bloc) => bloc.state.user?.id);
+    final booking = context.select((ReservationsBloc bloc) {
+      for (final r in bloc.state.forGuest(userId)) {
+        if (r.listingId == listingId && r.canChat) return r;
+      }
+      return null;
+    });
+    if (booking != null) {
+      return BookingChatLauncher(
+        reservation: booking,
+        asProvider: false,
+        builder: (context, onPressed) => HeaderIconButton(
+          icon: Icons.chat_bubble_outline,
+          tooltip: AppStrings.detailsMessageHostTooltip,
+          busy: onPressed == null,
+          onPressed: onPressed ?? () {},
+        ),
+      );
+    }
     final start = context.select((ChatBloc bloc) => bloc.state.start);
     return BlocListener<ChatBloc, ChatState>(
       listenWhen: (previous, current) =>
@@ -265,7 +293,12 @@ class _MessageHostButton extends StatelessWidget {
             ScaffoldMessenger.of(context)
               ..hideCurrentSnackBar()
               ..showSnackBar(
-                SnackBar(content: Text(AppStrings.detailsMessageHostFailed)),
+                SnackBar(
+                  content: Text(
+                    state.start.error?.message ??
+                        AppStrings.detailsMessageHostFailed,
+                  ),
+                ),
               );
           case ChatStartStatus.idle || ChatStartStatus.starting:
             break;

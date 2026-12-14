@@ -50,6 +50,21 @@ final class ChatConversationStartRequested extends ChatEvent {
   final String providerProfileId;
 }
 
+/// Opens the conversation about a confirmed booking, starting it if there
+/// is none yet: `POST /api/bookings/{id}/chat` for the Tourist, or
+/// `POST /api/provider/bookings/{id}/chat` for the host ([asProvider]).
+/// The backend only allows it for confirmed bookings. The result is in
+/// [ChatState.start].
+final class ChatBookingConversationStartRequested extends ChatEvent {
+  const ChatBookingConversationStartRequested(
+    this.bookingId, {
+    required this.asProvider,
+  });
+
+  final String bookingId;
+  final bool asProvider;
+}
+
 /// Sends a failed message again, with the same `clientMessageKey`.
 final class ChatMessageRetried extends ChatEvent {
   const ChatMessageRetried({

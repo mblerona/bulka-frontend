@@ -1566,4 +1566,27 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get bookingMessageHostButton => 'Message the host';
+
+  @override
+  String get bookingMessageGuestButton => 'Message the guest';
+
+  @override
+  String get chatConfirmedBookingRequired =>
+      'You can message the host once you have a confirmed booking with them.';
+
+  @override
+  String get reviewAwaitingModeration =>
+      'Your review will be published once a moderator has checked it.';
+
+  @override
+  String get listingStatusDraft => 'DRAFT';
+
+  @override
+  String get listingDraftInfo => 'Not sent for review yet.';
+
+  @override
+  String get offersEmpty => 'You don’t have any offers yet.';
 }

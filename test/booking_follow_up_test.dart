@@ -99,4 +99,60 @@ void main() {
     )!;
     expect(done.canRateWhole(now), isTrue);
   });
+
+  group('the Tourist\'s review', () {
+    test('each completed item can be reviewed until its deadline', () {
+      final f = BookingFollowUp.fromJson(
+        booking(
+          status: 'Completed',
+          items: [
+            {
+              'id': 'i1',
+              'outcome': 'Completed',
+              'reviewDeadlineUtc': '2026-12-29T12:00:00Z',
+            },
+            {
+              'id': 'i2',
+              'outcome': 'NoShow',
+              'reviewDeadlineUtc': '2026-12-29T12:00:00Z',
+            },
+            {
+              'id': 'i3',
+              'outcome': 'Completed',
+              'reviewDeadlineUtc': '2026-12-29T12:00:00Z',
+              'review': {'rating': 5},
+            },
+          ],
+        ),
+      )!;
+      expect(f.itemsToReview(now).map((i) => i.id), ['i1']);
+      expect(f.canReview(now), isTrue);
+      expect(f.touristReviewed, isTrue);
+      expect(f.canReview(DateTime.utc(2026, 12, 30)), isFalse);
+    });
+
+    test('a booking that isn\'t itemized is reviewed once, when completed', () {
+      Map<String, Object?> simple(String status, {bool reviewed = false}) => {
+        ...booking(
+          mode: 'Simple',
+          status: status,
+          deadline: '2026-12-29T12:00:00Z',
+        ),
+        'hasReview': reviewed,
+      };
+      expect(
+        BookingFollowUp.fromJson(simple('Completed'))!.canReview(now),
+        isTrue,
+      );
+      expect(
+        BookingFollowUp.fromJson(simple('Confirmed'))!.canReview(now),
+        isFalse,
+      );
+      final reviewed = BookingFollowUp.fromJson(
+        simple('Completed', reviewed: true),
+      )!;
+      expect(reviewed.canReview(now), isFalse);
+      expect(reviewed.touristReviewed, isTrue);
+    });
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
+import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
@@ -23,10 +24,12 @@ import 'package:bulka_frontend/widgets/screen_header.dart';
 /// screen's own tokens almost entirely — see the AppDimensions section
 /// this screen's own values live under.
 ///
-/// `ListingReviewsBloc` independently re-validates both
-/// eligibility (`status == completed`) and the no-duplicate-review rule
-/// regardless of what the caller already checked, so this screen never
-/// needs to reimplement either.
+/// A backend booking's review goes to the backend
+/// ([BookingReviewSubmitted]); the thank-you screen opens once it's saved,
+/// and a refusal is shown in a snack bar. A local (sample) reservation's
+/// stays on the device: `ListingReviewsBloc` independently re-validates
+/// both eligibility (`status == completed`) and the no-duplicate-review
+/// rule regardless of what the caller already checked.
 class LeaveReviewScreen extends StatefulWidget {
   const LeaveReviewScreen({
     super.key,
@@ -55,6 +58,20 @@ class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
 
   void _handleSubmit() {
     if (!_isValid) return;
+    // A backend booking: sent to the backend; the thank-you screen opens
+    // once it's saved (see `build`'s listener).
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (widget.reservation.followUp != null && userId != null) {
+      context.read<ReservationsBloc>().add(
+        BookingReviewSubmitted(
+          widget.reservation.id,
+          userId: userId,
+          rating: _rating,
+          reviewText: _reviewController.text,
+        ),
+      );
+      return;
+    }
     context.read<ListingReviewsBloc>().add(
       ListingReviewSubmitted(
         listing: widget.listing,
@@ -71,8 +88,35 @@ class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
     context.pushReplacement(AppRoutes.reviewSubmitted);
   }
 
+  void _onReview(BuildContext context, ReservationsState state) {
+    final review = state.review;
+    if (review.bookingId != widget.reservation.id) return;
+    if (review.status == BookingReviewStatus.sent) {
+      context.pushReplacement(AppRoutes.reviewSubmitted);
+    } else if (review.status == BookingReviewStatus.failed) {
+      final message = review.error?.message;
+      if (message == null) return;
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return BlocListener<ReservationsBloc, ReservationsState>(
+      listenWhen: (before, now) => before.review.status != now.review.status,
+      listener: _onReview,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    final sending = context.select(
+      (ReservationsBloc bloc) =>
+          bloc.state.review.bookingId == widget.reservation.id &&
+          bloc.state.review.status == BookingReviewStatus.sending,
+    );
     final listing = widget.listing;
     final reservation = widget.reservation;
     final contextLine =
@@ -199,7 +243,7 @@ class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
             child: PrimaryButton(
               label: AppStrings.submitReviewButton,
               backgroundColor: AppColors.agroGreen600,
-              onPressed: _isValid ? _handleSubmit : null,
+              onPressed: _isValid && !sending ? _handleSubmit : null,
             ),
           ),
         ],

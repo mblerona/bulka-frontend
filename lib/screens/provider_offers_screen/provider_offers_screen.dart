@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
+import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_listings/provider_listings_bloc.dart';
+import 'package:bulka_frontend/blocs/regions/regions_bloc.dart';
+import 'package:bulka_frontend/models/reservation.dart';
+import 'package:bulka_frontend/widgets/load_failed_message.dart';
+import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
@@ -12,7 +20,6 @@ import 'package:bulka_frontend/models/provider_listing.dart';
 import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
 import 'package:bulka_frontend/widgets/status_badge.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
 
 class _FilterOption {
   const _FilterOption(this.label, this.status);
@@ -37,16 +44,53 @@ class ProviderOffersScreen extends StatefulWidget {
   State<ProviderOffersScreen> createState() => _ProviderOffersScreenState();
 }
 
+/// "Моите понуди". For a signed-in host: their listings from the backend
+/// ([ProviderListingsBloc]), loaded on every visit, plus any made with the
+/// Create Offer wizard on this device (which doesn't reach the backend
+/// yet). Without a signed-in user (tests, the screen catalog): the sample
+/// listings.
 class _ProviderOffersScreenState extends State<ProviderOffersScreen> {
   // null == "Сите" (all) — local UI state, since only this screen cares
   // which filter is currently selected.
   ListingStatus? _selectedFilter;
 
   @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    final userId = context.read<AuthBloc>().state.user?.id;
+    if (userId == null) return;
+    context.read<ProviderListingsBloc>().add(ProviderListingsRequested(userId));
+    // For each listing's bookings this month.
+    context.read<ProviderBookingsBloc>().add(ProviderBookingsRequested(userId));
+    // Backend listings only have their region's id.
+    final language = context.read<LocaleBloc>().state.locale.languageCode;
+    final regions = context.read<RegionsBloc>();
+    if (regions.state.needsLoadFor(language)) {
+      regions.add(RegionsRequested(language));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final listings = context.watch<ListingsBloc>().state.filtered(
-      status: _selectedFilter,
-    );
+    final userId = context.select((AuthBloc bloc) => bloc.state.user?.id);
+    final local = context.watch<ListingsBloc>().state;
+    final remote = context.watch<ProviderListingsBloc>().state;
+    final all = userId == null
+        ? local.listings
+        : [...local.created, ...remote.forProvider(userId)];
+    final listings = _selectedFilter == null
+        ? all
+        : all.where((l) => l.status == _selectedFilter).toList();
+    final loading =
+        userId != null &&
+        !remote.hasLoaded &&
+        remote.status != ProviderListingsStatus.failed;
+    final failed =
+        userId != null && remote.status == ProviderListingsStatus.failed;
 
     return Scaffold(
       backgroundColor: AppColors.white,
@@ -89,12 +133,33 @@ class _ProviderOffersScreenState extends State<ProviderOffersScreen> {
                       },
                     ),
                     const SizedBox(height: AppDimensions.offersBodyGap),
+                    if (failed) ...[
+                      LoadFailedMessage(
+                        message: AppStrings.listingsLoadFailed,
+                        onRetry: _load,
+                      ),
+                      const SizedBox(height: AppDimensions.offersBodyGap),
+                    ],
+                    if (loading && listings.isEmpty)
+                      const Center(child: CircularProgressIndicator())
+                    else if (all.isEmpty && !failed)
+                      Text(
+                        AppStrings.offersEmpty,
+                        style: const TextStyle(
+                          fontSize: AppDimensions.dsInputFontSize,
+                          color: AppColors.profileSecondaryText,
+                        ),
+                      ),
                     for (var i = 0; i < listings.length; i++) ...[
                       _ListingCard(
                         listing: listings[i],
-                        onReactivate: () => context.read<ListingsBloc>().add(
-                          ListingReactivated(listings[i].id),
-                        ),
+                        // Only listings made on this device: the backend
+                        // has no "reactivate" (the website has none either).
+                        onReactivate: listings[i].isFromBackend
+                            ? null
+                            : () => context.read<ListingsBloc>().add(
+                                ListingReactivated(listings[i].id),
+                              ),
                       ),
                       if (i != listings.length - 1)
                         const SizedBox(height: AppDimensions.offersBodyGap),
@@ -183,9 +248,41 @@ class _ListingCard extends StatelessWidget {
   const _ListingCard({required this.listing, required this.onReactivate});
 
   final ProviderListing listing;
-  final VoidCallback onReactivate;
 
-  /// Call from `build`: it subscribes to the reviews.
+  /// Null hides "Активирај повторно" (backend listings).
+  final VoidCallback? onReactivate;
+
+  /// A backend listing: the host's bookings of it starting this month
+  /// (as the Dashboard counts them). Others: their stored count.
+  int _reservationsThisMonth(BuildContext context) {
+    if (!listing.isFromBackend) return listing.reservationCount;
+    final userId = context.select((AuthBloc bloc) => bloc.state.user?.id);
+    final now = DateTime.now();
+    return context
+        .watch<ProviderBookingsBloc>()
+        .state
+        .forProvider(userId)
+        .where(
+          (b) =>
+              b.listingId == listing.id &&
+              b.startDate.year == now.year &&
+              b.startDate.month == now.month &&
+              (b.status == ReservationStatus.pending ||
+                  b.status == ReservationStatus.accepted ||
+                  b.status == ReservationStatus.completed),
+        )
+        .length;
+  }
+
+  /// A backend listing has only its region.
+  String _location(BuildContext context) {
+    if (listing.location.isNotEmpty) return listing.location;
+    return context.select(
+      (RegionsBloc bloc) => bloc.state.byId(listing.regionId)?.name ?? '',
+    );
+  }
+
+  /// Call from `build`: it subscribes to the reviews and bookings.
   String? _infoLine(BuildContext context) {
     switch (listing.status) {
       case ListingStatus.active:
@@ -196,7 +293,7 @@ class _ListingCard extends StatelessWidget {
         final ratingText = rating != null
             ? ' · ${rating.toStringAsFixed(1)} ★'
             : '';
-        return '${listing.reservationCount} '
+        return '${_reservationsThisMonth(context)} '
             '${AppStrings.listingReservationsThisMonthLabel}$ratingText';
       case ListingStatus.pendingReview:
         return '${AppStrings.listingSubmittedForReviewLabel} '
@@ -204,7 +301,11 @@ class _ListingCard extends StatelessWidget {
       case ListingStatus.rejected:
         return '${AppStrings.listingRejectedReasonPrefix}'
             '${listing.rejectionReason ?? ''}';
+      case ListingStatus.draft:
+        return AppStrings.listingDraftInfo;
       case ListingStatus.archived:
+        // The summary has no archive date for a backend listing.
+        if (listing.isFromBackend) return null;
         return '${AppStrings.listingArchivedOnLabel} '
             '${_formatDate(listing.updatedAt)}.';
     }
@@ -219,6 +320,7 @@ class _ListingCard extends StatelessWidget {
           onTap: () {},
         );
       case ListingStatus.pendingReview:
+      case ListingStatus.draft:
         return null;
       case ListingStatus.rejected:
         return _OfferActionButton(
@@ -228,9 +330,11 @@ class _ListingCard extends StatelessWidget {
           onTap: () {},
         );
       case ListingStatus.archived:
+        final reactivate = onReactivate;
+        if (reactivate == null) return null;
         return _OfferActionButton(
           label: AppStrings.reactivateListingButton,
-          onTap: onReactivate,
+          onTap: reactivate,
         );
     }
   }
@@ -239,6 +343,7 @@ class _ListingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final action = _buildAction();
     final infoLine = _infoLine(context);
+    final location = _location(context);
     return Container(
       width: double.infinity,
       clipBehavior: Clip.antiAlias,
@@ -250,18 +355,12 @@ class _ListingCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          listing.photoPaths.isEmpty
-              ? Container(
-                  width: double.infinity,
-                  height: AppDimensions.offersCardImageHeight,
-                  color: AppColors.profileSoftMint,
-                )
-              : XFileImage(
-                  path: listing.photoPaths.first,
-                  width: double.infinity,
-                  height: AppDimensions.offersCardImageHeight,
-                  fit: BoxFit.cover,
-                ),
+          ProviderListingPhoto(
+            listing: listing,
+            width: double.infinity,
+            height: AppDimensions.offersCardImageHeight,
+            placeholderColor: AppColors.profileSoftMint,
+          ),
           Padding(
             padding: const EdgeInsets.all(AppDimensions.offersCardInfoPadding),
             child: Column(
@@ -292,15 +391,17 @@ class _ListingCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: AppDimensions.offersCardInfoGap),
-                Text(
-                  listing.location,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w400,
-                    fontSize: AppDimensions.offersCardMetaFontSize,
-                    color: AppColors.profileSecondaryText,
+                if (location.isNotEmpty) ...[
+                  const SizedBox(height: AppDimensions.offersCardInfoGap),
+                  Text(
+                    location,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w400,
+                      fontSize: AppDimensions.offersCardMetaFontSize,
+                      color: AppColors.profileSecondaryText,
+                    ),
                   ),
-                ),
+                ],
                 if (infoLine != null) ...[
                   const SizedBox(height: AppDimensions.offersCardInfoGap),
                   Text(

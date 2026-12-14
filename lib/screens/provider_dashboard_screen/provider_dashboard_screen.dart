@@ -3,7 +3,7 @@ import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/guest_ratings/guest_ratings_bloc.dart';
-import 'package:bulka_frontend/blocs/provider_listing_counts/provider_listing_counts_bloc.dart';
+import 'package:bulka_frontend/blocs/provider_listings/provider_listings_bloc.dart';
 import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
@@ -13,6 +13,7 @@ import 'package:bulka_frontend/core/constants/app_dimensions.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
 import 'package:bulka_frontend/core/utils/date_range_format.dart';
 import 'package:bulka_frontend/models/reservation.dart';
+import 'package:bulka_frontend/widgets/booking_chat_launcher.dart';
 import 'package:bulka_frontend/widgets/load_failed_message.dart';
 import 'package:bulka_frontend/widgets/primary_button.dart';
 import 'package:bulka_frontend/widgets/screen_header.dart';
@@ -118,9 +119,7 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
     final userId = _userId;
     if (userId == null) return;
     context.read<ProviderBookingsBloc>().add(ProviderBookingsRequested(userId));
-    context.read<ProviderListingCountsBloc>().add(
-      ProviderListingCountsRequested(userId),
-    );
+    context.read<ProviderListingsBloc>().add(ProviderListingsRequested(userId));
   }
 
   /// The backend needs a reason to reject (`BOOKING_REJECT_REASON_REQUIRED`),
@@ -160,9 +159,9 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
     // The host's own listings once counted ("–" until then); the sample
     // listings when nobody is signed in.
     final (activeListings, listingsInReview) = context
-        .watch<ProviderListingCountsBloc>()
+        .watch<ProviderListingsBloc>()
         .state
-        .forProvider(userId);
+        .countsFor(userId);
     String count(int? backend, int sample) =>
         fromBackend ? (backend?.toString() ?? '–') : '$sample';
     final now = DateTime.now();
@@ -334,11 +333,13 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                         for (var i = 0; i < confirmed.length; i++) ...[
                           _ReservationCard(
                             reservation: confirmed[i],
-                            // After the guest's time: how did it go?
-                            actions:
-                                (confirmed[i].followUp?.awaitsOutcome(now) ??
-                                    false)
-                                ? _PendingActions(
+                            actions: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // After the guest's time: how did it go?
+                                if (confirmed[i].followUp?.awaitsOutcome(now) ??
+                                    false) ...[
+                                  _PendingActions(
                                     enabled: !provider.busy.contains(
                                       confirmed[i].id,
                                     ),
@@ -354,8 +355,15 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                                       confirmed[i].id,
                                       completed: false,
                                     ),
-                                  )
-                                : null,
+                                  ),
+                                  const SizedBox(
+                                    height: AppDimensions
+                                        .dashboardReservationCardGap,
+                                  ),
+                                ],
+                                _MessageGuestAction(reservation: confirmed[i]),
+                              ],
+                            ),
                           ),
                           if (i != confirmed.length - 1)
                             const SizedBox(
@@ -463,7 +471,7 @@ class _ReservationCard extends StatelessWidget {
 
   final Reservation reservation;
 
-  /// None for a confirmed booking.
+  /// Buttons under the booking, if any.
   final Widget? actions;
 
   @override
@@ -599,6 +607,33 @@ class _RateGuestAction extends StatelessWidget {
         label: AppStrings.rateGuestButton,
         filled: true,
         onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// "Пиши му на гостинот" on a confirmed booking (not in Figma): opens the
+/// booking's conversation with the guest. Faded while it's being started.
+class _MessageGuestAction extends StatelessWidget {
+  const _MessageGuestAction({required this.reservation});
+
+  final Reservation reservation;
+
+  @override
+  Widget build(BuildContext context) {
+    return BookingChatLauncher(
+      reservation: reservation,
+      asProvider: true,
+      builder: (context, onPressed) => IgnorePointer(
+        ignoring: onPressed == null,
+        child: Opacity(
+          opacity: onPressed == null ? 0.5 : 1,
+          child: _DashboardActionButton(
+            label: AppStrings.bookingMessageGuestButton,
+            filled: false,
+            onTap: onPressed ?? () {},
+          ),
+        ),
       ),
     );
   }

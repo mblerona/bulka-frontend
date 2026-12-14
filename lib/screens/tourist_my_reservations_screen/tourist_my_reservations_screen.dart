@@ -388,10 +388,15 @@ class _PastCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final alreadyReviewed = context
-        .watch<ListingReviewsBloc>()
-        .state
-        .hasReviewForReservation(reservation.id);
+    // A backend booking: while the backend takes a review (completed, not
+    // reviewed yet, before the deadline). A local one: until reviewed.
+    final followUp = reservation.followUp;
+    final alreadyReviewed = followUp != null
+        ? !followUp.canReview(DateTime.now())
+        : context
+              .watch<ListingReviewsBloc>()
+              .state
+              .hasReviewForReservation(reservation.id);
     return _ReservationCard(
       listing: listing,
       statusLabel: reservation.status.touristLabel,

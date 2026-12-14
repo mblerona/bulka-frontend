@@ -4,19 +4,27 @@ enum ChatStatus { initial, loading, loaded, failed, notFound }
 
 enum ChatStartStatus { idle, starting, started, failed }
 
-/// The latest request to start a conversation with a provider.
+/// The latest request to start a conversation: with a provider
+/// ([providerProfileId], Listing Details) or about a booking ([bookingId]).
+/// Exactly one of the two is set.
 final class ChatStart {
   const ChatStart({
     this.status = ChatStartStatus.idle,
     this.providerProfileId,
+    this.bookingId,
     this.conversationId,
+    this.error,
   });
 
   final ChatStartStatus status;
   final String? providerProfileId;
+  final String? bookingId;
 
   /// Once [ChatStartStatus.started]: the conversation to open.
   final String? conversationId;
+
+  /// Once [ChatStartStatus.failed]: why, if the backend said.
+  final ApiException? error;
 }
 
 final class ChatState {

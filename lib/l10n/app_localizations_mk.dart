@@ -1570,4 +1570,27 @@ class AppLocalizationsMk extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get bookingMessageHostButton => 'Пиши му на домаќинот';
+
+  @override
+  String get bookingMessageGuestButton => 'Пиши му на гостинот';
+
+  @override
+  String get chatConfirmedBookingRequired =>
+      'На домаќинот може да му пишете откако ќе имате потврдена резервација кај него.';
+
+  @override
+  String get reviewAwaitingModeration =>
+      'Рецензијата ќе биде објавена откако ќе ја прегледа модератор.';
+
+  @override
+  String get listingStatusDraft => 'НАЦРТ';
+
+  @override
+  String get listingDraftInfo => 'Сè уште не е испратена на преглед.';
+
+  @override
+  String get offersEmpty => 'Сè уште немате понуди.';
 }
