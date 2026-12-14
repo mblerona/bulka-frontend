@@ -635,12 +635,8 @@ class AppDimensions {
   // reuse wizardChip*/offersCard*/dashboardActionButton*/
   // profileRoleBadge* tokens — see search_results_screen.dart. Only the
   // values below have no existing equivalent.
-  static const double resultsTopBarGap = 12;
   static const double resultsTopBarTopPadding = 20;
   static const double resultsTopBarBottomPadding = 12;
-
-  static const double resultsFilterIconButtonSize = 42;
-  static const double resultsFilterIconGlyphFontSize = 18;
 
   static const double resultsQuickFiltersBottomPadding = 8;
   static const double resultsFiltersChipGap = 4;

@@ -458,12 +458,17 @@ class FakeBackendAdapter implements HttpClientAdapter {
     'amenities': [],
   };
 
+  /// Every request this fake backend received, oldest first. Clear it in
+  /// `setUp` (or at the start of a test) before checking what was sent.
+  static final List<RequestOptions> requests = [];
+
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    requests.add(options);
     final body = responses[options.path];
     return ResponseBody.fromString(
       jsonEncode(body ?? const {'success': false}),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/categories/categories_bloc.dart';
 import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
 import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
@@ -10,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:bulka_frontend/core/constants/app_colors.dart';
 import 'package:bulka_frontend/core/constants/app_dimensions.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:bulka_frontend/core/network/recommendation_events.dart';
 import 'package:bulka_frontend/core/utils/date_range_format.dart';
 import 'package:bulka_frontend/core/utils/listing_format.dart';
 import 'package:bulka_frontend/models/listing_search_filter.dart';
@@ -33,6 +35,10 @@ class SearchResultsScreen extends StatefulWidget {
 class _SearchResultsScreenState extends State<SearchResultsScreen> {
   ListingSearchFilter get _filter => context.read<SearchBloc>().state.filter;
 
+  /// The last search told to the backend, so that switching the language
+  /// or changing only e.g. the price doesn't count as another search.
+  String? _recordedSearch;
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +47,7 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
 
   /// Searches the current filter unless its results are already on hand.
   void _search() {
+    _recordSearch(_filter);
     final language = context.read<LocaleBloc>().state.locale.languageCode;
     final listings = context.read<PublicListingsBloc>();
     if (listings.state.needsResultsFor(searchKey(_filter, language))) {
@@ -55,6 +62,21 @@ class _SearchResultsScreenState extends State<SearchResultsScreen> {
     if (_filter.regionId != null && regions.state.needsLoadFor(language)) {
       regions.add(RegionsRequested(language));
     }
+  }
+
+  /// Tells the backend what the signed-in Tourist searched for, for their
+  /// recommendations. (The app has no municipality filter yet.)
+  void _recordSearch(ListingSearchFilter filter) {
+    if (context.read<AuthBloc>().state.user == null) return;
+    final key =
+        '${filter.keyword.trim()}|${filter.categoryId}|${filter.regionId}';
+    if (key == _recordedSearch) return;
+    _recordedSearch = key;
+    RecommendationEvents.instance.searched(
+      query: filter.keyword,
+      categoryId: filter.categoryId,
+      regionId: filter.regionId,
+    );
   }
 
   void _applyFilter(ListingSearchFilter filter) =>
@@ -245,28 +267,6 @@ class _TopBar extends StatelessWidget {
                       ),
                     ),
                   ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: AppDimensions.resultsTopBarGap),
-          GestureDetector(
-            onTap: onFilterTap,
-            child: Container(
-              width: AppDimensions.resultsFilterIconButtonSize,
-              height: AppDimensions.resultsFilterIconButtonSize,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.agroCream100,
-                border: Border.all(color: AppColors.agroBorder300),
-                borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
-              ),
-              child: const Text(
-                AppStrings.filterIconGlyph,
-                style: TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: AppDimensions.resultsFilterIconGlyphFontSize,
-                  color: AppColors.agroForest950,
                 ),
               ),
             ),

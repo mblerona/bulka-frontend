@@ -46,4 +46,5 @@ app.*.map.json
 
 
 backend/
+lib/docs
 /android/build/

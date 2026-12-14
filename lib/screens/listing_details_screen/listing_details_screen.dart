@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/chat/chat_bloc.dart';
 import 'package:bulka_frontend/blocs/favorites/favorites_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
@@ -9,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:bulka_frontend/core/constants/app_colors.dart';
 import 'package:bulka_frontend/core/constants/app_dimensions.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:bulka_frontend/core/network/recommendation_events.dart';
 import 'package:bulka_frontend/core/routing/app_routes.dart';
 import 'package:bulka_frontend/core/utils/listing_format.dart';
 import 'package:bulka_frontend/models/amenity.dart';
@@ -124,12 +126,23 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
   void initState() {
     super.initState();
     _requestReviews();
+    _recordView();
   }
 
   @override
   void didUpdateWidget(ListingDetailsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.listing.slug != widget.listing.slug) _requestReviews();
+    if (oldWidget.listing.slug != widget.listing.slug) {
+      _requestReviews();
+      _recordView();
+    }
+  }
+
+  /// Tells the backend the signed-in Tourist opened this listing, for their
+  /// recommendations.
+  void _recordView() {
+    if (context.read<AuthBloc>().state.user == null) return;
+    RecommendationEvents.instance.listingViewed(widget.listing.id);
   }
 
   void _requestReviews() => context.read<ListingReviewsBloc>().add(

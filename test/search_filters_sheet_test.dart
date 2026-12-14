@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
+import 'package:bulka_frontend/core/constants/app_strings.dart';
 import 'package:bulka_frontend/core/theme/app_theme.dart';
 import 'package:bulka_frontend/models/listing_search_filter.dart';
 import 'package:bulka_frontend/screens/tourist_home_screen/search_filters_sheet.dart';
@@ -10,6 +11,49 @@ import 'test_helpers.dart';
 
 void main() {
   setUpAll(loadAppFonts);
+
+  testWidgets('the location picker scrolls through all the regions', (
+    tester,
+  ) async {
+    await usePhoneScreen(tester);
+    await tester.pumpWidget(
+      AppBlocProviders(
+        initialLocale: const Locale('mk'),
+        child: MaterialApp(
+          theme: AppTheme.lightTheme,
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => showModalBottomSheet<ListingSearchFilter>(
+                  context: context,
+                  isScrollControlled: true,
+                  builder: (_) =>
+                      SearchFiltersSheet(initialFilter: ListingSearchFilter()),
+                ),
+                child: const Text('open'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(AppStrings.filtersAllLocationsOption));
+    await tester.pumpAndSettle();
+    // The fake backend's 8 regions don't fit: the last one is reached by
+    // scrolling (a Column would overflow and fail the test).
+    const last = 'Југозападен Регион';
+    await tester.scrollUntilVisible(
+      find.text(last),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text(last));
+    await tester.pumpAndSettle();
+    expect(find.text(last), findsOneWidget);
+  });
 
   testWidgets('lists the amenities from the backend and stores their codes', (
     tester,

@@ -608,7 +608,6 @@ class AppStrings {
   static const String offerPublishedCheckGlyph = '✓';
   static const String homeGreetingEmoji = '👋';
   static const String homeSearchIconGlyph = '🔍';
-  static const String filterIconGlyph = '⚙';
   static const String resultsFiltersChipGlyph = '☰';
   static const String resultsMapButtonGlyph = '🗺';
   static const String detailsHeartOutlineGlyph = '♡';

@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,11 +8,16 @@ import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
+import 'package:bulka_frontend/blocs/search/search_bloc.dart';
 import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:bulka_frontend/core/network/recommendation_events.dart';
 import 'package:bulka_frontend/core/theme/app_theme.dart';
 import 'package:bulka_frontend/core/utils/date_range_format.dart';
 import 'package:bulka_frontend/core/utils/price_format.dart';
 import 'package:bulka_frontend/models/auth_user.dart';
+import 'package:bulka_frontend/models/listing_search_filter.dart';
+import 'package:bulka_frontend/models/public_listing.dart';
+import 'package:bulka_frontend/screens/listing_details_screen/listing_details_screen.dart';
 import 'package:bulka_frontend/screens/profile_screen/profile_screen.dart';
 import 'package:bulka_frontend/screens/provider_dashboard_screen/provider_dashboard_screen.dart';
 import 'package:bulka_frontend/screens/provider_profile_screen/provider_profile_screen.dart';
@@ -19,6 +25,7 @@ import 'package:bulka_frontend/screens/tourist_home_screen/tourist_home_screen.d
 import 'package:bulka_frontend/screens/tourist_my_reservations_screen/tourist_my_reservations_screen.dart';
 import 'package:bulka_frontend/screens/reservation_confirmation_screen/reservation_confirmation_screen.dart';
 import 'package:bulka_frontend/screens/route_not_found_screen/route_not_found_screen.dart';
+import 'package:bulka_frontend/screens/search_results_screen/search_results_screen.dart';
 import 'package:bulka_frontend/widgets/reservation_loader.dart';
 import 'package:bulka_frontend/widgets/secondary_button.dart';
 
@@ -234,6 +241,60 @@ void main() {
       ),
     );
     expect(find.byType(RouteNotFoundScreen), findsOneWidget);
+  });
+
+  group('recommendation events', () {
+    Iterable<RequestOptions> sent(String path) =>
+        FakeBackendAdapter.requests.where((r) => r.path == path);
+
+    setUp(FakeBackendAdapter.requests.clear);
+
+    testWidgets('opening a listing tells the backend', (tester) async {
+      await _pumpSignedIn(
+        tester,
+        _tourist,
+        ListingDetailsScreen(
+          listing: PublicListing.fromSearchJson(
+            Map<String, dynamic>.from(FakeBackendAdapter.fakeFarmStay),
+          ),
+        ),
+      );
+      final request = sent(RecommendationEvents.listingViewPath).single;
+      expect(request.method, 'POST');
+      expect(request.data, {'listingId': 'l1'});
+    });
+
+    testWidgets('each new search is sent once', (tester) async {
+      await _pumpSignedIn(tester, _tourist, const SearchResultsScreen());
+      // The empty starting search has nothing to send.
+      expect(sent(RecommendationEvents.searchPath), isEmpty);
+
+      final search = tester.element(find.byType(SearchResultsScreen));
+      final filter = ListingSearchFilter()
+        ..keyword = 'сирење'
+        ..categoryId = 'c2';
+      search.read<SearchBloc>().add(SearchFilterApplied(filter));
+      await tester.pumpAndSettle();
+      expect(sent(RecommendationEvents.searchPath).single.data, {
+        'query': 'сирење',
+        'categoryId': 'c2',
+        'regionId': null,
+        'municipalityId': null,
+      });
+
+      // Only the price changed: not another search for recommendations.
+      search.read<SearchBloc>().add(
+        SearchFilterApplied(filter.copy()..maxPrice = 5000),
+      );
+      await tester.pumpAndSettle();
+      expect(sent(RecommendationEvents.searchPath), hasLength(1));
+
+      search.read<SearchBloc>().add(
+        SearchFilterApplied(filter.copy()..regionId = 'r1'),
+      );
+      await tester.pumpAndSettle();
+      expect(sent(RecommendationEvents.searchPath), hasLength(2));
+    });
   });
 
   testWidgets('Provider Dashboard greets the signed-in user', (tester) async {
