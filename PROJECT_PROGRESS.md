@@ -206,10 +206,10 @@ Solid green background, logo, title/subtitle, language switch (MK/SQ/EN), CTA. V
 **This round**: Login, Register, Terms & Privacy, Email Verification (verify + resend), and now Forgot/Reset Password all make real backend calls — see "Backend / Auth Integration" below for the full detail. Register's role toggle still drives which Profile screen Email Verification routes to after a real successful verify.
 
 **Profile · Tourist** (`lib/screens/profile_screen/`)
-Pre-filled from `RegistrationProfile`; Save disabled until an actual edit is made; Reservations/Favorite Places hardcoded at 0 (no such system exists yet). **This round**: gained `bottomNavigationBar: TouristBottomNav(selectedIndex: 4)` — it previously had none at all.
+Pre-filled from `RegistrationProfile`; Save disabled until an actual edit is made; "Резервации" counts the bookings My Reservations lists (pending, confirmed and completed; not cancelled or rejected), loading them when the screen opens; "Омилени места" counts the hearts in `FavoritesBloc` (kept on this device only) and changes as soon as one is tapped. **This round**: gained `bottomNavigationBar: TouristBottomNav(selectedIndex: 4)` — it previously had none at all.
 
 **Profile · Provider (Физичко лице) / Profile Setup · Provider (Правно лице)** (`lib/screens/provider_profile_screen/`, one file)
-Selecting "Правно лице" swaps the **entire** screen body (own header, logo upload, company fields, business details, additional contacts, real multi-photo picker) rather than just the personal-data fields. The "Активни понуди"/"Просечна оценка" stat cards are derived from `ListingsBloc` (active listings) and `ListingReviewsState.effectiveRating`, and the screen watches both blocs so they update live as listing statuses change elsewhere (e.g. an archived listing being reactivated). `ListingsBloc` still holds sample listings, so these numbers aren't the host's real ones yet. Edits aren't saved to the backend (`TODO`).
+Selecting "Правно лице" swaps the **entire** screen body (own header, logo upload, company fields, business details, additional contacts, real multi-photo picker) rather than just the personal-data fields. The "Активни понуди"/"Просечна оценка" stat cards count the host's active listings from the backend (`ProviderListingsBloc`, requested when the screen opens; the sample `ListingsBloc` listings when nobody is signed in) and average their `ListingReviewsState.effectiveRating`, updating live. Edits aren't saved to the backend (`TODO`).
 
 **Bottom Nav — Tourist / Provider** (`lib/widgets/bottom_nav_bar.dart`, `lib/widgets/app_bottom_nav.dart`)
 **This round**: `TouristBottomNav` now resolves all 5 tabs centrally (Дома/Пребарај/Резервации/Пораки/Профил), exact same switch-and-guard-against-duplicate-push shape `ProviderBottomNav` already used — previously only "Пораки" worked and the other 4 taps were silent no-ops on every Tourist screen. `ProviderBottomNav` itself is untouched.
@@ -457,7 +457,7 @@ In `ProviderBookingsBloc` (`lib/blocs/provider_bookings/`), added 2026-12-13. Pa
 - **No Edit Listing screen** — blocks "Уреди"/"Уреди и поднеси повторно" on Provider Offers.
 - **Verification status** on the Provider profile is still hardcoded to "not verified."
 - **Choose Role screen** still has no Figma frame implemented.
-- **Profile stats and edits** — the Tourist profile's Reservations/Favorite Places counts are fixed at 0, and neither profile screen saves edits to the backend (`TODO`).
+- **Profile edits** — neither profile screen saves edits to the backend (`TODO`). Favorites (and so the Tourist profile's "Омилени места") are kept on the device only, shared by every account on it.
 - **Local-only state is lost on app restart** — local reservations, reviews, sample ratings, favorites, searches and the Provider's listings live only in memory. Only the login tokens (secure storage) and the chosen language (`shared_preferences`) survive a restart.
 - Tests: bloc tests (`test/blocs_test.dart` plus one file per newer bloc, e.g. `provider_bookings_bloc_test.dart`, `booking_quote_bloc_test.dart`), the all-screens-in-every-language overflow test (`test/all_screens_localized_test.dart`), signed-in screen tests (`test/signed_in_profile_test.dart`), widget tests for the filter sheet, quote card, date picker and photos, and the Splash/Email Verification responsive-layout tests.
 

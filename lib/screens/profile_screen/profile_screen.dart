@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
+import 'package:bulka_frontend/blocs/favorites/favorites_bloc.dart';
+import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
+import 'package:bulka_frontend/models/reservation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:bulka_frontend/core/constants/app_colors.dart';
 import 'package:bulka_frontend/core/constants/app_dimensions.dart';
@@ -43,16 +46,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   bool _hasChanges = false;
 
-  // Real users start with none of either; these increment once the
-  // reservations/favorites systems exist and the user actually makes a
-  // reservation or favorites a place.
-  static const int _reservationsCount = 0;
-  static const int _favoritePlacesCount = 0;
+  /// The reservations My Reservations lists for the signed-in Tourist:
+  /// upcoming (pending or confirmed) and past (completed), not cancelled
+  /// or rejected ones. 0 when nobody is signed in.
+  int _reservationsCount(BuildContext context) {
+    final userId = context.select((AuthBloc bloc) => bloc.state.user?.id);
+    return context.select(
+      (ReservationsBloc bloc) => bloc.state
+          .forGuest(userId)
+          .where(
+            (r) =>
+                r.status == ReservationStatus.pending ||
+                r.status == ReservationStatus.accepted ||
+                r.status == ReservationStatus.completed,
+          )
+          .length,
+    );
+  }
+
+  /// The hearts on Listing Details (kept on this device only).
+  int _favoritePlacesCount(BuildContext context) =>
+      context.select((FavoritesBloc bloc) => bloc.state.listingIds.length);
 
   @override
   void initState() {
     super.initState();
     final user = context.read<AuthBloc>().state.user;
+    // For the reservations counter, as My Reservations loads them.
+    if (user != null) {
+      context.read<ReservationsBloc>().add(MyBookingsRequested(user.id));
+    }
     _profile =
         widget.profile ??
         (user != null
@@ -269,12 +292,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Row(
                       children: [
                         _StatCard(
-                          value: '$_reservationsCount',
+                          value: '${_reservationsCount(context)}',
                           label: AppStrings.profileReservationsLabel,
                         ),
                         const SizedBox(width: AppDimensions.profileStatsRowGap),
                         _StatCard(
-                          value: '$_favoritePlacesCount',
+                          value: '${_favoritePlacesCount(context)}',
                           label: AppStrings.profileFavoritePlacesLabel,
                         ),
                       ],

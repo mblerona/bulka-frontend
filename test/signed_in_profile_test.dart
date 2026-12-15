@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
+import 'package:bulka_frontend/blocs/favorites/favorites_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/blocs/search/search_bloc.dart';
@@ -100,6 +101,24 @@ void main() {
     expect(find.text('ana@example.com'), findsWidgets);
     expect(find.text('071 222 333'), findsOneWidget);
     expect(find.textContaining('Јована'), findsNothing);
+  });
+
+  testWidgets('Profile counts the Tourist\'s reservations and favorites', (
+    tester,
+  ) async {
+    await _pumpSignedIn(tester, _tourist, const ProfileScreen());
+    // From the fake backend: confirmed and completed count, the one
+    // cancelled by the guest doesn't.
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('0'), findsOneWidget);
+    // A heart tapped elsewhere shows up straight away.
+    final context = tester.element(find.byType(ProfileScreen));
+    context.read<FavoritesBloc>()
+      ..add(const FavoriteToggled('l1'))
+      ..add(const FavoriteToggled('l2'));
+    await tester.pumpAndSettle();
+    expect(find.text('2'), findsNWidgets(2));
+    expect(find.text('0'), findsNothing);
   });
 
   testWidgets('My Reservations shows only the signed-in Tourist bookings', (
