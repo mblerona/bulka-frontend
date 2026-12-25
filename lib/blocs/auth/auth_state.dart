@@ -12,6 +12,7 @@ enum AuthOperation {
   resetPassword,
   logout,
   sessionExpired,
+  updateProfile,
 }
 
 enum AuthOperationStatus { inProgress, succeeded, failed }

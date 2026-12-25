@@ -9,7 +9,6 @@ import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/availability/availability_bloc.dart';
 import 'package:bulka_frontend/blocs/categories/categories_bloc.dart';
 import 'package:bulka_frontend/blocs/chat/chat_bloc.dart';
-import 'package:bulka_frontend/blocs/favorites/favorites_bloc.dart';
 import 'package:bulka_frontend/blocs/guest_ratings/guest_ratings_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
 import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
@@ -1407,15 +1406,6 @@ void main() {
       },
     );
   });
-
-  blocTest<FavoritesBloc, FavoritesState>(
-    'toggling twice adds then removes a favourite',
-    build: FavoritesBloc.new,
-    act: (bloc) => bloc
-      ..add(const FavoriteToggled('l1'))
-      ..add(const FavoriteToggled('l1')),
-    verify: (bloc) => expect(bloc.state.isFavorite('l1'), isFalse),
-  );
 
   group('AvailabilityBloc', () {
     final listings = ListingsState([_listing(id: '1', title: 'Куќа')]);

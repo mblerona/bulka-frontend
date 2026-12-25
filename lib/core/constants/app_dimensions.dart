@@ -664,8 +664,6 @@ class AppDimensions {
   // dsButtonHorizontalPadding/VerticalPadding/dsRadiusMd/dsButtonFontSize.
   // Only the values below have no existing equivalent.
   static const double detailsHeroImageHeight = 300;
-  static const double detailsHeartButtonSize = 38;
-  static const double detailsHeartGlyphFontSize = 16;
   static const double detailsHeroOverlayInset = 16;
   static const double detailsPhotoCounterHorizontalPadding = 10;
   static const double detailsPhotoCounterVerticalPadding = 5;

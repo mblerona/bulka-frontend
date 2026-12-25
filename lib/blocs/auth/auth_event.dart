@@ -79,6 +79,21 @@ final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
 
+/// From the Tourist's Profile: saves their name and phone to the backend.
+/// The rest of the account (display name, currency, city) is sent back
+/// unchanged.
+final class AuthProfileUpdateRequested extends AuthEvent {
+  const AuthProfileUpdateRequested({
+    required this.firstName,
+    required this.lastName,
+    required this.phone,
+  });
+
+  final String firstName;
+  final String lastName;
+  final String phone;
+}
+
 /// Sent by the API client when the tokens can't be refreshed any more.
 final class AuthSessionExpired extends AuthEvent {
   const AuthSessionExpired();

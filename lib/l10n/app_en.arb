@@ -106,7 +106,6 @@
   "profileCityLabel": "City / Location",
   "profileCityPlaceholder": "Ohrid, North Macedonia",
   "profileReservationsLabel": "Reservations",
-  "profileFavoritePlacesLabel": "Favourite places",
   "profileSaveButton": "Save changes",
   "providerSubjectTypeLabel": "Entity type",
   "providerSubjectTypeIndividual": "Individual",
@@ -495,5 +494,12 @@
   "reviewAwaitingModeration": "Your review will be published once a moderator has checked it.",
   "listingStatusDraft": "DRAFT",
   "listingDraftInfo": "Not sent for review yet.",
-  "offersEmpty": "You don’t have any offers yet."
+  "offersEmpty": "You don’t have any offers yet.",
+  "profileSaved": "Profile saved.",
+  "profileNameNeedsBoth": "Enter your first and last name.",
+  "profileEmailReadOnlyHint": "Your email can’t be changed here.",
+  "newTicketFailed": "The ticket wasn’t saved.",
+  "newTicketAttachmentFailed": "The attachment couldn’t be uploaded.",
+  "ticketCategoryTechnical": "Technical problem",
+  "ticketCategoryReview": "Review"
 }

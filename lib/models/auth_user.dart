@@ -18,6 +18,8 @@ class AuthUser {
     this.twoFactorEnabled = false,
     this.providerProfileStatus,
     this.providerQuestionnaireRequired = false,
+    this.preferredCurrencyCode,
+    this.settlementId,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -41,6 +43,11 @@ class AuthUser {
       providerProfileStatus: json['providerProfileStatus'] as String?,
       providerQuestionnaireRequired:
           json['providerQuestionnaireRequired'] as bool? ?? false,
+      preferredCurrencyCode: json['preferredCurrencyCode'] as String?,
+      settlementId: switch (json['city']) {
+        {'settlementId': final String id} => id,
+        _ => json['settlementId'] as String?,
+      },
     );
   }
 
@@ -61,6 +68,13 @@ class AuthUser {
   final bool twoFactorEnabled;
   final String? providerProfileStatus;
   final bool providerQuestionnaireRequired;
+
+  /// Kept only to be sent back unchanged with a profile update
+  /// (`PUT /api/users/me` replaces them too); the app doesn't show them.
+  final String? preferredCurrencyCode;
+
+  /// The user's city (`city.settlementId`), see [preferredCurrencyCode].
+  final String? settlementId;
 
   /// Which side of the app this account uses, or null for accounts the
   /// mobile app doesn't support (e.g. "Admin"). Provider accounts also have

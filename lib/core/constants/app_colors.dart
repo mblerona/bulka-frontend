@@ -108,7 +108,6 @@ class AppColors {
   // LISTING DETAILS SCREEN ONLY
   // Hero image overlay chrome — semi-transparent white/black, no shared
   // Figma variable for either.
-  static const Color detailsHeartButtonBackground = Color(0xE6FFFFFF);
   static const Color detailsPhotoCounterBackground = Color(0x8C000000);
 
   // ALIASES

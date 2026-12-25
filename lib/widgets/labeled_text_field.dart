@@ -10,6 +10,8 @@ class LabeledTextField extends StatelessWidget {
     this.controller,
     this.obscureText = false,
     this.keyboardType,
+    this.readOnly = false,
+    this.helperText,
   });
 
   final String label;
@@ -17,6 +19,12 @@ class LabeledTextField extends StatelessWidget {
   final TextEditingController? controller;
   final bool obscureText;
   final TextInputType? keyboardType;
+
+  /// Shown but not editable, in a muted colour.
+  final bool readOnly;
+
+  /// A short note under the field.
+  final String? helperText;
 
   @override
   Widget build(BuildContext context) {
@@ -42,13 +50,20 @@ class LabeledTextField extends StatelessWidget {
           controller: controller,
           obscureText: obscureText,
           keyboardType: keyboardType,
-          style: const TextStyle(
+          readOnly: readOnly,
+          style: TextStyle(
             fontWeight: FontWeight.w400,
             fontSize: AppDimensions.dsInputFontSize,
-            color: AppColors.agroForest950,
+            color: readOnly ? AppColors.agroInk500 : AppColors.agroForest950,
           ),
           decoration: InputDecoration(
             hintText: hintText,
+            helperText: helperText,
+            helperStyle: const TextStyle(
+              fontWeight: FontWeight.w400,
+              fontSize: AppDimensions.dsFieldLabelFontSize,
+              color: AppColors.agroInk500,
+            ),
             hintStyle: const TextStyle(
               fontWeight: FontWeight.w400,
               fontSize: AppDimensions.dsInputFontSize,
@@ -62,9 +77,11 @@ class LabeledTextField extends StatelessWidget {
             ),
             border: border,
             enabledBorder: border,
-            focusedBorder: border.copyWith(
-              borderSide: const BorderSide(color: AppColors.agroGreen700),
-            ),
+            focusedBorder: readOnly
+                ? border
+                : border.copyWith(
+                    borderSide: const BorderSide(color: AppColors.agroGreen700),
+                  ),
           ),
         ),
       ],

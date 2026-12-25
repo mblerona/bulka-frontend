@@ -357,9 +357,6 @@ class AppLocalizationsMk extends AppLocalizations {
   String get profileReservationsLabel => 'Резервации';
 
   @override
-  String get profileFavoritePlacesLabel => 'Омилени места';
-
-  @override
   String get profileSaveButton => 'Зачувај промени';
 
   @override
@@ -1593,4 +1590,26 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get offersEmpty => 'Сè уште немате понуди.';
+
+  @override
+  String get profileSaved => 'Профилот е зачуван.';
+
+  @override
+  String get profileNameNeedsBoth => 'Внесете име и презиме.';
+
+  @override
+  String get profileEmailReadOnlyHint =>
+      'Е-поштата не може да се промени тука.';
+
+  @override
+  String get newTicketFailed => 'Тикетот не е зачуван.';
+
+  @override
+  String get newTicketAttachmentFailed => 'Прилогот не може да се прикачи.';
+
+  @override
+  String get ticketCategoryTechnical => 'Технички проблем';
+
+  @override
+  String get ticketCategoryReview => 'Рецензија';
 }

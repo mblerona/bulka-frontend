@@ -126,6 +126,10 @@ class SupportTicket {
       case 'Account':
       case 'Profile':
         return AppStrings.newTicketCategoryProfile;
+      case 'Technical':
+        return AppStrings.ticketCategoryTechnical;
+      case 'Review':
+        return AppStrings.ticketCategoryReview;
       case 'Other':
         return AppStrings.newTicketCategoryOther;
       default:

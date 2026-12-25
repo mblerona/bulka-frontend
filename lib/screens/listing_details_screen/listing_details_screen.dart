@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
 import 'package:bulka_frontend/blocs/chat/chat_bloc.dart';
-import 'package:bulka_frontend/blocs/favorites/favorites_bloc.dart';
 import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
 import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
 import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
@@ -167,9 +166,6 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
     final reviews = context.watch<ListingReviewsBloc>().state.forListing(
       listing.id,
     );
-    final isFavorite = context.watch<FavoritesBloc>().state.isFavorite(
-      listing.id,
-    );
 
     return Scaffold(
       backgroundColor: AppColors.beigeBackground,
@@ -201,10 +197,6 @@ class _ListingDetailsScreenState extends State<ListingDetailsScreen> {
                         children: [
                           _HeroGallery(
                             photos: listing.imageUrls,
-                            isFavorite: isFavorite,
-                            onFavoriteTap: () => context
-                                .read<FavoritesBloc>()
-                                .add(FavoriteToggled(listing.id)),
                             pageController: _photoController,
                             currentIndex: _photoIndex,
                             onPageChanged: (i) =>
@@ -356,16 +348,12 @@ Widget _sectionHeading(String text) => Text(
 class _HeroGallery extends StatelessWidget {
   const _HeroGallery({
     required this.photos,
-    required this.isFavorite,
-    required this.onFavoriteTap,
     required this.pageController,
     required this.currentIndex,
     required this.onPageChanged,
   });
 
   final List<String> photos;
-  final bool isFavorite;
-  final VoidCallback onFavoriteTap;
   final PageController pageController;
   final int currentIndex;
   final ValueChanged<int> onPageChanged;
@@ -389,32 +377,6 @@ class _HeroGallery extends StatelessWidget {
                       placeholderColor: AppColors.agroGreen100,
                     ),
                   ),
-          ),
-          Positioned(
-            top: AppDimensions.detailsHeroOverlayInset,
-            right: AppDimensions.detailsHeroOverlayInset,
-            child: GestureDetector(
-              onTap: onFavoriteTap,
-              child: Container(
-                width: AppDimensions.detailsHeartButtonSize,
-                height: AppDimensions.detailsHeartButtonSize,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppColors.detailsHeartButtonBackground,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  isFavorite
-                      ? AppStrings.detailsHeartFilledGlyph
-                      : AppStrings.detailsHeartOutlineGlyph,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w600,
-                    fontSize: AppDimensions.detailsHeartGlyphFontSize,
-                    color: AppColors.agroForest950,
-                  ),
-                ),
-              ),
-            ),
           ),
           if (photos.length > 1)
             Positioned(

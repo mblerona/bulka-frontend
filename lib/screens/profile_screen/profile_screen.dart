@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/favorites/favorites_bloc.dart';
 import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:bulka_frontend/models/reservation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,10 +63,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// The hearts on Listing Details (kept on this device only).
-  int _favoritePlacesCount(BuildContext context) =>
-      context.select((FavoritesBloc bloc) => bloc.state.listingIds.length);
-
   @override
   void initState() {
     super.initState();
@@ -116,7 +111,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// Signed in: the name and phone go to the backend
+  /// ([AuthProfileUpdateRequested]) and count as saved once it accepts them
+  /// (see [_onAuthChanged]). The city stays on this screen only: the
+  /// backend takes a city from its own list (`settlementId`), which the app
+  /// doesn't have yet. Signed out (tests, screen catalog): saved locally.
   void _handleSave() {
+    final signedIn = context.read<AuthBloc>().state.user != null;
+    final nameOrPhoneChanged =
+        _nameController.text != _savedName ||
+        _phoneController.text != _savedPhone;
+    if (!signedIn || !nameOrPhoneChanged) {
+      _markSaved();
+      return;
+    }
+    final parts = _nameController.text.trim().split(RegExp(r'\s+'));
+    if (parts.length < 2) {
+      _showMessage(AppStrings.profileNameNeedsBoth);
+      return;
+    }
+    context.read<AuthBloc>().add(
+      AuthProfileUpdateRequested(
+        firstName: parts.first,
+        lastName: parts.skip(1).join(' '),
+        phone: _phoneController.text,
+      ),
+    );
+  }
+
+  void _markSaved() {
     setState(() {
       _savedName = _nameController.text;
       _savedEmail = _emailController.text;
@@ -124,8 +147,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _savedCity = _cityController.text;
       _hasChanges = false;
     });
-    // TODO: persist these fields (including city) to the backend/database
-    // once it exists — same save pathway as the rest of the registration data.
+  }
+
+  void _onAuthChanged(BuildContext context, AuthState state) {
+    if (state.status == AuthOperationStatus.succeeded) {
+      _markSaved();
+      _showMessage(AppStrings.profileSaved);
+    } else if (state.status == AuthOperationStatus.failed) {
+      _showMessage(state.error?.message ?? AppStrings.apiErrorUnknown);
+    }
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   String get _roleLabel => _profile.role == UserRole.buyer
@@ -146,6 +182,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (before, now) =>
+          now.operation == AuthOperation.updateProfile &&
+          before.status != now.status,
+      listener: _onAuthChanged,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    final signedIn = context.select((AuthBloc bloc) => bloc.state.isLoggedIn);
+    final saving = context.select(
+      (AuthBloc bloc) => bloc.state.isInProgress(AuthOperation.updateProfile),
+    );
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
@@ -272,6 +322,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           hintText: AppStrings.emailPlaceholder,
                           keyboardType: TextInputType.emailAddress,
                           controller: _emailController,
+                          // The backend changes it only through its own
+                          // confirmation flow.
+                          readOnly: signedIn,
+                          helperText: signedIn
+                              ? AppStrings.profileEmailReadOnlyHint
+                              : null,
                         ),
                         const SizedBox(height: AppDimensions.profileFieldsGap),
                         LabeledTextField(
@@ -295,11 +351,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           value: '${_reservationsCount(context)}',
                           label: AppStrings.profileReservationsLabel,
                         ),
-                        const SizedBox(width: AppDimensions.profileStatsRowGap),
-                        _StatCard(
-                          value: '${_favoritePlacesCount(context)}',
-                          label: AppStrings.profileFavoritePlacesLabel,
-                        ),
                       ],
                     ),
                     const SizedBox(height: AppDimensions.profileBodyGap),
@@ -307,7 +358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: AppStrings.profileSaveButton,
                       disabledBackgroundColor: AppColors.agroGreen600,
                       disabledForegroundColor: AppColors.white,
-                      onPressed: _hasChanges ? _handleSave : null,
+                      onPressed: _hasChanges && !saving ? _handleSave : null,
                     ),
                   ],
                 ),

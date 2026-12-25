@@ -141,7 +141,6 @@ class AppStrings {
   static String get profileCityLabel => _s.profileCityLabel;
   static String get profileCityPlaceholder => _s.profileCityPlaceholder;
   static String get profileReservationsLabel => _s.profileReservationsLabel;
-  static String get profileFavoritePlacesLabel => _s.profileFavoritePlacesLabel;
   static String get profileSaveButton => _s.profileSaveButton;
   static String get providerSubjectTypeLabel => _s.providerSubjectTypeLabel;
   static String get providerSubjectTypeIndividual =>
@@ -349,6 +348,13 @@ class AppStrings {
   static String get chatConfirmedBookingRequired =>
       _s.chatConfirmedBookingRequired;
   static String get reviewAwaitingModeration => _s.reviewAwaitingModeration;
+  static String get profileSaved => _s.profileSaved;
+  static String get profileNameNeedsBoth => _s.profileNameNeedsBoth;
+  static String get profileEmailReadOnlyHint => _s.profileEmailReadOnlyHint;
+  static String get newTicketFailed => _s.newTicketFailed;
+  static String get newTicketAttachmentFailed => _s.newTicketAttachmentFailed;
+  static String get ticketCategoryTechnical => _s.ticketCategoryTechnical;
+  static String get ticketCategoryReview => _s.ticketCategoryReview;
   static String get listingReservationsThisMonthLabel =>
       _s.listingReservationsThisMonthLabel;
   static String get listingSubmittedForReviewLabel =>
@@ -618,6 +624,4 @@ class AppStrings {
   static const String homeSearchIconGlyph = '🔍';
   static const String resultsFiltersChipGlyph = '☰';
   static const String resultsMapButtonGlyph = '🗺';
-  static const String detailsHeartOutlineGlyph = '♡';
-  static const String detailsHeartFilledGlyph = '♥';
 }

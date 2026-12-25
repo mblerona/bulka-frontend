@@ -106,7 +106,6 @@
   "profileCityLabel": "Град / Локација",
   "profileCityPlaceholder": "Охрид, Северна Македонија",
   "profileReservationsLabel": "Резервации",
-  "profileFavoritePlacesLabel": "Омилени места",
   "profileSaveButton": "Зачувај промени",
   "providerSubjectTypeLabel": "Тип на субјект",
   "providerSubjectTypeIndividual": "Физичко лице",
@@ -548,5 +547,12 @@
   "reviewAwaitingModeration": "Рецензијата ќе биде објавена откако ќе ја прегледа модератор.",
   "listingStatusDraft": "НАЦРТ",
   "listingDraftInfo": "Сè уште не е испратена на преглед.",
-  "offersEmpty": "Сè уште немате понуди."
+  "offersEmpty": "Сè уште немате понуди.",
+  "profileSaved": "Профилот е зачуван.",
+  "profileNameNeedsBoth": "Внесете име и презиме.",
+  "profileEmailReadOnlyHint": "Е-поштата не може да се промени тука.",
+  "newTicketFailed": "Тикетот не е зачуван.",
+  "newTicketAttachmentFailed": "Прилогот не може да се прикачи.",
+  "ticketCategoryTechnical": "Технички проблем",
+  "ticketCategoryReview": "Рецензија"
 }
