@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:bulka_frontend/core/l10n/app_locale.dart';
-import 'package:bulka_frontend/core/network/api_environment.dart';
-import 'package:bulka_frontend/core/network/auth_interceptor.dart';
-import 'package:bulka_frontend/core/network/token_storage.dart';
+import 'package:agroekoturizam/core/l10n/app_locale.dart';
+import 'package:agroekoturizam/core/network/api_environment.dart';
+import 'package:agroekoturizam/core/network/auth_interceptor.dart';
+import 'package:agroekoturizam/core/network/token_storage.dart';
 
 /// Single shared Dio instance for all backend calls. Services should take
 /// this in via constructor rather than creating their own Dio instances.

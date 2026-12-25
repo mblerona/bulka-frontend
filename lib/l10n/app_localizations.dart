@@ -2944,11 +2944,11 @@ abstract class AppLocalizations {
   /// **'Назад кон резервации'**
   String get backToReservationsButton;
 
-  /// No description provided for @welcomeToBulka.
+  /// No description provided for @welcomeToApp.
   ///
   /// In mk, this message translates to:
-  /// **'Добредојде во Булка'**
-  String get welcomeToBulka;
+  /// **'Добредојде во АгроЕкоТуризам'**
+  String get welcomeToApp;
 
   /// No description provided for @whoAreYou.
   ///

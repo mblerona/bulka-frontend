@@ -1,9 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/models/reservation.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/models/reservation.dart';
 
 part 'provider_bookings_event.dart';
 part 'provider_bookings_state.dart';

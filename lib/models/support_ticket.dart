@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/models/support_attachment.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/models/support_attachment.dart';
 
 /// A support ticket's lifecycle state. [label]/[pillTextColor] centralize
 /// the Figma status styling here instead of scattering raw status strings

@@ -1,4 +1,4 @@
-import 'package:bulka_frontend/models/user_role.dart';
+import 'package:agroekoturizam/models/user_role.dart';
 
 /// The signed-in user, as returned in the `user` field of the login
 /// response.

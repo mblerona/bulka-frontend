@@ -1,4 +1,4 @@
-import 'package:bulka_frontend/models/public_listing.dart';
+import 'package:agroekoturizam/models/public_listing.dart';
 
 /// What kind of file was attached to a [SupportTicket] — drives which icon
 /// (or image preview) is shown for it.

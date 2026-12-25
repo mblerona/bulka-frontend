@@ -2,12 +2,12 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
-import 'package:bulka_frontend/core/utils/uuid.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/models/chat_conversation.dart';
-import 'package:bulka_frontend/models/chat_message.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
+import 'package:agroekoturizam/core/utils/uuid.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/models/chat_conversation.dart';
+import 'package:agroekoturizam/models/chat_message.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';

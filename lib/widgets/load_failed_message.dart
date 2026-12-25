@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 
 /// "Couldn't load X." with a "Try again" link, for data from the backend.
 class LoadFailedMessage extends StatelessWidget {

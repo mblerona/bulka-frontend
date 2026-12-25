@@ -1,5 +1,5 @@
 // Mock seed data until this feature is connected to the backend.
-import 'package:bulka_frontend/models/reservation.dart';
+import 'package:agroekoturizam/models/reservation.dart';
 
 List<Reservation> mockReservations() {
   final now = DateTime.now();

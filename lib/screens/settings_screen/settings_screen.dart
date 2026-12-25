@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/blocs/notification_preferences/notification_preferences_bloc.dart';
-import 'package:bulka_frontend/widgets/language_switch.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/secondary_button.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/blocs/notification_preferences/notification_preferences_bloc.dart';
+import 'package:agroekoturizam/widgets/language_switch.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/secondary_button.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -118,7 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 .switchCode,
                             surface: LanguageSwitchSurface.light,
                             onChanged: (code) {
-                              // Saved app-wide; BulkaApp rebuilds every screen.
+                              // Saved app-wide; AgroEkoTurizamApp rebuilds every screen.
                               context.read<LocaleBloc>().add(
                                 LanguageChanged(code),
                               );

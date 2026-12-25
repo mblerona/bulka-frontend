@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-import 'package:bulka_frontend/l10n/app_localizations.dart';
+import 'package:agroekoturizam/l10n/app_localizations.dart';
 
 /// The current language, for code that has no `BuildContext`: `AppStrings`,
 /// the API client's Accept-Language header, and `intl` date/number

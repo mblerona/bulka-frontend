@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
 
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({

@@ -1502,7 +1502,7 @@ class AppLocalizationsMk extends AppLocalizations {
   String get backToReservationsButton => 'Назад кон резервации';
 
   @override
-  String get welcomeToBulka => 'Добредојде во Булка';
+  String get welcomeToApp => 'Добредојде во АгроЕкоТуризам';
 
   @override
   String get whoAreYou => 'Вие сте?';

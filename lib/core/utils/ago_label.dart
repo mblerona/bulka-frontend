@@ -1,4 +1,4 @@
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 
 /// "пред 2 дена" / "2 days ago" / "para 2 ditësh" style relative-time
 /// label. Each language has its own word order and singular/plural forms,

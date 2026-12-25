@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
-import 'package:bulka_frontend/screens/email_verification_screen/email_verification_screen.dart';
+import 'package:agroekoturizam/blocs/app_bloc_providers.dart';
+import 'package:agroekoturizam/screens/email_verification_screen/email_verification_screen.dart';
 
 /// [keyboardHeight] simulates the on-screen keyboard being open, which is
 /// when the code field and buttons are most likely to run out of room.

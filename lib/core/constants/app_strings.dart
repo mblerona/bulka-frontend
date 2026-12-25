@@ -2,8 +2,8 @@
 // `dart run tool/gen_app_strings.dart` — edit the .arb files in
 // lib/l10n/ (mk is the template), not the getters below. The
 // constants at the bottom are kept as-is when regenerating.
-import 'package:bulka_frontend/core/l10n/app_locale.dart';
-import 'package:bulka_frontend/l10n/app_localizations.dart';
+import 'package:agroekoturizam/core/l10n/app_locale.dart';
+import 'package:agroekoturizam/l10n/app_localizations.dart';
 
 /// All user-facing text, in the language picked in `LocaleBloc`.
 ///
@@ -579,7 +579,7 @@ class AppStrings {
   static String get reviewSubmittedTitle => _s.reviewSubmittedTitle;
   static String get reviewSubmittedHeading => _s.reviewSubmittedHeading;
   static String get backToReservationsButton => _s.backToReservationsButton;
-  static String get welcomeToBulka => _s.welcomeToBulka;
+  static String get welcomeToApp => _s.welcomeToApp;
   static String get whoAreYou => _s.whoAreYou;
   static String get chooseProfile => _s.chooseProfile;
   static String get tourist => _s.tourist;

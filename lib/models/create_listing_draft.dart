@@ -1,6 +1,6 @@
 import 'package:image_picker/image_picker.dart';
-import 'package:bulka_frontend/models/listing_amenity.dart';
-import 'package:bulka_frontend/models/listing_category.dart';
+import 'package:agroekoturizam/models/listing_amenity.dart';
+import 'package:agroekoturizam/models/listing_category.dart';
 
 /// The categories the Create Offer wizard (and the search filters) offer,
 /// in display order. Chips show [ListingCategory.shortLabel].

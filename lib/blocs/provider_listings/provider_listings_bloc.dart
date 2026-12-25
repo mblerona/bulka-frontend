@@ -1,10 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
 
 part 'provider_listings_event.dart';
 part 'provider_listings_state.dart';

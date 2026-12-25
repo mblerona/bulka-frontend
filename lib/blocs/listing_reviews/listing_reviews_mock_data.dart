@@ -1,5 +1,5 @@
 // Mock seed data until this feature is connected to the backend.
-import 'package:bulka_frontend/models/listing_review.dart';
+import 'package:agroekoturizam/models/listing_review.dart';
 
 List<ListingReview> mockReviews() {
   final now = DateTime.now();

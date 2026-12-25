@@ -1,16 +1,16 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/support_tickets/support_tickets_bloc.dart';
+import 'package:agroekoturizam/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/models/support_attachment.dart';
-import 'package:bulka_frontend/widgets/dashed_border_box.dart';
-import 'package:bulka_frontend/widgets/labeled_text_field.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/models/support_attachment.dart';
+import 'package:agroekoturizam/widgets/dashed_border_box.dart';
+import 'package:agroekoturizam/widgets/labeled_text_field.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
 
 enum _AttachmentSource { camera, gallery, document }
 

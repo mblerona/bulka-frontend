@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/notifications/notifications_bloc.dart';
+import 'package:agroekoturizam/blocs/notifications/notifications_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 
 /// My Tickets, Notifications (with the unread badge) and Settings, as round
 /// icon buttons for the top right of a green header band, above its title.

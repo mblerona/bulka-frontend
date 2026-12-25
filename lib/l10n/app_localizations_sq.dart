@@ -1502,7 +1502,7 @@ class AppLocalizationsSq extends AppLocalizations {
   String get backToReservationsButton => 'Kthehu te rezervimet';
 
   @override
-  String get welcomeToBulka => 'Mirë se vini në Bulka';
+  String get welcomeToApp => 'Mirë se vini në AgroEkoTurizam';
 
   @override
   String get whoAreYou => 'Kush jeni ju?';

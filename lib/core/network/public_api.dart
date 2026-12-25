@@ -1,7 +1,7 @@
 import 'package:dio/dio.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/core/network/auth_interceptor.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/core/network/auth_interceptor.dart';
 
 /// GETs a public endpoint (no token sent, a 401 doesn't trigger a refresh)
 /// and returns the envelope's `data`. Throws [ApiException] on any failure.

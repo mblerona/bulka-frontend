@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/categories/categories_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
-import 'package:bulka_frontend/blocs/regions/regions_bloc.dart';
-import 'package:bulka_frontend/blocs/search/search_bloc.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/categories/categories_bloc.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/blocs/public_listings/public_listings_bloc.dart';
+import 'package:agroekoturizam/blocs/regions/regions_bloc.dart';
+import 'package:agroekoturizam/blocs/search/search_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/network/recommendation_events.dart';
-import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/core/utils/listing_format.dart';
-import 'package:bulka_frontend/models/listing_search_filter.dart';
-import 'package:bulka_frontend/models/public_listing.dart';
-import 'package:bulka_frontend/screens/tourist_home_screen/search_filters_sheet.dart';
-import 'package:bulka_frontend/widgets/listing_image.dart';
-import 'package:bulka_frontend/widgets/load_failed_message.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/network/recommendation_events.dart';
+import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/core/utils/listing_format.dart';
+import 'package:agroekoturizam/models/listing_search_filter.dart';
+import 'package:agroekoturizam/models/public_listing.dart';
+import 'package:agroekoturizam/screens/tourist_home_screen/search_filters_sheet.dart';
+import 'package:agroekoturizam/widgets/listing_image.dart';
+import 'package:agroekoturizam/widgets/load_failed_message.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
 
 /// The Figma "22 – Buyer · Search Results" frame — shows the filter in
 /// `SearchBloc` and the listings the backend returns for it

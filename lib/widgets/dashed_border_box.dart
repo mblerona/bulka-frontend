@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
 
 /// Renders a dashed rounded-rect border around [child] — Flutter has no
 /// built-in dashed-border decoration. Used by the Provider Profile Setup

@@ -1,4 +1,4 @@
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 
 /// An amenity a listing can offer. An enum instead of scattered booleans
 /// (`hasWifi`, `hasParking`, ...) so the Create Offer wizard's Step 4 and

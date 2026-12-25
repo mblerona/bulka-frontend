@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/models/registration_profile.dart';
+import 'package:agroekoturizam/models/registration_profile.dart';
 
 /// Every route path in the app. Screens navigate with these
 /// (`context.go(AppRoutes.home)`, `context.push(AppRoutes.chat(id))`), never

@@ -1,5 +1,5 @@
-import 'package:bulka_frontend/models/auth_user.dart';
-import 'package:bulka_frontend/models/user_role.dart';
+import 'package:agroekoturizam/models/auth_user.dart';
+import 'package:agroekoturizam/models/user_role.dart';
 
 /// Carries the data collected at registration forward through the
 /// post-registration flow (Terms & Privacy -> Email Verification -> the

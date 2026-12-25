@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/support_tickets/support_tickets_bloc.dart';
+import 'package:agroekoturizam/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/ago_label.dart';
-import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/models/support_attachment.dart';
-import 'package:bulka_frontend/models/support_ticket.dart';
-import 'package:bulka_frontend/screens/route_not_found_screen/route_not_found_screen.dart';
-import 'package:bulka_frontend/widgets/listing_image.dart';
-import 'package:bulka_frontend/widgets/load_failed_message.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/status_badge.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/ago_label.dart';
+import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/models/support_attachment.dart';
+import 'package:agroekoturizam/models/support_ticket.dart';
+import 'package:agroekoturizam/screens/route_not_found_screen/route_not_found_screen.dart';
+import 'package:agroekoturizam/widgets/listing_image.dart';
+import 'package:agroekoturizam/widgets/load_failed_message.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/status_badge.dart';
+import 'package:agroekoturizam/widgets/xfile_image.dart';
 
 /// One support ticket, opened from My Tickets: everything entered on the
 /// New Support Ticket screen (category, title, description, attachment),

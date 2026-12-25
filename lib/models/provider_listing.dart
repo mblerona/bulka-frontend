@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/models/listing_amenity.dart';
-import 'package:bulka_frontend/models/listing_category.dart';
-import 'package:bulka_frontend/models/public_listing.dart' show resolveMediaUrl;
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/models/listing_amenity.dart';
+import 'package:agroekoturizam/models/listing_category.dart';
+import 'package:agroekoturizam/models/public_listing.dart' show resolveMediaUrl;
 
 /// A provider's listing lifecycle state. [label]/[badgeBackground]/
 /// [badgeTextColor] centralize the Figma status styling here instead of

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/chat/chat_bloc.dart';
-import 'package:bulka_frontend/blocs/notifications/notifications_bloc.dart';
+import 'package:agroekoturizam/blocs/chat/chat_bloc.dart';
+import 'package:agroekoturizam/blocs/notifications/notifications_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
-import 'package:bulka_frontend/widgets/bottom_nav_bar.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
+import 'package:agroekoturizam/widgets/bottom_nav_bar.dart';
 
 /// The Tourist tabs: one shared [BottomNavBar] under every Tourist screen.
 /// Each tab (Home, Search, Reservations, Profile) keeps its own history, so

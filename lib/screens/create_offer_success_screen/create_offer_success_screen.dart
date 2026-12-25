@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/routing/app_router.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_router.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/secondary_button.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/secondary_button.dart';
 
 /// Reached only via `pushReplacement` from the wizard (see
 /// `CreateOfferWizardScreen._handlePublish`), so the wizard's 7 steps are

@@ -1,13 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_mock_data.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/core/utils/booking_price.dart';
-import 'package:bulka_frontend/models/booking_quote.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
-import 'package:bulka_frontend/models/reservation.dart';
+import 'package:agroekoturizam/blocs/reservations/reservations_mock_data.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/core/utils/booking_price.dart';
+import 'package:agroekoturizam/models/booking_quote.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
+import 'package:agroekoturizam/models/reservation.dart';
 
 part 'reservations_event.dart';
 part 'reservations_state.dart';

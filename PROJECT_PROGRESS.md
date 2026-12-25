@@ -1,4 +1,4 @@
-# Bulka — Project Progress
+# AgroEkoTurizam — Project Progress
 
 _Rural tourism app for Macedonia (Flutter). This page summarizes what has been built so far, how it's structured, and what's still open. Copy/paste this into the GitHub Wiki (e.g. as `Home` or `Project-Progress`) once you push the code._
 

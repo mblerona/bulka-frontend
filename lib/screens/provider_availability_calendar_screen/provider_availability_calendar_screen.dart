@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
-import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
-import 'package:bulka_frontend/blocs/availability/availability_bloc.dart';
+import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
+import 'package:agroekoturizam/blocs/listings/listings_bloc.dart';
+import 'package:agroekoturizam/blocs/availability/availability_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/models/availability_status.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/secondary_button.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/models/availability_status.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/secondary_button.dart';
 
 List<String> get _weekdayLabels => [
   AppStrings.weekdayMon,

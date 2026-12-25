@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/widgets/header_actions.dart';
-import 'package:bulka_frontend/widgets/language_switch.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/widgets/header_actions.dart';
+import 'package:agroekoturizam/widgets/language_switch.dart';
 
 class ScreenHeader extends StatelessWidget {
   const ScreenHeader({

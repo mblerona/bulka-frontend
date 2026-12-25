@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
+import 'package:agroekoturizam/widgets/provider_listing_photo.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_router.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
+import 'package:agroekoturizam/core/routing/app_router.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/core/utils/price_format.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
-import 'package:bulka_frontend/models/reservation.dart';
-import 'package:bulka_frontend/widgets/booking_chat_launcher.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/secondary_button.dart';
-import 'package:bulka_frontend/widgets/status_badge.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/core/utils/price_format.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
+import 'package:agroekoturizam/models/reservation.dart';
+import 'package:agroekoturizam/widgets/booking_chat_launcher.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/secondary_button.dart';
+import 'package:agroekoturizam/widgets/status_badge.dart';
 
 /// The Figma "25 – Buyer · Booking Confirmed" frame — reached only after
 /// `ReservationsBloc` (`ReservationRequested`) has already created a real

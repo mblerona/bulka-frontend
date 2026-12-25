@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Bulka is a Flutter mobile app for rural tourism in Macedonia. It supports two user roles: Tourist (buyer) and Property Owner. The UI language is Macedonian.
+AgroEkoTurizam is a Flutter mobile app for rural tourism in Macedonia. It supports two user roles: Tourist (buyer) and Property Owner. The UI language is Macedonian.
 
 ## Common Commands
 
@@ -20,7 +20,7 @@ flutter test test/widget_test.dart  # Run single test file
 
 ## Architecture
 
-**Entry point**: `lib/main.dart` — boots `BulkaApp` with `MaterialApp.router` (GoRouter), Material 3 and the custom theme. Debug builds start on the dev screen launcher (`/dev`), release builds on Splash (`/`).
+**Entry point**: `lib/main.dart` — boots `AgroEkoTurizamApp` with `MaterialApp.router` (GoRouter), Material 3 and the custom theme. Debug builds start on the dev screen launcher (`/dev`), release builds on Splash (`/`).
 
 **Core structure**:
 - `lib/core/constants/` — `AppColors` and `AppStrings` (all user-facing text; `AppStrings` is generated and returns the current language)
@@ -52,7 +52,7 @@ flutter test test/widget_test.dart  # Run single test file
 - Translated `AppStrings` values aren't `const`; lists of labels must be getters (not `const`/`final` fields) so they follow a language switch. Store choices as values (enums, indexes), never as translated text.
 - Screen folders live under `lib/screens/<screen_name>/` and contain a single `<screen_name>.dart` file.
 - Assets are under `assets/images/` with subfolders per screen (e.g. `assets/images/SplashScreen/`).
-- Package name / import prefix: `package:bulka_frontend/`.
+- Package name / import prefix: `package:agroekoturizam/`.
 
 ## Key Dependencies
 

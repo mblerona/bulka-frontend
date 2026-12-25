@@ -1,7 +1,7 @@
 // Mock seed data until this feature is connected to the backend.
-import 'package:bulka_frontend/models/listing_category.dart';
-import 'package:bulka_frontend/models/listing_amenity.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
+import 'package:agroekoturizam/models/listing_category.dart';
+import 'package:agroekoturizam/models/listing_amenity.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
 
 List<ProviderListing> mockListings() {
   final now = DateTime.now();

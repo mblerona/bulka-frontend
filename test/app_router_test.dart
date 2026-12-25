@@ -3,23 +3,23 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
-import 'package:bulka_frontend/blocs/search/search_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/l10n/app_locale.dart';
-import 'package:bulka_frontend/core/routing/app_router.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
-import 'package:bulka_frontend/main.dart';
-import 'package:bulka_frontend/screens/booking_request_screen/booking_request_screen.dart';
-import 'package:bulka_frontend/screens/chat_list_screen/chat_list_screen.dart';
-import 'package:bulka_frontend/screens/listing_details_screen/listing_details_screen.dart';
-import 'package:bulka_frontend/screens/map_view_screen/map_view_screen.dart';
-import 'package:bulka_frontend/screens/register_screen/register_screen.dart';
-import 'package:bulka_frontend/screens/reservation_confirmation_screen/reservation_confirmation_screen.dart';
-import 'package:bulka_frontend/screens/route_not_found_screen/route_not_found_screen.dart';
-import 'package:bulka_frontend/screens/search_results_screen/search_results_screen.dart';
-import 'package:bulka_frontend/screens/tourist_home_screen/tourist_home_screen.dart';
+import 'package:agroekoturizam/blocs/public_listings/public_listings_bloc.dart';
+import 'package:agroekoturizam/blocs/search/search_bloc.dart';
+import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/l10n/app_locale.dart';
+import 'package:agroekoturizam/core/routing/app_router.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
+import 'package:agroekoturizam/main.dart';
+import 'package:agroekoturizam/screens/booking_request_screen/booking_request_screen.dart';
+import 'package:agroekoturizam/screens/chat_list_screen/chat_list_screen.dart';
+import 'package:agroekoturizam/screens/listing_details_screen/listing_details_screen.dart';
+import 'package:agroekoturizam/screens/map_view_screen/map_view_screen.dart';
+import 'package:agroekoturizam/screens/register_screen/register_screen.dart';
+import 'package:agroekoturizam/screens/reservation_confirmation_screen/reservation_confirmation_screen.dart';
+import 'package:agroekoturizam/screens/route_not_found_screen/route_not_found_screen.dart';
+import 'package:agroekoturizam/screens/search_results_screen/search_results_screen.dart';
+import 'package:agroekoturizam/screens/tourist_home_screen/tourist_home_screen.dart';
 
 import 'test_helpers.dart';
 
@@ -34,7 +34,7 @@ void main() {
   Future<GoRouter> pumpAt(WidgetTester tester, String location) async {
     await usePhoneScreen(tester);
     final router = createAppRouter(initialLocation: location);
-    await tester.pumpWidget(BulkaApp(router: router));
+    await tester.pumpWidget(AgroEkoTurizamApp(router: router));
     await tester.pumpAndSettle();
     return router;
   }
@@ -120,7 +120,7 @@ void main() {
     await usePhoneScreen(tester);
     // resetTabThenGo uses the app-wide router, as the booking screen does.
     appRouter.go(AppRoutes.home);
-    await tester.pumpWidget(BulkaApp(router: appRouter));
+    await tester.pumpWidget(AgroEkoTurizamApp(router: appRouter));
     await tester.pumpAndSettle();
     // A backend listing with a nightly item (fake backend).
     appRouter.go('${AppRoutes.home}/listings/test-farm-stay/book');

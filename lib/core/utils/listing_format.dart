@@ -1,6 +1,6 @@
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/price_format.dart';
-import 'package:bulka_frontend/models/public_listing.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/price_format.dart';
+import 'package:agroekoturizam/models/public_listing.dart';
 
 /// "★ 4.5 · 3 рецензии", or "No ratings yet".
 String listingRatingLine(PublicListing listing) {

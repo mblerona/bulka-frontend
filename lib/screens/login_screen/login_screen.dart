@@ -1,20 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/models/registration_profile.dart';
-import 'package:bulka_frontend/models/user_role.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/widgets/form_error_text.dart';
-import 'package:bulka_frontend/widgets/labeled_text_field.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/secondary_button.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/models/registration_profile.dart';
+import 'package:agroekoturizam/models/user_role.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/widgets/form_error_text.dart';
+import 'package:agroekoturizam/widgets/labeled_text_field.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/secondary_button.dart';
 
 /// Signs in against the backend. The account's role comes from the login
 /// response and decides where the user lands (Tourist Home or Provider
@@ -123,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
             contentGap: AppDimensions.loginHeaderRowGap,
             selectedLanguageCode: context.watch<LocaleBloc>().state.switchCode,
             onLanguageChanged: (code) {
-              // Saved app-wide; BulkaApp rebuilds every screen.
+              // Saved app-wide; AgroEkoTurizamApp rebuilds every screen.
               context.read<LocaleBloc>().add(LanguageChanged(code));
             },
           ),

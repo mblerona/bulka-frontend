@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
+import 'package:agroekoturizam/blocs/listings/listings_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/price_format.dart';
-import 'package:bulka_frontend/models/listing_category.dart';
-import 'package:bulka_frontend/models/create_listing_draft.dart';
-import 'package:bulka_frontend/models/listing_amenity.dart';
-import 'package:bulka_frontend/widgets/app_checkbox.dart';
-import 'package:bulka_frontend/widgets/labeled_text_field.dart';
-import 'package:bulka_frontend/widgets/photo_grid.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/price_format.dart';
+import 'package:agroekoturizam/models/listing_category.dart';
+import 'package:agroekoturizam/models/create_listing_draft.dart';
+import 'package:agroekoturizam/models/listing_amenity.dart';
+import 'package:agroekoturizam/widgets/app_checkbox.dart';
+import 'package:agroekoturizam/widgets/labeled_text_field.dart';
+import 'package:agroekoturizam/widgets/photo_grid.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/xfile_image.dart';
 
 const int _totalSteps = 7;
 

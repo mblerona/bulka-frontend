@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/core/network/public_api.dart';
-import 'package:bulka_frontend/models/listing_search_filter.dart';
-import 'package:bulka_frontend/models/public_listing.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/core/network/public_api.dart';
+import 'package:agroekoturizam/models/listing_search_filter.dart';
+import 'package:agroekoturizam/models/public_listing.dart';
 
 part 'public_listings_event.dart';
 part 'public_listings_state.dart';

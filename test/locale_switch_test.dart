@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_router.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
-import 'package:bulka_frontend/main.dart';
-import 'package:bulka_frontend/screens/login_screen/login_screen.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/core/routing/app_router.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
+import 'package:agroekoturizam/main.dart';
+import 'package:agroekoturizam/screens/login_screen/login_screen.dart';
 
 void main() {
   tearDown(() {
@@ -42,7 +42,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'app.languageCode': 'mk'});
     final router = createAppRouter(initialLocation: AppRoutes.splash);
     await tester.pumpWidget(
-      BulkaApp(router: router, initialLocale: const Locale('mk')),
+      AgroEkoTurizamApp(router: router, initialLocale: const Locale('mk')),
     );
     router.push(AppRoutes.login);
     await tester.pumpAndSettle();

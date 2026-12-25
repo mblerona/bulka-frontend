@@ -1,6 +1,6 @@
 {
-    "name": "bulka_frontend",
-    "short_name": "bulka_frontend",
+    "name": "AgroEkoTurizam",
+    "short_name": "AgroEkoTurizam",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

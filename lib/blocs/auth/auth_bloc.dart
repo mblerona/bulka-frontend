@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/core/network/auth_interceptor.dart';
-import 'package:bulka_frontend/core/network/token_storage.dart';
-import 'package:bulka_frontend/models/auth_user.dart';
-import 'package:bulka_frontend/models/user_role.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
+import 'package:agroekoturizam/core/network/api_exception.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/core/network/auth_interceptor.dart';
+import 'package:agroekoturizam/core/network/token_storage.dart';
+import 'package:agroekoturizam/models/auth_user.dart';
+import 'package:agroekoturizam/models/user_role.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -238,7 +238,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   /// The tokens could no longer be refreshed ([AuthInterceptor] already
-  /// cleared them); forget the user. `BulkaApp` sends them to Login.
+  /// cleared them); forget the user. `AgroEkoTurizamApp` sends them to Login.
   void _onSessionExpired(AuthSessionExpired event, Emitter<AuthState> emit) {
     emit(
       const AuthState(

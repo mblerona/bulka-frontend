@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
-import 'package:bulka_frontend/widgets/listing_image.dart';
-import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
+import 'package:agroekoturizam/widgets/listing_image.dart';
+import 'package:agroekoturizam/widgets/provider_listing_photo.dart';
+import 'package:agroekoturizam/widgets/xfile_image.dart';
 
 void main() {
   ProviderListing listing({String? imageUrl, List<String> photos = const []}) =>

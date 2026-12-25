@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/support_tickets/support_tickets_bloc.dart';
+import 'package:agroekoturizam/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/ago_label.dart';
-import 'package:bulka_frontend/models/support_ticket.dart';
-import 'package:bulka_frontend/widgets/load_failed_message.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
-import 'package:bulka_frontend/widgets/status_badge.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/ago_label.dart';
+import 'package:agroekoturizam/models/support_ticket.dart';
+import 'package:agroekoturizam/widgets/load_failed_message.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
+import 'package:agroekoturizam/widgets/status_badge.dart';
 
 class MyTicketsScreen extends StatefulWidget {
   const MyTicketsScreen({super.key});

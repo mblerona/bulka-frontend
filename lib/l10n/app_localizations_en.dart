@@ -1498,7 +1498,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backToReservationsButton => 'Back to reservations';
 
   @override
-  String get welcomeToBulka => 'Welcome to Bulka';
+  String get welcomeToApp => 'Welcome to AgroEkoTurizam';
 
   @override
   String get whoAreYou => 'Who are you?';
