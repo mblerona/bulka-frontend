@@ -28,6 +28,7 @@ import 'package:agroekoturizam/screens/tourist_my_reservations_screen/tourist_my
 import 'package:agroekoturizam/screens/reservation_confirmation_screen/reservation_confirmation_screen.dart';
 import 'package:agroekoturizam/screens/route_not_found_screen/route_not_found_screen.dart';
 import 'package:agroekoturizam/screens/search_results_screen/search_results_screen.dart';
+import 'package:agroekoturizam/screens/settings_screen/settings_screen.dart';
 import 'package:agroekoturizam/widgets/reservation_loader.dart';
 import 'package:agroekoturizam/widgets/secondary_button.dart';
 
@@ -398,5 +399,47 @@ void main() {
   testWidgets('Provider Profile shows the signed-in user', (tester) async {
     await _pumpSignedIn(tester, _provider, const ProviderProfileScreen());
     expect(find.text('Марко Стојанов'), findsWidgets);
+  });
+
+  testWidgets('deleting the account needs the account email typed first', (
+    tester,
+  ) async {
+    await _pumpSignedIn(tester, _tourist, const SettingsScreen());
+    await tester.ensureVisible(
+      find.text(AppStrings.settingsDeleteAccountButton),
+    );
+    await tester.tap(find.text(AppStrings.settingsDeleteAccountButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.settingsDeleteDialogWarning), findsOneWidget);
+
+    TextButton deleteButton() => tester.widget<TextButton>(
+      find.ancestor(
+        of: find.text(AppStrings.settingsDeleteDialogConfirm),
+        matching: find.byType(TextButton),
+      ),
+    );
+    expect(deleteButton().onPressed, isNull);
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.first, 'someone@else.com');
+    await tester.pump();
+    expect(deleteButton().onPressed, isNull);
+
+    await tester.enterText(fields.first, ' ANA@example.com ');
+    await tester.pump();
+    expect(deleteButton().onPressed, isNotNull);
+  });
+
+  testWidgets('download my data asks first', (tester) async {
+    await _pumpSignedIn(tester, _tourist, const SettingsScreen());
+    await tester.ensureVisible(
+      find.text(AppStrings.settingsDownloadDataButton),
+    );
+    await tester.tap(find.text(AppStrings.settingsDownloadDataButton));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.settingsExportDialogMessage), findsOneWidget);
+    await tester.tap(find.text(AppStrings.cancelReservationDialogKeep));
+    await tester.pumpAndSettle();
+    expect(find.text(AppStrings.settingsExportDialogMessage), findsNothing);
   });
 }

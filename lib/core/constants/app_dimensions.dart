@@ -287,7 +287,9 @@ class AppDimensions {
 
   static const double settingsLanguageRowHeight = 60;
   static const double settingsLanguageRowHorizontalPadding = 16;
-  static const double settingsLanguageRowVerticalPadding = 14;
+  // Leaves room for the language pill (~32 px): at 14 the pill was squeezed
+  // and its text clipped, cutting the tail off "SQ" so it read "SO".
+  static const double settingsLanguageRowVerticalPadding = 10;
   static const double settingsLanguageRowLabelFontSize = 13;
 
   static const double settingsPrivacyDescriptionFontSize = 11;
@@ -773,4 +775,8 @@ class AppDimensions {
   static const double bookingQuotePadding = 16;
   static const double bookingQuoteRowGap = 6;
   static const double bookingQuoteSpinnerSize = 22;
+
+  // Listing photo placeholder: space around the logo (the website's
+  // public-default-image uses 0.65rem).
+  static const double listingPlaceholderPadding = 10;
 }

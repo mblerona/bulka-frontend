@@ -1589,4 +1589,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get offersEmpty => 'You don’t have any offers yet.';
+
+  @override
+  String get settingsExportDialogTitle => 'Download your data?';
+
+  @override
+  String get settingsExportDialogMessage =>
+      'We\'ll prepare a ZIP file with your personal data. You can then save it or share it.';
+
+  @override
+  String get settingsExportDialogConfirm => 'Download';
+
+  @override
+  String get settingsExportPreparing => 'Preparing your data…';
+
+  @override
+  String get settingsExportFailed =>
+      'Your data couldn\'t be downloaded. Please try again.';
+
+  @override
+  String get settingsDeleteDialogTitle => 'Delete account';
+
+  @override
+  String get settingsDeleteDialogWarning =>
+      'Your personal data is anonymised and the account is closed for good. First cancel or finish any bookings that are pending or confirmed. This can\'t be undone.';
+
+  @override
+  String get settingsDeleteDialogEmailLabel => 'Enter your email to confirm';
+
+  @override
+  String get settingsDeleteDialogPasswordLabel => 'Current password';
+
+  @override
+  String get settingsDeleteDialogConfirm => 'Delete for good';
+
+  @override
+  String get settingsDeleteFailed => 'The account wasn\'t deleted.';
+
+  @override
+  String get settingsAccountDeleted => 'Your account has been deleted.';
+
+  @override
+  String get accountDeleteActiveBookings =>
+      'Before deleting, cancel or finish all bookings and product orders that are pending or confirmed.';
+
+  @override
+  String get accountDeleteConfirmationInvalid =>
+      'Enter the account\'s email exactly.';
+
+  @override
+  String get accountDeletePasswordInvalid => 'The password isn\'t correct.';
+
+  @override
+  String get accountDeleteFailed =>
+      'The account couldn\'t be deleted safely. Nothing was changed. Try again or contact support.';
+
+  @override
+  String get accountDeletionNotConfigured =>
+      'Account deletion is switched off for now. Please contact support.';
+
+  @override
+  String get accountSelfDeleteForbidden =>
+      'Admin accounts are deleted by an administrator.';
 }

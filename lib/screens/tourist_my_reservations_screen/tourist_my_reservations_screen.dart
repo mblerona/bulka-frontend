@@ -458,7 +458,6 @@ class _ReservationCard extends StatelessWidget {
                 listing: listing,
                 width: double.infinity,
                 height: AppDimensions.offersCardImageHeight,
-                placeholderColor: AppColors.profileSoftMint,
               ),
               Padding(
                 padding: const EdgeInsets.all(

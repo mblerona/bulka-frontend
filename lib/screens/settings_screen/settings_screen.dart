@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:agroekoturizam/blocs/account/account_bloc.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
 import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
@@ -35,27 +37,104 @@ class _SettingsScreenState extends State<SettingsScreen> {
     context.go(AppRoutes.login);
   }
 
+  /// Staff accounts are deleted by an administrator (the website hides the
+  /// option for them too).
+  static const _staffRoles = {'Admin', 'Moderator', 'Support'};
+
+  Future<void> _confirmExport() async {
+    final sure = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppStrings.settingsExportDialogTitle),
+        content: Text(AppStrings.settingsExportDialogMessage),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(
+              AppStrings.cancelReservationDialogKeep,
+              style: const TextStyle(color: AppColors.agroForest950),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              AppStrings.settingsExportDialogConfirm,
+              style: const TextStyle(
+                color: AppColors.agroGreen700,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (sure != true || !mounted) return;
+    context.read<AccountBloc>().add(const PersonalDataExportRequested());
+  }
+
+  /// The ZIP is saved; let the user keep it (Files, Drive, email...).
+  Future<void> _shareExport(String path) async {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [XFile(path)],
+        title: AppStrings.settingsDownloadDataButton,
+      ),
+    );
+  }
+
+  Future<void> _openDeleteDialog(String email) async {
+    context.read<AccountBloc>().add(const AccountDeletionDialogOpened());
+    final deleted = await showDialog<bool>(
+      context: context,
+      builder: (_) => _DeleteAccountDialog(email: email),
+    );
+    if (deleted != true || !mounted) return;
+    // The backend closed the account; clear the session here too.
+    context.read<AuthBloc>().add(const AuthLogoutRequested());
+    final messenger = ScaffoldMessenger.of(context);
+    context.go(AppRoutes.login);
+    messenger.showSnackBar(
+      SnackBar(content: Text(AppStrings.settingsAccountDeleted)),
+    );
+  }
+
+  void _showSnack(String text) => ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+
   @override
   Widget build(BuildContext context) {
     final emailEnabled = context
         .watch<NotificationPreferencesBloc>()
         .state
         .emailEnabled;
-    return BlocListener<
-      NotificationPreferencesBloc,
-      NotificationPreferencesState
-    >(
-      listenWhen: (before, now) => now.saveFailed && !before.saveFailed,
-      listener: (context, state) => ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(content: Text(AppStrings.settingsNotificationsSaveFailed)),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<NotificationPreferencesBloc, NotificationPreferencesState>(
+          listenWhen: (before, now) => now.saveFailed && !before.saveFailed,
+          listener: (context, state) =>
+              _showSnack(AppStrings.settingsNotificationsSaveFailed),
         ),
+        BlocListener<AccountBloc, AccountState>(
+          listenWhen: (before, now) =>
+              before.export.status != now.export.status,
+          listener: (context, state) {
+            final export = state.export;
+            if (export.status == AccountExportStatus.ready &&
+                export.filePath != null) {
+              _shareExport(export.filePath!);
+            } else if (export.status == AccountExportStatus.failed) {
+              _showSnack(export.error ?? AppStrings.settingsExportFailed);
+            }
+          },
+        ),
+      ],
       child: _buildScreen(context, emailEnabled),
     );
   }
 
   Widget _buildScreen(BuildContext context, bool? emailEnabled) {
+    final user = context.select((AuthBloc bloc) => bloc.state.user);
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
@@ -161,21 +240,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: AppDimensions.settingsSectionGap),
-                    SecondaryButton(
-                      label: AppStrings.settingsDownloadDataButton,
-                      // TODO: wire up once data export exists on the backend.
-                      onPressed: () {},
+                    Builder(
+                      builder: (context) {
+                        final preparing =
+                            context.select(
+                              (AccountBloc bloc) => bloc.state.export.status,
+                            ) ==
+                            AccountExportStatus.preparing;
+                        return SecondaryButton(
+                          label: preparing
+                              ? AppStrings.settingsExportPreparing
+                              : AppStrings.settingsDownloadDataButton,
+                          onPressed: preparing || user == null
+                              ? null
+                              : _confirmExport,
+                        );
+                      },
                     ),
-                    const SizedBox(height: AppDimensions.settingsSectionGap),
-                    SecondaryButton(
-                      label: AppStrings.settingsDeleteAccountButton,
-                      backgroundColor: AppColors.agroCream100,
-                      borderColor: AppColors.settingsDangerColor,
-                      textColor: AppColors.settingsDangerColor,
-                      // TODO: wire up once account deletion exists on the
-                      // backend — this should also need a confirmation step.
-                      onPressed: () {},
-                    ),
+                    if (user != null &&
+                        !user.roles.any(_staffRoles.contains)) ...[
+                      const SizedBox(height: AppDimensions.settingsSectionGap),
+                      SecondaryButton(
+                        label: AppStrings.settingsDeleteAccountButton,
+                        backgroundColor: AppColors.agroCream100,
+                        borderColor: AppColors.settingsDangerColor,
+                        textColor: AppColors.settingsDangerColor,
+                        onPressed: () => _openDeleteDialog(user.email),
+                      ),
+                    ],
                     const SizedBox(height: AppDimensions.profileBodyGap),
                     SecondaryButton(
                       label: AppStrings.settingsLogoutButton,
@@ -241,6 +333,133 @@ class _SettingsToggle extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Asks for the account's email (the delete button stays off until it
+/// matches, like the website) and the current password, then deletes the
+/// account. Closes with `true` once the backend has deleted it; on failure
+/// it stays open with the backend's reason.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.email});
+
+  final String email;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final TextEditingController _email = TextEditingController();
+  final TextEditingController _password = TextEditingController();
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  bool get _emailMatches =>
+      _email.text.trim().toLowerCase() == widget.email.trim().toLowerCase();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<AccountBloc, AccountState>(
+      listenWhen: (before, now) =>
+          before.deletion.status != now.deletion.status,
+      listener: (context, state) {
+        if (state.deletion.status == AccountDeletionStatus.deleted) {
+          Navigator.pop(context, true);
+        }
+      },
+      builder: (context, state) {
+        final deletion = state.deletion;
+        final sending = deletion.status == AccountDeletionStatus.sending;
+        final canDelete = _emailMatches && !sending;
+        return AlertDialog(
+          title: Text(AppStrings.settingsDeleteDialogTitle),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(AppStrings.settingsDeleteDialogWarning),
+                const SizedBox(height: AppDimensions.settingsSectionGap),
+                TextField(
+                  controller: _email,
+                  enabled: !sending,
+                  keyboardType: TextInputType.emailAddress,
+                  autocorrect: false,
+                  onChanged: (_) => setState(() {}),
+                  decoration: InputDecoration(
+                    labelText: AppStrings.settingsDeleteDialogEmailLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: AppDimensions.settingsSectionGap),
+                TextField(
+                  controller: _password,
+                  enabled: !sending,
+                  obscureText: true,
+                  autocorrect: false,
+                  enableSuggestions: false,
+                  decoration: InputDecoration(
+                    labelText: AppStrings.settingsDeleteDialogPasswordLabel,
+                    border: const OutlineInputBorder(),
+                  ),
+                ),
+                if (deletion.status == AccountDeletionStatus.failed) ...[
+                  const SizedBox(height: AppDimensions.settingsSectionGap),
+                  Text(
+                    deletion.error ?? AppStrings.settingsDeleteFailed,
+                    style: const TextStyle(
+                      color: AppColors.settingsDangerColor,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: sending ? null : () => Navigator.pop(context, false),
+              child: Text(
+                AppStrings.cancelReservationDialogKeep,
+                style: const TextStyle(color: AppColors.agroForest950),
+              ),
+            ),
+            TextButton(
+              onPressed: canDelete
+                  ? () => context.read<AccountBloc>().add(
+                      AccountDeletionRequested(
+                        confirmation: _email.text,
+                        currentPassword: _password.text,
+                      ),
+                    )
+                  : null,
+              child: sending
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: AppColors.settingsDangerColor,
+                      ),
+                    )
+                  : Text(
+                      AppStrings.settingsDeleteDialogConfirm,
+                      style: TextStyle(
+                        color: canDelete
+                            ? AppColors.settingsDangerColor
+                            : AppColors.profileSecondaryText,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

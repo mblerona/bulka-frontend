@@ -386,7 +386,6 @@ class _ListingSummaryRow extends StatelessWidget {
               listing: listing,
               width: AppDimensions.calendarListingThumbSize,
               height: AppDimensions.calendarListingThumbSize,
-              placeholderColor: AppColors.agroGreen100,
             ),
           ),
           const SizedBox(width: AppDimensions.calendarListingContextGap),

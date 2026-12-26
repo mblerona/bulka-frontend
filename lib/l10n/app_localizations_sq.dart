@@ -1593,4 +1593,67 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get offersEmpty => 'Ende nuk keni oferta.';
+
+  @override
+  String get settingsExportDialogTitle => 'Të shkarkohen të dhënat tuaja?';
+
+  @override
+  String get settingsExportDialogMessage =>
+      'Do të përgatisim një skedar ZIP me të dhënat tuaja personale. Më pas mund ta ruani ose ta ndani.';
+
+  @override
+  String get settingsExportDialogConfirm => 'Shkarko';
+
+  @override
+  String get settingsExportPreparing => 'Po përgatiten të dhënat…';
+
+  @override
+  String get settingsExportFailed =>
+      'Të dhënat nuk u shkarkuan. Provoni përsëri.';
+
+  @override
+  String get settingsDeleteDialogTitle => 'Fshij llogarinë';
+
+  @override
+  String get settingsDeleteDialogWarning =>
+      'Të dhënat personale anonimizohen dhe llogaria mbyllet përgjithmonë. Më parë anuloni ose përfundoni rezervimet që janë në pritje ose të konfirmuara. Kjo nuk mund të kthehet.';
+
+  @override
+  String get settingsDeleteDialogEmailLabel =>
+      'Shkruani email-in tuaj për konfirmim';
+
+  @override
+  String get settingsDeleteDialogPasswordLabel => 'Fjalëkalimi aktual';
+
+  @override
+  String get settingsDeleteDialogConfirm => 'Fshij përgjithmonë';
+
+  @override
+  String get settingsDeleteFailed => 'Llogaria nuk u fshi.';
+
+  @override
+  String get settingsAccountDeleted => 'Llogaria juaj u fshi.';
+
+  @override
+  String get accountDeleteActiveBookings =>
+      'Para fshirjes, anuloni ose përfundoni të gjitha rezervimet dhe porositë e produkteve që janë në pritje ose të konfirmuara.';
+
+  @override
+  String get accountDeleteConfirmationInvalid =>
+      'Shkruani saktë email-in e llogarisë.';
+
+  @override
+  String get accountDeletePasswordInvalid => 'Fjalëkalimi nuk është i saktë.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Llogaria nuk mund të fshihej në mënyrë të sigurt. Asgjë nuk ndryshoi. Provoni përsëri ose kontaktoni mbështetjen.';
+
+  @override
+  String get accountDeletionNotConfigured =>
+      'Fshirja e llogarive është çaktivizuar përkohësisht. Kontaktoni mbështetjen.';
+
+  @override
+  String get accountSelfDeleteForbidden =>
+      'Llogaritë e administratorëve i fshin një administrator.';
 }

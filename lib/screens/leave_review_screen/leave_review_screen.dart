@@ -149,7 +149,6 @@ class _LeaveReviewScreenState extends State<LeaveReviewScreen> {
                     listing: listing,
                     width: AppDimensions.leaveReviewThumbSize,
                     height: AppDimensions.leaveReviewThumbSize,
-                    placeholderColor: AppColors.agroGold100,
                   ),
                 ),
                 const SizedBox(width: AppDimensions.calendarListingContextGap),

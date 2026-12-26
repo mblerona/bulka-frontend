@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:agroekoturizam/blocs/account/account_bloc.dart';
 import 'package:agroekoturizam/blocs/amenities/amenities_bloc.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
 import 'package:agroekoturizam/blocs/availability/availability_bloc.dart';
@@ -69,6 +70,7 @@ class AppBlocProviders extends StatelessWidget {
         BlocProvider(create: (_) => FavoritesBloc()),
         BlocProvider(create: (_) => NotificationsBloc()),
         BlocProvider(create: (_) => NotificationPreferencesBloc()),
+        BlocProvider(create: (_) => AccountBloc()),
         BlocProvider(create: (_) => ProviderBookingsBloc()),
         BlocProvider(create: (_) => ProviderListingsBloc()),
         BlocProvider(create: (_) => SupportTicketsBloc()),

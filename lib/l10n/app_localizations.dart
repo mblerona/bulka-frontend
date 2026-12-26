@@ -3075,6 +3075,114 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Сè уште немате понуди.'**
   String get offersEmpty;
+
+  /// No description provided for @settingsExportDialogTitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Да се преземат вашите податоци?'**
+  String get settingsExportDialogTitle;
+
+  /// No description provided for @settingsExportDialogMessage.
+  ///
+  /// In mk, this message translates to:
+  /// **'Ќе подготвиме ZIP-датотека со вашите лични податоци. Потоа можете да ја зачувате или да ја споделите.'**
+  String get settingsExportDialogMessage;
+
+  /// No description provided for @settingsExportDialogConfirm.
+  ///
+  /// In mk, this message translates to:
+  /// **'Преземи'**
+  String get settingsExportDialogConfirm;
+
+  /// No description provided for @settingsExportPreparing.
+  ///
+  /// In mk, this message translates to:
+  /// **'Се подготвуваат податоците…'**
+  String get settingsExportPreparing;
+
+  /// No description provided for @settingsExportFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Податоците не се преземени. Обидете се повторно.'**
+  String get settingsExportFailed;
+
+  /// No description provided for @settingsDeleteDialogTitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Избриши ја сметката'**
+  String get settingsDeleteDialogTitle;
+
+  /// No description provided for @settingsDeleteDialogWarning.
+  ///
+  /// In mk, this message translates to:
+  /// **'Личните податоци се анонимизираат и сметката трајно се затвора. Претходно откажете ги или завршете ги резервациите што чекаат или се потврдени. Ова не може да се врати.'**
+  String get settingsDeleteDialogWarning;
+
+  /// No description provided for @settingsDeleteDialogEmailLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете ја вашата е-пошта за потврда'**
+  String get settingsDeleteDialogEmailLabel;
+
+  /// No description provided for @settingsDeleteDialogPasswordLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Тековна лозинка'**
+  String get settingsDeleteDialogPasswordLabel;
+
+  /// No description provided for @settingsDeleteDialogConfirm.
+  ///
+  /// In mk, this message translates to:
+  /// **'Избриши трајно'**
+  String get settingsDeleteDialogConfirm;
+
+  /// No description provided for @settingsDeleteFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Сметката не е избришана.'**
+  String get settingsDeleteFailed;
+
+  /// No description provided for @settingsAccountDeleted.
+  ///
+  /// In mk, this message translates to:
+  /// **'Сметката е избришана.'**
+  String get settingsAccountDeleted;
+
+  /// No description provided for @accountDeleteActiveBookings.
+  ///
+  /// In mk, this message translates to:
+  /// **'Пред бришење, откажете ги или завршете ги сите резервации и нарачки на производи што чекаат или се потврдени.'**
+  String get accountDeleteActiveBookings;
+
+  /// No description provided for @accountDeleteConfirmationInvalid.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете ја точно е-поштата на сметката.'**
+  String get accountDeleteConfirmationInvalid;
+
+  /// No description provided for @accountDeletePasswordInvalid.
+  ///
+  /// In mk, this message translates to:
+  /// **'Лозинката не е точна.'**
+  String get accountDeletePasswordInvalid;
+
+  /// No description provided for @accountDeleteFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Сметката не може безбедно да се избрише. Ништо не е променето. Обидете се повторно или контактирајте со поддршката.'**
+  String get accountDeleteFailed;
+
+  /// No description provided for @accountDeletionNotConfigured.
+  ///
+  /// In mk, this message translates to:
+  /// **'Бришењето на сметки е привремено исклучено. Контактирајте со поддршката.'**
+  String get accountDeletionNotConfigured;
+
+  /// No description provided for @accountSelfDeleteForbidden.
+  ///
+  /// In mk, this message translates to:
+  /// **'Администраторските сметки ги брише администратор.'**
+  String get accountSelfDeleteForbidden;
 }
 
 class _AppLocalizationsDelegate

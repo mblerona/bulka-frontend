@@ -386,7 +386,6 @@ class _HeroGallery extends StatelessWidget {
                     itemBuilder: (context, index) => ListingImage(
                       url: photos[index],
                       height: AppDimensions.detailsHeroImageHeight,
-                      placeholderColor: AppColors.agroGreen100,
                     ),
                   ),
           ),

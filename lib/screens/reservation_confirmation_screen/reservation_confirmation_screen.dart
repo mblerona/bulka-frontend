@@ -344,7 +344,6 @@ class _ListingCardRow extends StatelessWidget {
               listing: listing,
               width: AppDimensions.confirmationThumbSize,
               height: AppDimensions.confirmationThumbSize,
-              placeholderColor: AppColors.agroGreen100,
             ),
           ),
           const SizedBox(width: AppDimensions.calendarListingContextGap),

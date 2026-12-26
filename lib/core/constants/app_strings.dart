@@ -230,9 +230,9 @@ class AppStrings {
   static String get settingsTitle => _s.settingsTitle;
   static String get settingsLanguageHeading => _s.settingsLanguageHeading;
   static String get settingsLanguageRowLabel => _s.settingsLanguageRowLabel;
-  static String get settingsNotificationsLabel => _s.settingsNotificationsLabel;
   static String get settingsNotificationsSaveFailed =>
       _s.settingsNotificationsSaveFailed;
+  static String get settingsNotificationsLabel => _s.settingsNotificationsLabel;
   static String get settingsPrivacyHeading => _s.settingsPrivacyHeading;
   static String get settingsPrivacyDescription => _s.settingsPrivacyDescription;
   static String get settingsDownloadDataButton => _s.settingsDownloadDataButton;
@@ -243,8 +243,8 @@ class AppStrings {
   static String get notificationsUnreadSuffix => _s.notificationsUnreadSuffix;
   static String get notificationsLoadFailed => _s.notificationsLoadFailed;
   static String get notificationsEmpty => _s.notificationsEmpty;
-  static String get notificationsMarkAllRead => _s.notificationsMarkAllRead;
   static String get notificationsDismissLabel => _s.notificationsDismissLabel;
+  static String get notificationsMarkAllRead => _s.notificationsMarkAllRead;
   static String get timeJustNow => _s.timeJustNow;
   static String get timeMinutesSuffix => _s.timeMinutesSuffix;
   static String get timeHoursSuffix => _s.timeHoursSuffix;
@@ -294,8 +294,16 @@ class AppStrings {
       _s.dashboardPendingReviewListingsLabel;
   static String get dashboardMonthlyReservationsLabel =>
       _s.dashboardMonthlyReservationsLabel;
-  static String get dashboardPendingReservationsHeading =>
-      _s.dashboardPendingReservationsHeading;
+  static String get dashboardNoPendingReservations =>
+      _s.dashboardNoPendingReservations;
+  static String get dashboardConfirmedReservationsHeading =>
+      _s.dashboardConfirmedReservationsHeading;
+  static String get rejectReservationDialogTitle =>
+      _s.rejectReservationDialogTitle;
+  static String get rejectReservationReasonHint =>
+      _s.rejectReservationReasonHint;
+  static String get bookingRejectReasonRequired =>
+      _s.bookingRejectReasonRequired;
   static String get dashboardMarkCompletedButton =>
       _s.dashboardMarkCompletedButton;
   static String get dashboardMarkNoShowButton => _s.dashboardMarkNoShowButton;
@@ -305,16 +313,8 @@ class AppStrings {
   static String get outcomeDialogMessage => _s.outcomeDialogMessage;
   static String get outcomeDialogConfirm => _s.outcomeDialogConfirm;
   static String get dashboardGuestRated => _s.dashboardGuestRated;
-  static String get dashboardConfirmedReservationsHeading =>
-      _s.dashboardConfirmedReservationsHeading;
-  static String get rejectReservationDialogTitle =>
-      _s.rejectReservationDialogTitle;
-  static String get rejectReservationReasonHint =>
-      _s.rejectReservationReasonHint;
-  static String get bookingRejectReasonRequired =>
-      _s.bookingRejectReasonRequired;
-  static String get dashboardNoPendingReservations =>
-      _s.dashboardNoPendingReservations;
+  static String get dashboardPendingReservationsHeading =>
+      _s.dashboardPendingReservationsHeading;
   static String get dashboardCompletedReservationsHeading =>
       _s.dashboardCompletedReservationsHeading;
   static String get reservationStatusPending => _s.reservationStatusPending;
@@ -341,14 +341,6 @@ class AppStrings {
   static String get listingStatusPendingReview => _s.listingStatusPendingReview;
   static String get listingStatusRejected => _s.listingStatusRejected;
   static String get listingStatusArchived => _s.listingStatusArchived;
-  static String get listingStatusDraft => _s.listingStatusDraft;
-  static String get listingDraftInfo => _s.listingDraftInfo;
-  static String get offersEmpty => _s.offersEmpty;
-  static String get bookingMessageHostButton => _s.bookingMessageHostButton;
-  static String get bookingMessageGuestButton => _s.bookingMessageGuestButton;
-  static String get chatConfirmedBookingRequired =>
-      _s.chatConfirmedBookingRequired;
-  static String get reviewAwaitingModeration => _s.reviewAwaitingModeration;
   static String get listingReservationsThisMonthLabel =>
       _s.listingReservationsThisMonthLabel;
   static String get listingSubmittedForReviewLabel =>
@@ -594,6 +586,42 @@ class AppStrings {
   static String agoMinutes(int count) => _s.agoMinutes(count);
   static String agoHours(int count) => _s.agoHours(count);
   static String agoDays(int count) => _s.agoDays(count);
+  static String get bookingMessageHostButton => _s.bookingMessageHostButton;
+  static String get bookingMessageGuestButton => _s.bookingMessageGuestButton;
+  static String get chatConfirmedBookingRequired =>
+      _s.chatConfirmedBookingRequired;
+  static String get reviewAwaitingModeration => _s.reviewAwaitingModeration;
+  static String get listingStatusDraft => _s.listingStatusDraft;
+  static String get listingDraftInfo => _s.listingDraftInfo;
+  static String get offersEmpty => _s.offersEmpty;
+  static String get settingsExportDialogTitle => _s.settingsExportDialogTitle;
+  static String get settingsExportDialogMessage =>
+      _s.settingsExportDialogMessage;
+  static String get settingsExportDialogConfirm =>
+      _s.settingsExportDialogConfirm;
+  static String get settingsExportPreparing => _s.settingsExportPreparing;
+  static String get settingsExportFailed => _s.settingsExportFailed;
+  static String get settingsDeleteDialogTitle => _s.settingsDeleteDialogTitle;
+  static String get settingsDeleteDialogWarning =>
+      _s.settingsDeleteDialogWarning;
+  static String get settingsDeleteDialogEmailLabel =>
+      _s.settingsDeleteDialogEmailLabel;
+  static String get settingsDeleteDialogPasswordLabel =>
+      _s.settingsDeleteDialogPasswordLabel;
+  static String get settingsDeleteDialogConfirm =>
+      _s.settingsDeleteDialogConfirm;
+  static String get settingsDeleteFailed => _s.settingsDeleteFailed;
+  static String get settingsAccountDeleted => _s.settingsAccountDeleted;
+  static String get accountDeleteActiveBookings =>
+      _s.accountDeleteActiveBookings;
+  static String get accountDeleteConfirmationInvalid =>
+      _s.accountDeleteConfirmationInvalid;
+  static String get accountDeletePasswordInvalid =>
+      _s.accountDeletePasswordInvalid;
+  static String get accountDeleteFailed => _s.accountDeleteFailed;
+  static String get accountDeletionNotConfigured =>
+      _s.accountDeletionNotConfigured;
+  static String get accountSelfDeleteForbidden => _s.accountSelfDeleteForbidden;
 
   // ── Same in every language ──
   static const String languageCodeMk = 'MK';

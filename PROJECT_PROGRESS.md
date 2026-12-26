@@ -4,7 +4,14 @@ _Rural tourism app for Macedonia (Flutter). This page summarizes what has been b
 
 ## Where we left off
 
-**Latest (2026-12-14, not committed yet): chat from a booking, the Tourist's review and My Offers on the backend.**
+**Latest (2026-12-26): new name, new colors, Settings' GDPR buttons on the backend.**
+- **Renamed to AgroEkoTurizam** (committed, `1fdba2c`). Package / bundle ID `mk.ukim.finki.agro` (was `com.example.bulka_frontend`), app label "AgroEkoTurizam" on every platform, Dart package `agroekoturizam` (all imports are `package:agroekoturizam/...`), `BulkaApp` → `AgroEkoTurizamApp`, the welcome string key `welcomeToBulka` → `welcomeToApp`. After pulling, run `flutter pub get`. The Google Maps key (when we add maps) must be restricted to `mk.ukim.finki.agro` + the debug SHA-1.
+- **New color palette from Figma** (committed, `4cf1462`). `AppColors` now follows the Figma variables "AgroEko Palette" / "DS Semantic Colors": olive primary `#3D7A2E`, heading `#1E3A20`, soft green `#EAF3D6`, muted text `#655D55`, beige border `#E3D2B0`, linen page background `#FBF5E9`. The old names are kept (each changed value notes its Figma variable). New **`AppColors.actionPrimary`** (terracotta `#C4511A`) for the main buttons inside the app, as in Figma; the sign-in screens keep the green primary. Splash background `#2F6B3A` with a light title.
+- **Listings without a photo show the app logo on soft green**, like the website's `public-default-image` (not committed yet). New `ListingImagePlaceholder` in `lib/widgets/listing_image.dart`, used by `ListingImage` (no URL / failed to load) and `ProviderListingPhoto`. While a photo loads the space is plain soft green. The per-screen `placeholderColor` option is gone.
+- **Settings: "SQ" read as "SO"** (not committed yet). The language row (60 px, 14 px padding) squeezed the language pill, and the text clipping cut off the Q's tail. Vertical padding is now 10 (`settingsLanguageRowVerticalPadding`).
+- **Settings: "Преземи ги моите податоци" and "Побарај бришење на сметката" call the backend** (not committed yet, not tried live). New `AccountBloc` (`lib/blocs/account/`): the export downloads `GET /api/users/me/personal-data/export.zip` (a ZIP, not JSON), saves it (`path_provider`) and opens the share sheet (`share_plus`); deletion sends `POST /api/users/me/delete` with `{confirmation: <email>, currentPassword: <or null>}` from a dialog that needs the account email typed first, then signs out. Six `ACCOUNT_DELETE…` errors translated. The button is hidden for Admin/Moderator/Support. Endpoints and texts taken from the website's Account page. See "Account (GDPR) (backend)".
+
+**Before that (2026-12-14, committed): chat from a booking, the Tourist's review and My Offers on the backend.**
 - **Chat from a confirmed booking** — Reservation Details ("Пиши му на домаќинот") and each confirmed booking on the Dashboard ("Пиши му на гостинот") open the booking's conversation: its `chatConversationId` if it has one, else `POST /api/bookings/{id}/chat` / `POST /api/provider/bookings/{id}/chat`. Listing Details' chat button uses the Tourist's confirmed booking of that listing when there is one. See "Chat (backend)".
 - **Leaving a review** on a backend booking goes to the backend (`POST /api/bookings/{id}/items/{itemId}/review`, or `.../review` for a non-itemized booking); "Остави рецензија" follows the backend's rules. See "Bookings and reviews (backend)".
 - **My Offers** shows the host's listings from the backend (`ProviderListingsBloc`, which replaced `ProviderListingCountsBloc`), with a new "Нацрт" (draft) status. See "Provider bookings (backend)".
@@ -90,7 +97,7 @@ Last worked on: **the start of real backend integration** — the app now makes 
 | Provider · Offer Published (Success) | ✅ Implemented | Reached only after a successful publish |
 | Provider · Rate Guest | ✅ Implemented, **real backend call** (not yet tried live) | Opened only from a completed reservation's "Оцени гостин" on the Dashboard; backend bookings are rated with `POST .../guest-review`, sample reservations still locally |
 | Provider · Rating Saved (Success) | ✅ Implemented | Reached only after a successful rating submit |
-| Settings | ✅ Implemented, **real backend call** | Reachable from the Settings icon in the root screens' headers (see "Header actions"); "Известувања" turns email notifications on/off (`/api/me/notification-preferences`); "Одjава" really logs out to Login; data export and account deletion are still `TODO` |
+| Settings | ✅ Implemented, **real backend call** | Reachable from the Settings icon in the root screens' headers (see "Header actions"); "Известувања" turns email notifications on/off (`/api/me/notification-preferences`); "Преземи ги моите податоци" downloads the personal-data ZIP and opens the share sheet; "Побарај бришење на сметката" deletes the account after the email is typed (both not tried live yet); "Одjava" really logs out to Login |
 | Notifications | ✅ Implemented, **real backend call** | Loads the list and unread count; tapping marks read on the backend and opens the notification's screen (the booking's Reservation Details, Reservations or Dashboard, or the ticket); swipe left to dismiss (`DELETE`). Reachable from the bell icon in the root screens' headers, which shows the unread count as a badge |
 | Messages · Chat List | ✅ Implemented, **real backend call** (`GET /api/chat/conversations`) | Reachable via "Пораки" on both the Tourist and Provider bottom nav; no bottom nav of its own (see "Confusing" section) |
 | Messages · Chat Thread | ✅ Implemented, **real backend call** (`GET /api/chat/conversations/{id}`) | Reachable from Chat List, Listing Details' chat button, Reservation Details and the Dashboard's confirmed bookings. Shows the newest 20 messages. Sending (`POST .../messages`) and marking read (`POST .../read`) call the backend, but neither has been tested on an Open conversation yet; Closed/Blocked conversations show a note instead of the input box |
@@ -100,9 +107,38 @@ Last worked on: **the start of real backend integration** — the app now makes 
 | Choose Role | ❌ Not started | No Figma frame implemented yet |
 | Edit Listing screen | ❌ Not started | Blocks 2 Offers-screen actions |
 | Real Map View / coordinates | ❌ Not started | Needs a package + `ProviderListing` lat/lng decision — see "Known gaps" |
-| Backend / API integration | 🟡 In progress | Calls the real hosted API (`https://agro.finki.net.mk`) for: auth (login, registration, email verification, password reset, token refresh, `GET /api/users/me`, logout); public listings, categories, regions and amenities; notifications (list, unread count, mark read, mark all read, dismiss, email preferences); support tickets (list, details); chat (conversation list, messages, sending, marking read — the last two not yet tested on an Open conversation — and starting a conversation, also from a booking); the Tourist's bookings (list, details, cancel, open nights, quote, create, review); listing reviews (read); the Provider's bookings (list, confirm, reject, finish, rate the guest) and listings; recommendation events. Still local only: creating tickets, favorites, the Provider's offers (Create Offer, reactivate), the Provider's availability calendar, and saving profile edits |
+| Backend / API integration | 🟡 In progress | Calls the real hosted API (`https://agro.finki.net.mk`) for: auth (login, registration, email verification, password reset, token refresh, `GET /api/users/me`, logout); public listings, categories, regions and amenities; notifications (list, unread count, mark read, mark all read, dismiss, email preferences); support tickets (list, details); chat (conversation list, messages, sending, marking read — the last two not yet tested on an Open conversation — and starting a conversation, also from a booking); the Tourist's bookings (list, details, cancel, open nights, quote, create, review); listing reviews (read); the Provider's bookings (list, confirm, reject, finish, rate the guest) and listings; recommendation events; the account's personal-data export and deletion. Still local only: creating tickets, favorites, the Provider's offers (Create Offer, reactivate), the Provider's availability calendar, and saving profile edits |
 
 All screens above were built directly from the team's Figma file ("Rural Tourism"), matched frame-by-frame — colors, typography, spacing, and assets pulled from Figma via MCP rather than eyeballed.
+
+## What's left to wire to the backend (2026-12-26)
+
+Checked against the code (TODOs, blocs without HTTP calls) and the website's API client. Endpoints in brackets are the ones the website uses.
+
+**Screens that exist but still save only on the device:**
+| Feature | Screen | Endpoint(s) to use |
+|---|---|---|
+| Create a ticket | New Ticket | `POST /api/me/tickets` (+ attachments); Ticket Details could also reply and reopen (`/api/me/tickets/{id}/messages`, `/reopen`) |
+| Save the Tourist's profile | Profile (Tourist) | `PUT /api/users/me` |
+| Save the Provider's profile, verification status | Provider Profile (Физичко / Правно лице) | `GET/PUT /api/provider-profile/me`, `/media`, `/submit`, `/change-request`; status from `AuthUser.providerProfileStatus` (the screen still shows "not verified") |
+| Publish an offer | Create Offer wizard (7 steps) | `POST /api/provider/itemized-listings` (+ items, photos); the location step needs a map first |
+| Edit / reactivate an offer | My Offers ("Уреди", "Уреди и поднеси повторно") | needs an Edit Listing screen, then `PUT /api/provider/itemized-listings/{id}` |
+| Availability calendar | Provider Calendar | `GET /api/provider/itemized-listings/{id}/calendar`, `.../items/{itemId}/availability` |
+| Language choice while signed in | Splash / Login / Settings switch | `PUT /api/users/me/language` (the backend's emails would then use it) |
+
+**Backend features with no app screen yet:**
+- **Map** — Map View is a placeholder; the backend has `/api/listings/map-clusters` (+ `/{id}/listings`). Needs a map package and the Maps key.
+- **Recommendations** — the app sends the events, but nothing shows `GET /api/me/recommendations` yet (e.g. a "Препорачано" row on Home).
+- **Promo banners** — Home's banners are local; the backend has `/api/banners` (+ `/click`, `/impression`).
+- **Provider: cancel a booking** (`/api/provider/bookings/{id}/cancel`, `/cancel-confirmed`) and **reply to a review** (`/api/provider/reviews/{id}/reply`).
+- **Chat: older messages** — only the newest 20 load.
+- **Google / Facebook sign-in** (`/api/auth/external/...`) — the Login button is UI only. **2FA** (`/api/auth/2fa/...`) — accounts with 2FA get a "not supported" message.
+- **Legal documents** — Terms & Privacy text is in the app; the backend serves `/api/legal/requirements` and `/api/legal-documents/{id}` and records acceptance (`/api/account/legal-acceptance`).
+- Not in the app's Figma at all: the product marketplace (`/api/product-offerings`, `/api/product-orders`, ...), events and news, newsletter, provider payments and reports.
+
+**Stays on the device for now (no backend support):** favorites — the website's API has no favorites endpoint.
+
+**Wired but not yet confirmed live:** chat sending and marking read (no Open conversation to test on), the booking response, rating the guest, the personal-data export and account deletion.
 
 ## Navigation flow implemented so far
 
@@ -406,6 +442,14 @@ In `ProviderBookingsBloc` (`lib/blocs/provider_bookings/`), added 2026-12-13. Pa
 
 **Still to do:** show the backend's recommendations (`GET /api/me/recommendations`) — Home's "recommended" listings are still just the newest ones.
 
+## Account (GDPR) (backend)
+
+**New (2026-12-26), not tried live yet.** `AccountBloc` (`lib/blocs/account/`) backs Settings' two privacy buttons. Paths, body and error codes come from the website's Account page (`AccountPage` / `apiClient` chunks), since Swagger needs a login.
+- **Export:** a confirmation dialog, then `GET /api/users/me/personal-data/export.zip` with `responseType: bytes` (2-minute receive timeout). The file name comes from `Content-Disposition` (`filename*=` or `filename=`), cut down to a safe name; fallback `agroeco-personal-data.zip` (the website's). It's written to the temporary folder and offered through `SharePlus.instance.share`. An error body arrives as bytes too, so it's decoded and translated like any other error.
+- **Delete:** `_DeleteAccountDialog` shows the website's warning, an email field (the delete button stays off until it matches the account email, case and spaces ignored) and a password field. `POST /api/users/me/delete` with `{currentPassword: <text or null>, confirmation: <email>}`. On success Settings sends `AuthLogoutRequested`, goes to Login and shows "Сметката е избришана."; on failure the dialog stays open with the reason. Hidden for Admin/Moderator/Support accounts.
+- **Errors translated:** `ACCOUNT_DELETE_ACTIVE_BOOKINGS`, `ACCOUNT_DELETE_CONFIRMATION_INVALID`, `ACCOUNT_DELETE_PASSWORD_INVALID`, `ACCOUNT_DELETE_FAILED`, `ACCOUNT_DELETION_POLICY_NOT_CONFIGURED` (deletion may still be switched off on the server), `ACCOUNT_SELF_DELETE_FORBIDDEN`.
+- Tests: `test/account_bloc_test.dart`, plus two Settings tests in `signed_in_profile_test.dart`.
+
 ## Header actions
 
 **New (2026-11-16), Tourist Home only for now — style not agreed yet.** `HeaderActions` (`lib/widgets/header_actions.dart`): three round buttons (faint white circle, white 18px icon, 32px) at the top right of the green header band, above the title: My Tickets (`/tickets`), Notifications (`/notifications`, red badge with `NotificationsBloc.unreadCount`) and Settings (`/settings`). **Not in the Figma design.** They use the space above the title the 56px top padding already leaves; on phones with a tall status bar the title moves down so they sit below it. The tabs now load `GET /api/me/notifications/unread-count` when they open, so the badge has a number before Notifications is visited. These are the first real entry points to My Tickets, Notifications and Settings.
@@ -425,6 +469,10 @@ In `ProviderBookingsBloc` (`lib/blocs/provider_bookings/`), added 2026-12-13. Pa
 - **`AuthBloc`** (`lib/blocs/auth/`) — every `/api/auth/*` call and `GET /api/users/me`: login, registration, email verification and resend, password reset code and reset, session restore, logout, and session expiry. `AuthState` holds the signed-in `user` plus the latest `operation` and its `status`/`error`, so each screen reacts only to its own request through a `BlocListener`. `SplashScreen` sends `AuthSessionRestoreRequested` on start. A restore that gets rejected clears the tokens, but after a network error they're kept so the next start can try again.
 - **`AuthUser`** (`lib/models/auth_user.dart`) — the user from login and `GET /api/users/me`, with the fields confirmed live (including `phone`, `phoneCompletionRequired`, `providerQuestionnaireRequired`, `providerProfileStatus`). **`AuthUser.role`** maps the backend's `roles` to the app's `UserRole`: `"Provider"` → `owner`, `"Buyer"` → `buyer`, anything else (e.g. `"Admin"`) → `null`, ignoring case. Provider is checked first because real Provider accounts have `roles: ["Buyer", "Provider"]`. An account whose role is `null` is signed out again, and the user sees an "unsupported account" error.
 - **`RegistrationProfile`** (`lib/models/`) — name, email, phone, display name and business name entered on Register. It travels to Terms & Privacy inside `SignUpData` (`lib/core/routing/app_routes.dart`) together with the password, as GoRouter `extra`, so the password is only ever held in memory.
+
+**Colors and images (2026-12-26):**
+- **`AppColors`** values follow the Figma variables "AgroEko Palette" / "DS Semantic Colors"; the old names were kept, with the Figma variable noted next to each changed value. `actionPrimary` (terracotta) is for the main buttons inside the app; the sign-in screens use the green `agroGreen700`.
+- **`ListingImagePlaceholder`** (`lib/widgets/listing_image.dart`) — the logo (`assets/images/SplashScreen/logo.png`, the same file the website uses) on `agroGreen100`, for every listing without a photo.
 
 **From the Rate Guest round:**
 - **`lib/widgets/xfile_image.dart`** — **`Image.file`/`FileImage` (both backed by `dart:io`) hard-fail on Flutter Web** — the browser has no real filesystem. `XFileImage`/`xfileImageProvider` branch on `kIsWeb`: `Image.network`/`NetworkImage` on web (a picked file's `.path` is a `blob:` URL there), `Image.file`/`FileImage` everywhere else. Used everywhere the app renders a locally-picked image, including every new Tourist card/gallery this round.
@@ -447,12 +495,13 @@ In `ProviderBookingsBloc` (`lib/blocs/provider_bookings/`), added 2026-12-13. Pa
 **Provider blocs:**
 - **`ProviderBookingsBloc`** / **`ProviderListingCountsBloc`** — the host's bookings and listing counts from the backend (see "Provider bookings (backend)").
 - **`NotificationPreferencesBloc`** — email notification settings (see "Notifications (backend)").
+- **`AccountBloc`** — personal-data export and account deletion (see "Account (GDPR) (backend)").
 - Provider-side state lives in `ListingsBloc` (the Provider's own listings, still mock data) and `AvailabilityBloc` (blocked dates; booked dates are computed from reservations through `AvailabilityState.statusFor`). The Provider-side rating displays use `ListingReviewsState.effectiveRating`.
 
 ## Known gaps / not yet implemented
 
 **Carried over from before:**
-- **Some actions that change data are still local only.** The backend is used for auth, public listings/categories/regions/amenities, listing reviews (read), notifications, reading tickets, chat, the Tourist's bookings (book, cancel), the Provider's bookings (confirm, reject, finish, rate the guest), the Tourist's reviews, the host's listings (read) and recommendation events (see the "Backend / API integration" row in "Status at a glance"). Favoriting, the Provider's offers (Create Offer, reactivate), the availability calendar, profile edits and creating tickets still only change state on the device.
+- **Some actions that change data are still local only.** See "What's left to wire to the backend" above for the full list with endpoints: creating tickets, profile edits (both roles), the Provider's offers (Create Offer, edit, reactivate) and the availability calendar. Favorites stay on the device because the backend has no favorites endpoint.
 - **"Already rated"** on the Provider Dashboard now shows "Гостинот е оценет" for backend bookings (no Figma state for it); sample reservations still just do nothing when tapped again. Tourist's "Остави рецензија" still has no "already reviewed" treatment (see below).
 - **No Edit Listing screen** — blocks "Уреди"/"Уреди и поднеси повторно" on Provider Offers.
 - **Verification status** on the Provider profile is still hardcoded to "not verified."

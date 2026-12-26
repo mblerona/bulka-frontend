@@ -20,12 +20,7 @@ void main() {
   Future<void> pump(WidgetTester tester, ProviderListing listing) =>
       tester.pumpWidget(
         MaterialApp(
-          home: ProviderListingPhoto(
-            listing: listing,
-            width: 100,
-            height: 80,
-            placeholderColor: Colors.green,
-          ),
+          home: ProviderListingPhoto(listing: listing, width: 100, height: 80),
         ),
       );
 
@@ -46,10 +41,26 @@ void main() {
     expect(find.byType(ListingImage), findsNothing);
   });
 
-  testWidgets('no photo at all: the placeholder', (tester) async {
+  testWidgets('no photo at all: the logo placeholder, like the website', (
+    tester,
+  ) async {
     await pump(tester, listing());
     expect(find.byType(ListingImage), findsNothing);
     expect(find.byType(XFileImage), findsNothing);
-    expect(find.byType(Container), findsOneWidget);
+    expect(find.byType(ListingImagePlaceholder), findsOneWidget);
+    final logo = tester.widget<Image>(find.byType(Image));
+    expect(
+      (logo.image as AssetImage).assetName,
+      ListingImagePlaceholder.logoAsset,
+    );
+  });
+
+  testWidgets('a listing image without a URL shows the logo placeholder', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: ListingImage(url: null, height: 80)),
+    );
+    expect(find.byType(ListingImagePlaceholder), findsOneWidget);
   });
 }

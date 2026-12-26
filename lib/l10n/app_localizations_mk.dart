@@ -1593,4 +1593,67 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get offersEmpty => 'Сè уште немате понуди.';
+
+  @override
+  String get settingsExportDialogTitle => 'Да се преземат вашите податоци?';
+
+  @override
+  String get settingsExportDialogMessage =>
+      'Ќе подготвиме ZIP-датотека со вашите лични податоци. Потоа можете да ја зачувате или да ја споделите.';
+
+  @override
+  String get settingsExportDialogConfirm => 'Преземи';
+
+  @override
+  String get settingsExportPreparing => 'Се подготвуваат податоците…';
+
+  @override
+  String get settingsExportFailed =>
+      'Податоците не се преземени. Обидете се повторно.';
+
+  @override
+  String get settingsDeleteDialogTitle => 'Избриши ја сметката';
+
+  @override
+  String get settingsDeleteDialogWarning =>
+      'Личните податоци се анонимизираат и сметката трајно се затвора. Претходно откажете ги или завршете ги резервациите што чекаат или се потврдени. Ова не може да се врати.';
+
+  @override
+  String get settingsDeleteDialogEmailLabel =>
+      'Внесете ја вашата е-пошта за потврда';
+
+  @override
+  String get settingsDeleteDialogPasswordLabel => 'Тековна лозинка';
+
+  @override
+  String get settingsDeleteDialogConfirm => 'Избриши трајно';
+
+  @override
+  String get settingsDeleteFailed => 'Сметката не е избришана.';
+
+  @override
+  String get settingsAccountDeleted => 'Сметката е избришана.';
+
+  @override
+  String get accountDeleteActiveBookings =>
+      'Пред бришење, откажете ги или завршете ги сите резервации и нарачки на производи што чекаат или се потврдени.';
+
+  @override
+  String get accountDeleteConfirmationInvalid =>
+      'Внесете ја точно е-поштата на сметката.';
+
+  @override
+  String get accountDeletePasswordInvalid => 'Лозинката не е точна.';
+
+  @override
+  String get accountDeleteFailed =>
+      'Сметката не може безбедно да се избрише. Ништо не е променето. Обидете се повторно или контактирајте со поддршката.';
+
+  @override
+  String get accountDeletionNotConfigured =>
+      'Бришењето на сметки е привремено исклучено. Контактирајте со поддршката.';
+
+  @override
+  String get accountSelfDeleteForbidden =>
+      'Администраторските сметки ги брише администратор.';
 }

@@ -27,6 +27,18 @@ String? translateApiError(ApiError error) {
     // A Provider rejected a request without saying why.
     case 'BOOKING_REJECT_REASON_REQUIRED':
       return AppStrings.bookingRejectReasonRequired;
+    case 'ACCOUNT_DELETE_ACTIVE_BOOKINGS':
+      return AppStrings.accountDeleteActiveBookings;
+    case 'ACCOUNT_DELETE_CONFIRMATION_INVALID':
+      return AppStrings.accountDeleteConfirmationInvalid;
+    case 'ACCOUNT_DELETE_PASSWORD_INVALID':
+      return AppStrings.accountDeletePasswordInvalid;
+    case 'ACCOUNT_DELETE_FAILED':
+      return AppStrings.accountDeleteFailed;
+    case 'ACCOUNT_DELETION_POLICY_NOT_CONFIGURED':
+      return AppStrings.accountDeletionNotConfigured;
+    case 'ACCOUNT_SELF_DELETE_FORBIDDEN':
+      return AppStrings.accountSelfDeleteForbidden;
     // Starting a chat from Listing Details without a confirmed booking with
     // that host (confirmed live).
     case 'CHAT_CONFIRMED_BOOKING_REQUIRED':
