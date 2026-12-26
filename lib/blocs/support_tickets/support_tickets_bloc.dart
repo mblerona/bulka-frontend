@@ -10,10 +10,9 @@ part 'support_tickets_event.dart';
 part 'support_tickets_state.dart';
 
 /// The signed-in user's support tickets, from `GET /api/me/tickets`, and
-/// one ticket's details from `GET /api/me/tickets/{id}`.
-///
-/// Creating a ticket is still local only (`POST /api/me/tickets` isn't
-/// connected), so a created ticket is gone after the next load.
+/// one ticket's details from `GET /api/me/tickets/{id}`. New tickets are
+/// sent with `POST /api/me/tickets`, after uploading the attachment (if
+/// any) to `POST /api/media`, as the website does.
 class SupportTicketsBloc
     extends Bloc<SupportTicketsEvent, SupportTicketsState> {
   SupportTicketsBloc({Dio? dio})
@@ -21,31 +20,13 @@ class SupportTicketsBloc
       super(SupportTicketsState()) {
     on<SupportTicketsRequested>(_onRequested);
     on<SupportTicketDetailsRequested>(_onDetailsRequested);
-    on<SupportTicketCreated>((event, emit) {
-      final now = DateTime.now();
-      final ticketNumber = _nextTicketNumber++;
-      final ticket = SupportTicket(
-        id: '$ticketNumber',
-        number: '#$ticketNumber',
-        category: event.category,
-        title: event.title,
-        description: event.description,
-        createdAt: now,
-        updatedAt: now,
-        status: TicketStatus.open,
-        attachments: [?event.attachment],
-      );
-      _localIds.add(ticket.id);
-      emit(state.withTickets([ticket, ...state.tickets]));
-    });
+    on<SupportTicketCreated>(_onCreated);
   }
 
   final Dio _dio;
 
-  int _nextTicketNumber = 67;
-
-  /// Tickets created on this device, which the backend doesn't know.
-  final Set<String> _localIds = {};
+  /// `purpose` of a ticket attachment in `POST /api/media`.
+  static const attachmentPurpose = 'HelpdeskAttachment';
 
   // Increases with every list request, so an older response that arrives
   // late (list or details) doesn't replace a newer one.
@@ -58,7 +39,6 @@ class SupportTicketsBloc
     final request = ++_latestRequest;
     // The old list (and details) are dropped, as they may belong to a
     // previous account.
-    _localIds.clear();
     emit(SupportTicketsState(status: SupportTicketsStatus.loading));
     try {
       final data = await _getData('/api/me/tickets');
@@ -85,10 +65,6 @@ class SupportTicketsBloc
     Emitter<SupportTicketsState> emit,
   ) async {
     final id = event.id;
-    if (_localIds.contains(id)) {
-      emit(state.withDetails(id, status: SupportTicketsStatus.loaded));
-      return;
-    }
     final request = _latestRequest;
     emit(state.withDetails(id, status: SupportTicketsStatus.loading));
     try {
@@ -115,6 +91,130 @@ class SupportTicketsBloc
         ),
       );
     }
+  }
+
+  Future<void> _onCreated(
+    SupportTicketCreated event,
+    Emitter<SupportTicketsState> emit,
+  ) async {
+    if (state.create.status == TicketCreateStatus.sending) return;
+    emit(
+      state.withCreate(const TicketCreate(status: TicketCreateStatus.sending)),
+    );
+
+    final attachmentIds = <String>[];
+    final attachment = event.attachment;
+    if (attachment != null) {
+      try {
+        attachmentIds.add(await _upload(attachment));
+      } on ApiException catch (e) {
+        emit(
+          state.withCreate(
+            TicketCreate(
+              status: TicketCreateStatus.failed,
+              error: e,
+              attachmentFailed: true,
+            ),
+          ),
+        );
+        return;
+      }
+    }
+
+    try {
+      final data = await _send(
+        () => _dio.post<Object?>(
+          '/api/me/tickets',
+          data: {
+            'type': event.category,
+            'priority': 'Normal',
+            'subject': event.title.trim(),
+            'description': event.description.trim(),
+            'linkedBookingId': null,
+            'linkedListingId': null,
+            'linkedPaymentTransactionId': null,
+            'linkedReviewId': null,
+            'linkedConversationId': null,
+            'attachmentMediaAssetIds': attachmentIds,
+            'turnstileToken': null,
+          },
+        ),
+      );
+      final ticket = data is Map<String, dynamic>
+          ? SupportTicket.fromJson(data)
+          : null;
+      final created = TicketCreate(
+        status: TicketCreateStatus.created,
+        ticketId: ticket?.id,
+      );
+      if (ticket == null || ticket.id.isEmpty) {
+        // Not the ticket we expected: load the list again to show it.
+        emit(state.withCreate(created));
+        add(const SupportTicketsRequested());
+        return;
+      }
+      emit(
+        state
+            .withTickets([
+              ticket,
+              ...state.tickets.where((t) => t.id != ticket.id),
+            ])
+            .withDetails(
+              ticket.id,
+              status: SupportTicketsStatus.loaded,
+              ticket: ticket,
+            )
+            .withCreate(created),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.withCreate(
+          TicketCreate(status: TicketCreateStatus.failed, error: e),
+        ),
+      );
+    }
+  }
+
+  /// Uploads [attachment] (multipart `file` + `purpose`) and returns the
+  /// media asset id.
+  Future<String> _upload(SupportAttachment attachment) async {
+    final MultipartFile file;
+    try {
+      file = await MultipartFile.fromFile(
+        attachment.localPath,
+        filename: attachment.fileName,
+      );
+    } on Object {
+      throw const ApiException(kind: ApiErrorKind.unknown);
+    }
+    final data = await _send(
+      () => _dio.post<Object?>(
+        '/api/media',
+        data: FormData.fromMap({'file': file, 'purpose': attachmentPurpose}),
+      ),
+    );
+    final id = data is Map<String, dynamic> ? data['id']?.toString() : null;
+    if (id == null || id.isEmpty) {
+      throw const ApiException(kind: ApiErrorKind.unknown);
+    }
+    return id;
+  }
+
+  /// Runs [request] and returns the envelope's `data`.
+  Future<Object?> _send(Future<Response<Object?>> Function() request) async {
+    final Response<Object?> response;
+    try {
+      response = await request();
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+    final json = response.data;
+    if (json is! Map<String, dynamic>) {
+      throw const ApiException(kind: ApiErrorKind.unknown);
+    }
+    final envelope = ApiResponse<Object?>.fromJson(json, (data) => data);
+    if (!envelope.success) throw ApiException.fromEnvelope(envelope);
+    return envelope.data;
   }
 
   /// The envelope's `data` for a GET to [path].

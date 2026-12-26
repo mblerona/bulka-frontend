@@ -79,6 +79,28 @@ final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
 
+/// Save the signed-in user's name and phone (`PUT /api/users/me`).
+/// [fullName] is split into first and last name like on Register.
+final class AuthProfileUpdateRequested extends AuthEvent {
+  const AuthProfileUpdateRequested({
+    required this.fullName,
+    required this.phone,
+  });
+
+  final String fullName;
+  final String phone;
+}
+
+/// The app's language changed, or a user signed in: tell the backend
+/// (`PUT /api/users/me/language`) so its emails use the same language.
+/// Quietly does nothing when nobody is signed in, the language is already
+/// saved, or the backend doesn't support it.
+final class AuthPreferredLanguageChanged extends AuthEvent {
+  const AuthPreferredLanguageChanged(this.languageCode);
+
+  final String languageCode;
+}
+
 /// Sent by the API client when the tokens can't be refreshed any more.
 final class AuthSessionExpired extends AuthEvent {
   const AuthSessionExpired();

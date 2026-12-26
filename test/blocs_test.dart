@@ -2018,27 +2018,108 @@ void main() {
       },
     );
 
-    test('a ticket created on this device isn\'t requested', () async {
-      final adapter = _FakeAdapter({});
-      final bloc = SupportTicketsBloc(
-        dio: Dio(BaseOptions(baseUrl: 'https://test'))
-          ..httpClientAdapter = adapter,
-      );
-      bloc.add(
-        const SupportTicketCreated(
-          category: 'Other',
-          title: 'Local',
-          description: 'Only here',
+    group('creating', () {
+      late _FakeAdapter adapter;
+      SupportTicketsBloc build(Map<String, (int, Object)> responses) {
+        adapter = _FakeAdapter(responses);
+        return SupportTicketsBloc(
+          dio: Dio(BaseOptions(baseUrl: 'https://test'))
+            ..httpClientAdapter = adapter,
+        );
+      }
+
+      const created = {
+        'id': '33333333-3333-3333-3333-333333333333',
+        'ticketNumber': 'TCK-9',
+        'type': 'Booking',
+        'status': 'Open',
+        'subject': 'Не можам да откажам',
+        'description': 'Копчето за откажување не работи.',
+        'createdAtUtc': '2026-12-26T10:00:00Z',
+      };
+
+      blocTest<SupportTicketsBloc, SupportTicketsState>(
+        'sends the ticket as the website does and shows it first',
+        wait: blocWait,
+        build: () => build({
+          '/api/me/tickets': (200, {'success': true, 'data': created}),
+        }),
+        act: (bloc) => bloc.add(
+          const SupportTicketCreated(
+            category: 'Booking',
+            title: ' Не можам да откажам ',
+            description: 'Копчето за откажување не работи.',
+          ),
         ),
+        verify: (bloc) {
+          final request = adapter.requests.single;
+          expect(request.method, 'POST');
+          final body = request.data as Map<String, Object?>;
+          expect(body['type'], 'Booking');
+          expect(body['priority'], 'Normal');
+          expect(body['subject'], 'Не можам да откажам');
+          expect(body['attachmentMediaAssetIds'], isEmpty);
+          expect(bloc.state.create.status, TicketCreateStatus.created);
+          expect(bloc.state.create.ticketId, created['id']);
+          expect(bloc.state.tickets.first.number, 'TCK-9');
+          expect(
+            bloc.state.detailsStatusFor(created['id']!),
+            SupportTicketsStatus.loaded,
+          );
+        },
       );
-      await bloc.stream.first;
-      final id = bloc.state.tickets.single.id;
-      bloc.add(SupportTicketDetailsRequested(id));
-      await bloc.stream.first;
-      expect(adapter.requests, isEmpty);
-      expect(bloc.state.detailsStatusFor(id), SupportTicketsStatus.loaded);
-      expect(bloc.state.detailsFor(id)?.title, 'Local');
-      await bloc.close();
+
+      blocTest<SupportTicketsBloc, SupportTicketsState>(
+        'a refused ticket keeps the list and reports the error',
+        wait: blocWait,
+        build: () => build({
+          '/api/me/tickets': (
+            400,
+            {
+              'success': false,
+              'errors': [
+                {'code': 'VALIDATION_ERROR', 'field': 'subject'},
+              ],
+            },
+          ),
+        }),
+        act: (bloc) => bloc.add(
+          const SupportTicketCreated(
+            category: 'Other',
+            title: 'Ааа',
+            description: 'Нешто не е во ред.',
+          ),
+        ),
+        verify: (bloc) {
+          expect(bloc.state.create.status, TicketCreateStatus.failed);
+          expect(bloc.state.create.error, isNotNull);
+          expect(bloc.state.create.attachmentFailed, isFalse);
+          expect(bloc.state.tickets, isEmpty);
+        },
+      );
+
+      blocTest<SupportTicketsBloc, SupportTicketsState>(
+        'an attachment that can\'t be read stops before the ticket is sent',
+        wait: blocWait,
+        build: () => build(const {}),
+        act: (bloc) => bloc.add(
+          const SupportTicketCreated(
+            category: 'Technical',
+            title: 'Слика',
+            description: 'Види ја сликата во прилог.',
+            attachment: SupportAttachment(
+              fileName: 'missing.png',
+              localPath: 'Z:/does/not/exist.png',
+              type: SupportAttachmentType.image,
+            ),
+          ),
+        ),
+        verify: (bloc) {
+          expect(adapter.requests, isEmpty);
+          expect(bloc.state.create.status, TicketCreateStatus.failed);
+          expect(bloc.state.create.attachmentFailed, isTrue);
+        },
+      );
     });
   });
 
@@ -2625,6 +2706,149 @@ void main() {
         expect(tokens.refresh, 'refresh');
       },
     );
+
+    group('profile and language', () {
+      late _FakeAdapter adapter;
+      final signedIn = AuthUser.fromJson(const {
+        'id': 'u1',
+        'email': 'ana@example.com',
+        'roles': ['Buyer'],
+        'firstName': 'Ана',
+        'lastName': 'Петрова',
+        'phone': '070111222',
+        'preferredCurrencyCode': 'EUR',
+        'preferredLanguage': 'mk',
+        'city': {
+          'settlementId': 's9',
+          'name': 'Охрид',
+          'municipalityName': 'Охрид',
+        },
+      });
+      Map<String, Object?> body(int i) =>
+          adapter.requests[i].data as Map<String, Object?>;
+
+      AuthBloc build(Map<String, (int, Object)> responses) {
+        adapter = _FakeAdapter(responses);
+        return AuthBloc(
+          dio: Dio(BaseOptions(baseUrl: 'https://test'))
+            ..httpClientAdapter = adapter,
+          tokenStorage: tokens,
+        );
+      }
+
+      blocTest<AuthBloc, AuthState>(
+        'saving the profile sends the split name and keeps the rest',
+        wait: blocWait,
+        build: () => build({
+          '/api/users/me': (
+            200,
+            {
+              'success': true,
+              'data': {
+                'id': 'u1',
+                'email': 'ana@example.com',
+                'roles': ['Buyer'],
+                'firstName': 'Ана',
+                'lastName': 'Петрова Николова',
+                'phone': '070999888',
+              },
+            },
+          ),
+        }),
+        seed: () => AuthState(user: signedIn),
+        act: (bloc) => bloc.add(
+          const AuthProfileUpdateRequested(
+            fullName: ' Ана  Петрова Николова ',
+            phone: ' 070999888 ',
+          ),
+        ),
+        verify: (bloc) {
+          expect(adapter.requests.single.method, 'PUT');
+          expect(body(0), {
+            'firstName': 'Ана',
+            'lastName': 'Петрова Николова',
+            'displayName': null,
+            'phone': '070999888',
+            'preferredCurrencyCode': 'EUR',
+            'settlementId': 's9',
+          });
+          expect(bloc.state.operation, AuthOperation.updateProfile);
+          expect(bloc.state.status, AuthOperationStatus.succeeded);
+          expect(bloc.state.user!.lastName, 'Петрова Николова');
+          expect(bloc.state.user!.phone, '070999888');
+        },
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a refused profile save keeps the user and reports the error',
+        wait: blocWait,
+        build: () => build({
+          '/api/users/me': (
+            400,
+            {
+              'success': false,
+              'errors': [
+                {'code': 'VALIDATION_ERROR', 'field': 'phone'},
+              ],
+            },
+          ),
+        }),
+        seed: () => AuthState(user: signedIn),
+        act: (bloc) => bloc.add(
+          const AuthProfileUpdateRequested(fullName: 'Ана', phone: 'x'),
+        ),
+        verify: (bloc) {
+          expect(bloc.state.status, AuthOperationStatus.failed);
+          expect(bloc.state.error, isNotNull);
+          expect(bloc.state.user!.phone, '070111222');
+        },
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'a new language is saved on the backend',
+        wait: blocWait,
+        build: () => build({
+          '/api/users/me/language': (
+            200,
+            {
+              'success': true,
+              'data': {
+                'id': 'u1',
+                'email': 'ana@example.com',
+                'roles': ['Buyer'],
+                'preferredLanguage': 'en',
+              },
+            },
+          ),
+        }),
+        seed: () => AuthState(user: signedIn),
+        act: (bloc) => bloc.add(const AuthPreferredLanguageChanged('en')),
+        verify: (bloc) {
+          expect(adapter.requests.single.method, 'PUT');
+          expect(body(0), {'languageCode': 'en'});
+          expect(bloc.state.user!.preferredLanguage, 'en');
+        },
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'the same language, Albanian, or nobody signed in sends nothing',
+        wait: blocWait,
+        build: () => build(const {}),
+        seed: () => AuthState(user: signedIn),
+        act: (bloc) => bloc
+          ..add(const AuthPreferredLanguageChanged('mk'))
+          ..add(const AuthPreferredLanguageChanged('sq')),
+        verify: (_) => expect(adapter.requests, isEmpty),
+      );
+
+      blocTest<AuthBloc, AuthState>(
+        'signed out: no language request',
+        wait: blocWait,
+        build: () => build(const {}),
+        act: (bloc) => bloc.add(const AuthPreferredLanguageChanged('en')),
+        verify: (_) => expect(adapter.requests, isEmpty),
+      );
+    });
 
     blocTest<AuthBloc, AuthState>(
       'admin accounts are refused and their tokens are not stored',

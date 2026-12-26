@@ -1656,4 +1656,33 @@ class AppLocalizationsMk extends AppLocalizations {
   @override
   String get accountSelfDeleteForbidden =>
       'Администраторските сметки ги брише администратор.';
+
+  @override
+  String get profileSaved => 'Профилот е зачуван.';
+
+  @override
+  String get profileSaveFailed => 'Профилот не е зачуван. Обидете се повторно.';
+
+  @override
+  String get newTicketCategoryReviews => 'Рецензии';
+
+  @override
+  String get newTicketCategoryTechnical => 'Технички проблем';
+
+  @override
+  String get newTicketLengthHint =>
+      'Насловот треба да има најмалку 4 знаци, а описот најмалку 10.';
+
+  @override
+  String get newTicketSending => 'Се испраќа…';
+
+  @override
+  String get newTicketSent => 'Тикетот е испратен.';
+
+  @override
+  String get newTicketFailed => 'Тикетот не е испратен. Обидете се повторно.';
+
+  @override
+  String get newTicketAttachmentFailed =>
+      'Прилогот не може да се прикачи. Обидете се повторно или отстранете го.';
 }

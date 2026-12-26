@@ -113,23 +113,41 @@ class SupportTicket {
   final TicketStatus status;
   final List<SupportAttachment> attachments;
 
-  /// [category] in the current language. The backend sends a type name
-  /// ("Booking"); a ticket created on this device already holds the label.
-  String get categoryLabel {
-    switch (category) {
+  /// The ticket types the backend takes (`type` in `POST /api/me/tickets`),
+  /// in the order New Ticket offers them. Same list as the website.
+  static const types = [
+    'Booking',
+    'Listing',
+    'Payment',
+    'Review',
+    'Technical',
+    'Other',
+  ];
+
+  /// [category] in the current language.
+  String get categoryLabel => labelForType(category);
+
+  /// A backend ticket type ("Booking") in the current language; an unknown
+  /// one is shown as it is.
+  static String labelForType(String type) {
+    switch (type) {
       case 'Booking':
         return AppStrings.newTicketCategoryReservations;
       case 'Listing':
         return AppStrings.newTicketCategoryListings;
       case 'Payment':
         return AppStrings.newTicketCategoryPayments;
+      case 'Review':
+        return AppStrings.newTicketCategoryReviews;
+      case 'Technical':
+        return AppStrings.newTicketCategoryTechnical;
       case 'Account':
       case 'Profile':
         return AppStrings.newTicketCategoryProfile;
       case 'Other':
         return AppStrings.newTicketCategoryOther;
       default:
-        return category;
+        return type;
     }
   }
 }

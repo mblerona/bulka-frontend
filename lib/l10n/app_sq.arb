@@ -513,5 +513,14 @@
   "accountDeletePasswordInvalid": "Fjalëkalimi nuk është i saktë.",
   "accountDeleteFailed": "Llogaria nuk mund të fshihej në mënyrë të sigurt. Asgjë nuk ndryshoi. Provoni përsëri ose kontaktoni mbështetjen.",
   "accountDeletionNotConfigured": "Fshirja e llogarive është çaktivizuar përkohësisht. Kontaktoni mbështetjen.",
-  "accountSelfDeleteForbidden": "Llogaritë e administratorëve i fshin një administrator."
+  "accountSelfDeleteForbidden": "Llogaritë e administratorëve i fshin një administrator.",
+  "profileSaved": "Profili u ruajt.",
+  "profileSaveFailed": "Profili nuk u ruajt. Provoni përsëri.",
+  "newTicketCategoryReviews": "Vlerësime",
+  "newTicketCategoryTechnical": "Problem teknik",
+  "newTicketLengthHint": "Titulli duhet të ketë të paktën 4 karaktere dhe përshkrimi të paktën 10.",
+  "newTicketSending": "Po dërgohet…",
+  "newTicketSent": "Bileta u dërgua.",
+  "newTicketFailed": "Bileta nuk u dërgua. Provoni përsëri.",
+  "newTicketAttachmentFailed": "Bashkëngjitja nuk u ngarkua. Provoni përsëri ose hiqeni."
 }

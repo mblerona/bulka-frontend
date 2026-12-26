@@ -3183,6 +3183,60 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Администраторските сметки ги брише администратор.'**
   String get accountSelfDeleteForbidden;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот е зачуван.'**
+  String get profileSaved;
+
+  /// No description provided for @profileSaveFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот не е зачуван. Обидете се повторно.'**
+  String get profileSaveFailed;
+
+  /// No description provided for @newTicketCategoryReviews.
+  ///
+  /// In mk, this message translates to:
+  /// **'Рецензии'**
+  String get newTicketCategoryReviews;
+
+  /// No description provided for @newTicketCategoryTechnical.
+  ///
+  /// In mk, this message translates to:
+  /// **'Технички проблем'**
+  String get newTicketCategoryTechnical;
+
+  /// No description provided for @newTicketLengthHint.
+  ///
+  /// In mk, this message translates to:
+  /// **'Насловот треба да има најмалку 4 знаци, а описот најмалку 10.'**
+  String get newTicketLengthHint;
+
+  /// No description provided for @newTicketSending.
+  ///
+  /// In mk, this message translates to:
+  /// **'Се испраќа…'**
+  String get newTicketSending;
+
+  /// No description provided for @newTicketSent.
+  ///
+  /// In mk, this message translates to:
+  /// **'Тикетот е испратен.'**
+  String get newTicketSent;
+
+  /// No description provided for @newTicketFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Тикетот не е испратен. Обидете се повторно.'**
+  String get newTicketFailed;
+
+  /// No description provided for @newTicketAttachmentFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Прилогот не може да се прикачи. Обидете се повторно или отстранете го.'**
+  String get newTicketAttachmentFailed;
 }
 
 class _AppLocalizationsDelegate

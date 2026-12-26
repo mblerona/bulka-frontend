@@ -8,6 +8,7 @@ import 'package:agroekoturizam/core/network/api_response.dart';
 import 'package:agroekoturizam/core/network/auth_interceptor.dart';
 import 'package:agroekoturizam/core/network/token_storage.dart';
 import 'package:agroekoturizam/models/auth_user.dart';
+import 'package:agroekoturizam/models/registration_profile.dart';
 import 'package:agroekoturizam/models/user_role.dart';
 
 part 'auth_event.dart';
@@ -34,7 +35,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthPasswordResetRequested>(_onPasswordResetRequested);
     on<AuthLogoutRequested>(_onLogoutRequested);
     on<AuthSessionExpired>(_onSessionExpired);
+    on<AuthProfileUpdateRequested>(_onProfileUpdateRequested);
+    on<AuthPreferredLanguageChanged>(_onPreferredLanguageChanged);
   }
+
+  /// Languages the backend keeps for a user. The website only saves these
+  /// two, so Albanian isn't sent (yet).
+  static const backendLanguages = {'mk', 'en'};
 
   final Dio _dio;
   final TokenStorage _tokenStorage;
@@ -235,6 +242,91 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     if (refreshToken != null) await _revokeSession(refreshToken);
     await _tokenStorage.clear();
     emit(state.succeeded(signedOut: true));
+  }
+
+  /// `PUT /api/users/me` with the body the website sends: the name and
+  /// phone from the form; display name, currency and city unchanged. The
+  /// response is the updated user.
+  Future<void> _onProfileUpdateRequested(
+    AuthProfileUpdateRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final user = state.user;
+    if (user == null || state.isInProgress(AuthOperation.updateProfile)) {
+      return;
+    }
+    emit(state.started(AuthOperation.updateProfile));
+    final profile = RegistrationProfile(
+      fullName: event.fullName.trim(),
+      email: user.email,
+      phone: event.phone.trim(),
+      role: user.role ?? UserRole.buyer,
+    );
+    final displayName = user.displayName?.trim() ?? '';
+    try {
+      final updated = await _putUser('/api/users/me', {
+        'firstName': profile.firstName,
+        'lastName': profile.lastName,
+        'displayName': displayName.isEmpty ? null : displayName,
+        'phone': profile.phone,
+        'preferredCurrencyCode': user.preferredCurrencyCode ?? 'MKD',
+        'settlementId': user.city?.settlementId,
+      });
+      emit(state.succeeded(user: updated));
+    } on ApiException catch (e) {
+      emit(state.failed(e));
+    }
+  }
+
+  Future<void> _onPreferredLanguageChanged(
+    AuthPreferredLanguageChanged event,
+    Emitter<AuthState> emit,
+  ) async {
+    final code = event.languageCode.toLowerCase();
+    final user = state.user;
+    if (user == null ||
+        !backendLanguages.contains(code) ||
+        user.preferredLanguage?.toLowerCase() == code) {
+      return;
+    }
+    try {
+      final updated = await _putUser('/api/users/me/language', {
+        'languageCode': code,
+      });
+      // Only the user changes; the latest request's status stays as it was.
+      if (state.user?.id != updated.id) return;
+      emit(
+        AuthState(
+          user: updated,
+          operation: state.operation,
+          status: state.status,
+          error: state.error,
+          emailVerificationRequired: state.emailVerificationRequired,
+        ),
+      );
+    } on ApiException {
+      // Not important enough to bother the user; tried again next change.
+    }
+  }
+
+  /// PUTs [body] to [path] and returns the user from the envelope's `data`.
+  Future<AuthUser> _putUser(String path, Map<String, Object?> body) async {
+    final Response<Object?> response;
+    try {
+      response = await _dio.put<Object?>(path, data: body);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+    final json = response.data;
+    if (json is! Map<String, dynamic>) {
+      throw const ApiException(kind: ApiErrorKind.unknown);
+    }
+    final envelope = ApiResponse<Object?>.fromJson(json, (data) => data);
+    final data = envelope.data;
+    if (!envelope.success || data is! Map<String, dynamic>) {
+      throw ApiException.fromEnvelope(envelope);
+    }
+    return AuthUser.fromJson(data);
   }
 
   /// The tokens could no longer be refreshed ([AuthInterceptor] already

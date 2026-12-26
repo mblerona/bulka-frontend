@@ -1651,4 +1651,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get accountSelfDeleteForbidden =>
       'Admin accounts are deleted by an administrator.';
+
+  @override
+  String get profileSaved => 'Profile saved.';
+
+  @override
+  String get profileSaveFailed =>
+      'The profile wasn\'t saved. Please try again.';
+
+  @override
+  String get newTicketCategoryReviews => 'Reviews';
+
+  @override
+  String get newTicketCategoryTechnical => 'Technical problem';
+
+  @override
+  String get newTicketLengthHint =>
+      'The title needs at least 4 characters and the description at least 10.';
+
+  @override
+  String get newTicketSending => 'Sending…';
+
+  @override
+  String get newTicketSent => 'Your ticket was sent.';
+
+  @override
+  String get newTicketFailed => 'The ticket wasn\'t sent. Please try again.';
+
+  @override
+  String get newTicketAttachmentFailed =>
+      'The attachment couldn\'t be uploaded. Try again or remove it.';
 }

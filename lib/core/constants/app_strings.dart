@@ -622,6 +622,15 @@ class AppStrings {
   static String get accountDeletionNotConfigured =>
       _s.accountDeletionNotConfigured;
   static String get accountSelfDeleteForbidden => _s.accountSelfDeleteForbidden;
+  static String get profileSaved => _s.profileSaved;
+  static String get profileSaveFailed => _s.profileSaveFailed;
+  static String get newTicketCategoryReviews => _s.newTicketCategoryReviews;
+  static String get newTicketCategoryTechnical => _s.newTicketCategoryTechnical;
+  static String get newTicketLengthHint => _s.newTicketLengthHint;
+  static String get newTicketSending => _s.newTicketSending;
+  static String get newTicketSent => _s.newTicketSent;
+  static String get newTicketFailed => _s.newTicketFailed;
+  static String get newTicketAttachmentFailed => _s.newTicketAttachmentFailed;
 
   // ── Same in every language ──
   static const String languageCodeMk = 'MK';

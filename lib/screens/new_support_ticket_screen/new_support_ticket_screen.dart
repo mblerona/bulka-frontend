@@ -7,6 +7,7 @@ import 'package:agroekoturizam/core/constants/app_colors.dart';
 import 'package:agroekoturizam/core/constants/app_dimensions.dart';
 import 'package:agroekoturizam/core/constants/app_strings.dart';
 import 'package:agroekoturizam/models/support_attachment.dart';
+import 'package:agroekoturizam/models/support_ticket.dart';
 import 'package:agroekoturizam/widgets/dashed_border_box.dart';
 import 'package:agroekoturizam/widgets/labeled_text_field.dart';
 import 'package:agroekoturizam/widgets/primary_button.dart';
@@ -24,13 +25,14 @@ class NewSupportTicketScreen extends StatefulWidget {
 class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
   // A getter so the labels follow the current language; the selection is
   // kept as an index so it survives a language switch.
+  // The index points into SupportTicket.types, the backend's ticket types.
   static List<String> get _categories => [
-    AppStrings.newTicketCategoryReservations,
-    AppStrings.newTicketCategoryListings,
-    AppStrings.newTicketCategoryPayments,
-    AppStrings.newTicketCategoryProfile,
-    AppStrings.newTicketCategoryOther,
+    for (final type in SupportTicket.types) SupportTicket.labelForType(type),
   ];
+
+  // The backend's limits (the same checks as the website's contact form).
+  static const _titleLength = (min: 4, max: 160);
+  static const _descriptionLength = (min: 10, max: 4000);
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
@@ -38,6 +40,10 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
   int _categoryIndex = 0;
   SupportAttachment? _attachment;
   bool _isValid = false;
+
+  /// Something was typed, but the title or description is too short (or
+  /// too long).
+  bool _showLengthHint = false;
 
   @override
   void initState() {
@@ -54,11 +60,19 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
   }
 
   void _updateValidity() {
+    final title = _titleController.text.trim().length;
+    final description = _descriptionController.text.trim().length;
     final isValid =
-        _titleController.text.trim().isNotEmpty &&
-        _descriptionController.text.trim().isNotEmpty;
-    if (isValid != _isValid) {
-      setState(() => _isValid = isValid);
+        title >= _titleLength.min &&
+        title <= _titleLength.max &&
+        description >= _descriptionLength.min &&
+        description <= _descriptionLength.max;
+    final showHint = !isValid && (title > 0 || description > 0);
+    if (isValid != _isValid || showHint != _showLengthHint) {
+      setState(() {
+        _isValid = isValid;
+        _showLengthHint = showHint;
+      });
     }
   }
 
@@ -151,19 +165,46 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
     if (!_isValid) return;
     context.read<SupportTicketsBloc>().add(
       SupportTicketCreated(
-        category: _categories[_categoryIndex],
+        category: SupportTicket.types[_categoryIndex],
         title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         attachment: _attachment,
       ),
     );
-    // My Tickets watches SupportTicketsBloc, so it shows the new ticket
-    // (first in the list) as soon as we're back.
-    Navigator.of(context).pop();
+  }
+
+  /// Sent: back to My Tickets, which shows the new ticket first. Failed:
+  /// the form stays filled in, with the reason in a snackbar.
+  void _onCreateChanged(BuildContext context, SupportTicketsState state) {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final create = state.create;
+    if (create.status == TicketCreateStatus.created) {
+      messenger.showSnackBar(SnackBar(content: Text(AppStrings.newTicketSent)));
+      Navigator.of(context).pop();
+    } else if (create.status == TicketCreateStatus.failed) {
+      final message = create.attachmentFailed
+          ? AppStrings.newTicketAttachmentFailed
+          : (create.error?.message ?? AppStrings.newTicketFailed);
+      messenger.showSnackBar(SnackBar(content: Text(message)));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
+    final sending = context.select(
+      (SupportTicketsBloc bloc) =>
+          bloc.state.create.status == TicketCreateStatus.sending,
+    );
+    return BlocListener<SupportTicketsBloc, SupportTicketsState>(
+      listenWhen: (before, now) =>
+          before.create.status != now.create.status &&
+          now.create.status != TicketCreateStatus.sending,
+      listener: _onCreateChanged,
+      child: _buildScreen(sending: sending),
+    );
+  }
+
+  Widget _buildScreen({required bool sending}) {
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
@@ -211,11 +252,23 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
                       onRemove: _removeAttachment,
                     ),
                     const SizedBox(height: AppDimensions.newTicketBodyGap),
+                    if (_showLengthHint) ...[
+                      Text(
+                        AppStrings.newTicketLengthHint,
+                        style: const TextStyle(
+                          fontSize: AppDimensions.dsFieldLabelFontSize,
+                          color: AppColors.agroInk500,
+                        ),
+                      ),
+                      const SizedBox(height: AppDimensions.dsFieldGap),
+                    ],
                     PrimaryButton(
-                      label: AppStrings.newTicketSubmitButton,
+                      label: sending
+                          ? AppStrings.newTicketSending
+                          : AppStrings.newTicketSubmitButton,
                       backgroundColor: AppColors.actionPrimary,
                       disabledForegroundColor: AppColors.white,
-                      onPressed: _isValid ? _handleSubmit : null,
+                      onPressed: _isValid && !sending ? _handleSubmit : null,
                     ),
                   ],
                 ),

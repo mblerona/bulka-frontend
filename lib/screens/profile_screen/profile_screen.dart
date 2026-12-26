@@ -116,7 +116,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// Signed in: saves the name and phone on the backend
+  /// (`PUT /api/users/me`); the fields count as saved once it answers.
+  /// Email and city can't be changed here (the backend's update has no
+  /// email, and the city is picked from its settlements). Without a user
+  /// (sample data) the change is kept on the screen only.
   void _handleSave() {
+    if (context.read<AuthBloc>().state.user != null) {
+      context.read<AuthBloc>().add(
+        AuthProfileUpdateRequested(
+          fullName: _nameController.text,
+          phone: _phoneController.text,
+        ),
+      );
+      return;
+    }
+    _markSaved();
+  }
+
+  void _markSaved() {
     setState(() {
       _savedName = _nameController.text;
       _savedEmail = _emailController.text;
@@ -124,8 +142,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _savedCity = _cityController.text;
       _hasChanges = false;
     });
-    // TODO: persist these fields (including city) to the backend/database
-    // once it exists — same save pathway as the rest of the registration data.
+  }
+
+  void _onAuthChanged(BuildContext context, AuthState state) {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    if (state.status == AuthOperationStatus.succeeded) {
+      final user = state.user;
+      if (user != null) {
+        // What the backend saved, e.g. the name trimmed.
+        _nameController.text = user.fullName;
+        _phoneController.text = user.phone ?? '';
+      }
+      _markSaved();
+      messenger.showSnackBar(SnackBar(content: Text(AppStrings.profileSaved)));
+    } else if (state.status == AuthOperationStatus.failed) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(state.error?.message ?? AppStrings.profileSaveFailed),
+        ),
+      );
+    }
   }
 
   String get _roleLabel => _profile.role == UserRole.buyer
@@ -146,6 +182,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (before, now) =>
+          now.operation == AuthOperation.updateProfile &&
+          now.status != AuthOperationStatus.inProgress &&
+          (before.operation != now.operation || before.status != now.status),
+      listener: _onAuthChanged,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    final signedIn = context.select((AuthBloc bloc) => bloc.state.isLoggedIn);
+    final saving = context.select(
+      (AuthBloc bloc) => bloc.state.isInProgress(AuthOperation.updateProfile),
+    );
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(
@@ -272,6 +323,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           hintText: AppStrings.emailPlaceholder,
                           keyboardType: TextInputType.emailAddress,
                           controller: _emailController,
+                          readOnly: signedIn,
                         ),
                         const SizedBox(height: AppDimensions.profileFieldsGap),
                         LabeledTextField(
@@ -285,6 +337,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           label: AppStrings.profileCityLabel,
                           hintText: AppStrings.profileCityPlaceholder,
                           controller: _cityController,
+                          readOnly: signedIn,
                         ),
                       ],
                     ),
@@ -306,8 +359,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     PrimaryButton(
                       label: AppStrings.profileSaveButton,
                       backgroundColor: AppColors.actionPrimary,
-                      disabledForegroundColor: AppColors.white,
-                      onPressed: _hasChanges ? _handleSave : null,
+                      onPressed: _hasChanges && !saving ? _handleSave : null,
                     ),
                   ],
                 ),

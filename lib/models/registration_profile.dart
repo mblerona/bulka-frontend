@@ -18,12 +18,13 @@ class RegistrationProfile {
   });
 
   /// The signed-in account's details, for screens that show the user's own
-  /// profile. The backend doesn't store a city, so it starts empty.
+  /// profile. [city] is the backend's settlement and municipality, if set.
   factory RegistrationProfile.fromAuthUser(AuthUser user) {
     return RegistrationProfile(
       fullName: user.fullName,
       email: user.email,
       phone: user.phone ?? '',
+      city: user.city?.label ?? '',
       role: user.role ?? UserRole.buyer,
     );
   }

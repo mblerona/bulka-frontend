@@ -566,5 +566,14 @@
   "accountDeletePasswordInvalid": "Лозинката не е точна.",
   "accountDeleteFailed": "Сметката не може безбедно да се избрише. Ништо не е променето. Обидете се повторно или контактирајте со поддршката.",
   "accountDeletionNotConfigured": "Бришењето на сметки е привремено исклучено. Контактирајте со поддршката.",
-  "accountSelfDeleteForbidden": "Администраторските сметки ги брише администратор."
+  "accountSelfDeleteForbidden": "Администраторските сметки ги брише администратор.",
+  "profileSaved": "Профилот е зачуван.",
+  "profileSaveFailed": "Профилот не е зачуван. Обидете се повторно.",
+  "newTicketCategoryReviews": "Рецензии",
+  "newTicketCategoryTechnical": "Технички проблем",
+  "newTicketLengthHint": "Насловот треба да има најмалку 4 знаци, а описот најмалку 10.",
+  "newTicketSending": "Се испраќа…",
+  "newTicketSent": "Тикетот е испратен.",
+  "newTicketFailed": "Тикетот не е испратен. Обидете се повторно.",
+  "newTicketAttachmentFailed": "Прилогот не може да се прикачи. Обидете се повторно или отстранете го."
 }

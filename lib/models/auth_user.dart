@@ -18,6 +18,9 @@ class AuthUser {
     this.twoFactorEnabled = false,
     this.providerProfileStatus,
     this.providerQuestionnaireRequired = false,
+    this.preferredCurrencyCode,
+    this.preferredLanguage,
+    this.city,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -41,6 +44,11 @@ class AuthUser {
       providerProfileStatus: json['providerProfileStatus'] as String?,
       providerQuestionnaireRequired:
           json['providerQuestionnaireRequired'] as bool? ?? false,
+      preferredCurrencyCode: json['preferredCurrencyCode'] as String?,
+      preferredLanguage: json['preferredLanguage'] as String?,
+      city: json['city'] is Map<String, dynamic>
+          ? AuthUserCity.fromJson(json['city'] as Map<String, dynamic>)
+          : null,
     );
   }
 
@@ -62,6 +70,16 @@ class AuthUser {
   final String? providerProfileStatus;
   final bool providerQuestionnaireRequired;
 
+  /// e.g. `MKD`; sent back unchanged when the profile is saved.
+  final String? preferredCurrencyCode;
+
+  /// The language the backend uses for this user's emails (`mk`, `en`).
+  final String? preferredLanguage;
+
+  /// The user's place, picked from the backend's settlements (the website
+  /// has a picker; the app only shows it for now).
+  final AuthUserCity? city;
+
   /// Which side of the app this account uses, or null for accounts the
   /// mobile app doesn't support (e.g. "Admin"). Provider accounts also have
   /// the "Buyer" role (`["Buyer", "Provider"]`), so Provider is checked
@@ -81,4 +99,34 @@ class AuthUser {
     if (name.isNotEmpty) return name;
     return displayName ?? email;
   }
+}
+
+/// `city` in the user JSON: a settlement and its municipality. Field names
+/// from the website (`settlementId`, `municipalityId`, `name`,
+/// `municipalityName`); not yet seen from the app.
+class AuthUserCity {
+  const AuthUserCity({
+    this.settlementId,
+    this.municipalityId,
+    this.name,
+    this.municipalityName,
+  });
+
+  factory AuthUserCity.fromJson(Map<String, dynamic> json) => AuthUserCity(
+    settlementId: json['settlementId']?.toString(),
+    municipalityId: json['municipalityId']?.toString(),
+    name: json['name'] as String?,
+    municipalityName: json['municipalityName'] as String?,
+  );
+
+  final String? settlementId;
+  final String? municipalityId;
+  final String? name;
+  final String? municipalityName;
+
+  /// "Башино Село, Велес", as the website shows it.
+  String get label => [
+    name,
+    municipalityName,
+  ].whereType<String>().where((part) => part.trim().isNotEmpty).join(', ');
 }

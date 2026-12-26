@@ -513,5 +513,14 @@
   "accountDeletePasswordInvalid": "The password isn't correct.",
   "accountDeleteFailed": "The account couldn't be deleted safely. Nothing was changed. Try again or contact support.",
   "accountDeletionNotConfigured": "Account deletion is switched off for now. Please contact support.",
-  "accountSelfDeleteForbidden": "Admin accounts are deleted by an administrator."
+  "accountSelfDeleteForbidden": "Admin accounts are deleted by an administrator.",
+  "profileSaved": "Profile saved.",
+  "profileSaveFailed": "The profile wasn't saved. Please try again.",
+  "newTicketCategoryReviews": "Reviews",
+  "newTicketCategoryTechnical": "Technical problem",
+  "newTicketLengthHint": "The title needs at least 4 characters and the description at least 10.",
+  "newTicketSending": "Sending…",
+  "newTicketSent": "Your ticket was sent.",
+  "newTicketFailed": "The ticket wasn't sent. Please try again.",
+  "newTicketAttachmentFailed": "The attachment couldn't be uploaded. Try again or remove it."
 }

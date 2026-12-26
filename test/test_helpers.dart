@@ -21,6 +21,34 @@ Future<void> loadAppFonts() async {
 /// Unknown paths get a 404.
 class FakeBackendAdapter implements HttpClientAdapter {
   static const Map<String, Object> responses = {
+    '/api/me/tickets/ticket-1': {
+      'success': true,
+      'data': {
+        'id': 'ticket-1',
+        'ticketNumber': 'TCK-1',
+        'type': 'Booking',
+        'status': 'Open',
+        'subject': 'Прашање за резервација',
+        'description': 'Дали може доцна пристигнување?',
+        'createdAtUtc': '2026-12-20T09:00:00Z',
+        'attachments': [],
+        'messages': [],
+      },
+    },
+    '/api/me/tickets': {
+      'success': true,
+      'data': [
+        {
+          'id': 'ticket-1',
+          'ticketNumber': 'TCK-1',
+          'type': 'Booking',
+          'status': 'Open',
+          'subject': 'Прашање за резервација',
+          'description': 'Дали може доцна пристигнување?',
+          'createdAtUtc': '2026-12-20T09:00:00Z',
+        },
+      ],
+    },
     '/api/categories': {
       'success': true,
       'data': [

@@ -1656,4 +1656,33 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get accountSelfDeleteForbidden =>
       'Llogaritë e administratorëve i fshin një administrator.';
+
+  @override
+  String get profileSaved => 'Profili u ruajt.';
+
+  @override
+  String get profileSaveFailed => 'Profili nuk u ruajt. Provoni përsëri.';
+
+  @override
+  String get newTicketCategoryReviews => 'Vlerësime';
+
+  @override
+  String get newTicketCategoryTechnical => 'Problem teknik';
+
+  @override
+  String get newTicketLengthHint =>
+      'Titulli duhet të ketë të paktën 4 karaktere dhe përshkrimi të paktën 10.';
+
+  @override
+  String get newTicketSending => 'Po dërgohet…';
+
+  @override
+  String get newTicketSent => 'Bileta u dërgua.';
+
+  @override
+  String get newTicketFailed => 'Bileta nuk u dërgua. Provoni përsëri.';
+
+  @override
+  String get newTicketAttachmentFailed =>
+      'Bashkëngjitja nuk u ngarkua. Provoni përsëri ose hiqeni.';
 }

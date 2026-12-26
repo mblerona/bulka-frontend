@@ -8,7 +8,6 @@ import 'package:agroekoturizam/blocs/listings/listings_bloc.dart';
 import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
 import 'package:agroekoturizam/blocs/public_listings/public_listings_bloc.dart';
 import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
-import 'package:agroekoturizam/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:agroekoturizam/core/constants/app_colors.dart';
 import 'package:agroekoturizam/core/constants/app_dimensions.dart';
@@ -78,7 +77,10 @@ class ScreenCatalog extends StatelessWidget {
     _CatalogSection('Onboarding / Auth', [
       ScreenCatalogEntry.route('Splash & Language', (_) => AppRoutes.splash),
       ScreenCatalogEntry.route('Login', (_) => AppRoutes.login),
-      ScreenCatalogEntry.route('Forgot Password', (_) => AppRoutes.forgotPassword),
+      ScreenCatalogEntry.route(
+        'Forgot Password',
+        (_) => AppRoutes.forgotPassword,
+      ),
       ScreenCatalogEntry.route(
         'Reset Password',
         (_) => AppRoutes.resetPassword('dev@example.com'),
@@ -109,7 +111,10 @@ class ScreenCatalog extends StatelessWidget {
         'Search Filters (Sheet) · Tourist',
         (_) => const _SearchFiltersPreviewScreen(),
       ),
-      ScreenCatalogEntry.route('Search Results · Tourist', (_) => AppRoutes.search),
+      ScreenCatalogEntry.route(
+        'Search Results · Tourist',
+        (_) => AppRoutes.search,
+      ),
       ScreenCatalogEntry.route('Map View · Tourist', (_) => AppRoutes.map),
       ScreenCatalogEntry.widget(
         'Listing Details (newest listing) · Tourist',
@@ -158,7 +163,10 @@ class ScreenCatalog extends StatelessWidget {
       ),
     ]),
     _CatalogSection('Provider', [
-      ScreenCatalogEntry.route('Dashboard · Provider', (_) => AppRoutes.dashboard),
+      ScreenCatalogEntry.route(
+        'Dashboard · Provider',
+        (_) => AppRoutes.dashboard,
+      ),
       ScreenCatalogEntry.route('Offers · Provider', (_) => AppRoutes.offers),
       ScreenCatalogEntry.route(
         'Availability Calendar · Provider',
@@ -192,23 +200,16 @@ class ScreenCatalog extends StatelessWidget {
     ]),
     _CatalogSection('Support', [
       ScreenCatalogEntry.route('My Tickets', (_) => AppRoutes.tickets),
-      ScreenCatalogEntry.route('New Support Ticket', (_) => AppRoutes.newTicket),
-      ScreenCatalogEntry.route('Ticket Details (first ticket, or a local one)', (
-        context,
-      ) async {
-        final tickets = context.read<SupportTicketsBloc>();
-        if (tickets.state.tickets.isEmpty) {
-          tickets.add(
-            const SupportTicketCreated(
-              category: 'Other',
-              title: 'Dev ticket',
-              description: 'A ticket created by the dev launcher.',
-            ),
-          );
-          await tickets.stream.firstWhere((s) => s.tickets.isNotEmpty);
-        }
-        return AppRoutes.ticket(tickets.state.tickets.first.id);
-      }),
+      ScreenCatalogEntry.route(
+        'New Support Ticket',
+        (_) => AppRoutes.newTicket,
+      ),
+      // The fake backend's ticket (`test_helpers.dart`); the screen loads
+      // its details itself.
+      ScreenCatalogEntry.route(
+        'Ticket Details',
+        (_) => AppRoutes.ticket('ticket-1'),
+      ),
     ]),
     _CatalogSection('Other', [
       ScreenCatalogEntry.route('Notifications', (_) => AppRoutes.notifications),

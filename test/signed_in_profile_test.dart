@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -19,6 +21,7 @@ import 'package:agroekoturizam/models/auth_user.dart';
 import 'package:agroekoturizam/models/listing_search_filter.dart';
 import 'package:agroekoturizam/models/public_listing.dart';
 import 'package:agroekoturizam/screens/listing_details_screen/listing_details_screen.dart';
+import 'package:agroekoturizam/screens/new_support_ticket_screen/new_support_ticket_screen.dart';
 import 'package:agroekoturizam/screens/profile_screen/profile_screen.dart';
 import 'package:agroekoturizam/screens/provider_dashboard_screen/provider_dashboard_screen.dart';
 import 'package:agroekoturizam/screens/provider_offers_screen/provider_offers_screen.dart';
@@ -29,13 +32,19 @@ import 'package:agroekoturizam/screens/reservation_confirmation_screen/reservati
 import 'package:agroekoturizam/screens/route_not_found_screen/route_not_found_screen.dart';
 import 'package:agroekoturizam/screens/search_results_screen/search_results_screen.dart';
 import 'package:agroekoturizam/screens/settings_screen/settings_screen.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
 import 'package:agroekoturizam/widgets/reservation_loader.dart';
 import 'package:agroekoturizam/widgets/secondary_button.dart';
 
 import 'test_helpers.dart';
 
-class _MockAuthBloc extends MockBloc<AuthEvent, AuthState>
-    implements AuthBloc {}
+class _MockAuthBloc extends MockBloc<AuthEvent, AuthState> implements AuthBloc {
+  /// The events screens sent.
+  final added = <AuthEvent>[];
+
+  @override
+  void add(AuthEvent event) => added.add(event);
+}
 
 const _tourist = AuthUser(
   id: 'u1',
@@ -54,18 +63,16 @@ const _provider = AuthUser(
   lastName: 'Стојанов',
 );
 
-Future<void> _pumpSignedIn(
+/// [states] are what the (mock) AuthBloc emits after the first frame.
+Future<_MockAuthBloc> _pumpSignedIn(
   WidgetTester tester,
   AuthUser user,
-  Widget screen,
-) async {
+  Widget screen, {
+  Stream<AuthState> states = const Stream.empty(),
+}) async {
   await usePhoneScreen(tester);
   final auth = _MockAuthBloc();
-  whenListen(
-    auth,
-    const Stream<AuthState>.empty(),
-    initialState: AuthState(user: user),
-  );
+  whenListen(auth, states, initialState: AuthState(user: user));
   await tester.pumpWidget(
     AppBlocProviders(
       initialLocale: const Locale('mk'),
@@ -78,6 +85,7 @@ Future<void> _pumpSignedIn(
     ),
   );
   await tester.pumpAndSettle();
+  return auth;
 }
 
 void main() {
@@ -102,6 +110,57 @@ void main() {
     expect(find.text('ana@example.com'), findsWidgets);
     expect(find.text('071 222 333'), findsOneWidget);
     expect(find.textContaining('Јована'), findsNothing);
+  });
+
+  testWidgets('Profile saves the name and phone on the backend', (
+    tester,
+  ) async {
+    final states = StreamController<AuthState>();
+    addTearDown(states.close);
+    final auth = await _pumpSignedIn(
+      tester,
+      _tourist,
+      const ProfileScreen(),
+      states: states.stream,
+    );
+    // Email and city can't be changed here.
+    final fields = tester.widgetList<TextField>(find.byType(TextField));
+    expect(fields.map((f) => f.readOnly), [false, true, false, true]);
+
+    PrimaryButton save() => tester.widget<PrimaryButton>(
+      find.widgetWithText(PrimaryButton, AppStrings.profileSaveButton),
+    );
+    expect(save().onPressed, isNull);
+    await tester.enterText(find.byType(TextField).at(2), '070 999 888');
+    await tester.pump();
+    await tester.ensureVisible(find.text(AppStrings.profileSaveButton));
+    await tester.tap(find.text(AppStrings.profileSaveButton));
+    await tester.pump();
+
+    final sent = auth.added.single as AuthProfileUpdateRequested;
+    expect(sent.fullName, 'Ана Петровска');
+    expect(sent.phone, '070 999 888');
+
+    // The backend answers: the change counts as saved.
+    states.add(
+      const AuthState(
+        user: AuthUser(
+          id: 'u1',
+          email: 'ana@example.com',
+          roles: ['Buyer'],
+          firstName: 'Ана',
+          lastName: 'Петровска',
+          phone: '070999888',
+        ),
+        operation: AuthOperation.updateProfile,
+        status: AuthOperationStatus.succeeded,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.text(AppStrings.profileSaved), findsOneWidget);
+    expect(find.text('070999888'), findsOneWidget);
+    expect(save().onPressed, isNull);
   });
 
   testWidgets('Profile counts the Tourist\'s reservations and favorites', (
@@ -428,6 +487,30 @@ void main() {
     await tester.enterText(fields.first, ' ANA@example.com ');
     await tester.pump();
     expect(deleteButton().onPressed, isNotNull);
+  });
+
+  testWidgets('New Ticket needs a long enough title and description', (
+    tester,
+  ) async {
+    await _pumpSignedIn(tester, _tourist, const NewSupportTicketScreen());
+    PrimaryButton send() => tester.widget<PrimaryButton>(
+      find.widgetWithText(PrimaryButton, AppStrings.newTicketSubmitButton),
+    );
+    expect(send().onPressed, isNull);
+    expect(find.text(AppStrings.newTicketLengthHint), findsNothing);
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Ааа');
+    await tester.enterText(fields.at(1), 'Кратко');
+    await tester.pump();
+    expect(find.text(AppStrings.newTicketLengthHint), findsOneWidget);
+    expect(send().onPressed, isNull);
+
+    await tester.enterText(fields.at(0), 'Аааа');
+    await tester.enterText(fields.at(1), 'Доволно долг опис.');
+    await tester.pump();
+    expect(find.text(AppStrings.newTicketLengthHint), findsNothing);
+    expect(send().onPressed, isNotNull);
   });
 
   testWidgets('download my data asks first', (tester) async {

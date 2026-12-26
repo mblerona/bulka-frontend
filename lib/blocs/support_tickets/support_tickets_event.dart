@@ -16,7 +16,9 @@ final class SupportTicketDetailsRequested extends SupportTicketsEvent {
   final String id;
 }
 
-/// From the New Support Ticket screen; the ticket starts "open".
+/// From the New Support Ticket screen: sends the ticket to the backend.
+/// [category] is a backend type from [SupportTicket.types]. The result is
+/// in [SupportTicketsState.create].
 final class SupportTicketCreated extends SupportTicketsEvent {
   const SupportTicketCreated({
     required this.category,
