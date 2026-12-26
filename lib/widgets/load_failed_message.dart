@@ -58,7 +58,7 @@ class SectionLoadingIndicator extends StatelessWidget {
         dimension: size,
         child: const CircularProgressIndicator(
           strokeWidth: 2,
-          color: AppColors.agroGreen600,
+          color: AppColors.agroGreen700,
         ),
       ),
     );

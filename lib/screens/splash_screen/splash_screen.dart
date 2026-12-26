@@ -72,7 +72,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   Widget _buildScreen(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.agroGreen700,
+      backgroundColor: AppColors.splashBackground,
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(
@@ -171,7 +171,7 @@ class _SplashContent extends StatelessWidget {
           style: const TextStyle(
             fontWeight: FontWeight.w800,
             fontSize: AppDimensions.splashTitleFontSize,
-            color: AppColors.agroForest950,
+            color: AppColors.splashTitleText,
           ),
         ),
         Flexible(

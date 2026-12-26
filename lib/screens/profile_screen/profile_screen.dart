@@ -305,7 +305,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: AppDimensions.profileBodyGap),
                     PrimaryButton(
                       label: AppStrings.profileSaveButton,
-                      disabledBackgroundColor: AppColors.agroGreen600,
+                      backgroundColor: AppColors.actionPrimary,
                       disabledForegroundColor: AppColors.white,
                       onPressed: _hasChanges ? _handleSave : null,
                     ),

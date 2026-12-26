@@ -121,7 +121,7 @@ class _ProviderOffersScreenState extends State<ProviderOffersScreen> {
                   children: [
                     PrimaryButton(
                       label: AppStrings.dashboardAddListingButton,
-                      backgroundColor: AppColors.agroGreen700,
+                      backgroundColor: AppColors.actionPrimary,
                       // The wizard lives under the Dashboard tab.
                       onPressed: () => context.go(AppRoutes.newOffer),
                     ),

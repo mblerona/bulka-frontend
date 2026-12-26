@@ -88,7 +88,7 @@ class RatingSavedScreen extends StatelessWidget {
                       ),
                       child: PrimaryButton(
                         label: AppStrings.offerPublishedGoToDashboardButton,
-                        backgroundColor: AppColors.agroGreen700,
+                        backgroundColor: AppColors.actionPrimary,
                         onPressed: () => _goToDashboard(context),
                       ),
                     ),

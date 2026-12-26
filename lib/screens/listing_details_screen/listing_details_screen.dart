@@ -916,7 +916,7 @@ class _BookingFooter extends StatelessWidget {
                   vertical: AppDimensions.dsButtonVerticalPadding,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.agroGreen700,
+                  color: AppColors.actionPrimary,
                   borderRadius: BorderRadius.circular(AppDimensions.dsRadiusMd),
                 ),
                 child: Text(

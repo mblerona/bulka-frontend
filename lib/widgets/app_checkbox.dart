@@ -16,7 +16,7 @@ class AppCheckbox extends StatelessWidget {
         width: AppDimensions.dsCheckboxSize,
         height: AppDimensions.dsCheckboxSize,
         decoration: BoxDecoration(
-          color: value ? AppColors.agroGreen600 : AppColors.white,
+          color: value ? AppColors.agroGreen700 : AppColors.white,
           borderRadius: BorderRadius.circular(AppDimensions.dsRadiusSm),
           border: value
               ? null

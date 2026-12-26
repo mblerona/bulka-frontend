@@ -471,7 +471,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
         const SizedBox(height: AppDimensions.profileBodyGap),
         PrimaryButton(
           label: AppStrings.profileSaveButton,
-          disabledBackgroundColor: AppColors.agroGreen600,
+          backgroundColor: AppColors.actionPrimary,
           disabledForegroundColor: AppColors.white,
           onPressed: _hasChanges ? _handleSave : null,
         ),
@@ -568,7 +568,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
         const SizedBox(height: AppDimensions.providerSetupSectionGap),
         PrimaryButton(
           label: AppStrings.providerSaveAndContinueButton,
-          disabledBackgroundColor: AppColors.agroGreen600,
+          backgroundColor: AppColors.actionPrimary,
           disabledForegroundColor: AppColors.white,
           onPressed: _hasChanges ? _handleSave : null,
         ),

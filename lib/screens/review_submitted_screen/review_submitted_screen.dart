@@ -113,7 +113,7 @@ class ReviewSubmittedScreen extends StatelessWidget {
                       ),
                       child: PrimaryButton(
                         label: AppStrings.backToReservationsButton,
-                        backgroundColor: AppColors.agroGreen700,
+                        backgroundColor: AppColors.actionPrimary,
                         onPressed: () => _backToReservations(context),
                       ),
                     ),

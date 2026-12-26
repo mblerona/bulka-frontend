@@ -224,7 +224,7 @@ class _RateGuestScreenState extends State<RateGuestScreen> {
             ),
             child: PrimaryButton(
               label: AppStrings.submitRatingButton,
-              backgroundColor: AppColors.agroGreen700,
+              backgroundColor: AppColors.actionPrimary,
               onPressed: _isValid && !sending ? _handleSubmit : null,
             ),
           ),
