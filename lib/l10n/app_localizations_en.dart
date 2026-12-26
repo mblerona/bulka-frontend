@@ -1776,4 +1776,32 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get providerProfileChangeNotAllowed =>
       'A change request can only be sent for an approved profile.';
+
+  @override
+  String get calendarSaved => 'The calendar was saved.';
+
+  @override
+  String get calendarSaveFailed =>
+      'The calendar wasn\'t saved. Please try again.';
+
+  @override
+  String get calendarLoadFailed => 'The calendar couldn\'t be loaded.';
+
+  @override
+  String get calendarNoListings =>
+      'You have no offers yet. Add an offer to manage its availability.';
+
+  @override
+  String get calendarNoItems =>
+      'This offer has no items with their own calendar.';
+
+  @override
+  String get calendarExperienceNote =>
+      'Experience time slots are managed on the website.';
+
+  @override
+  String get calendarSuspendedNote => 'A suspended offer is read-only.';
+
+  @override
+  String get calendarItemFallback => 'Item';
 }

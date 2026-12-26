@@ -548,5 +548,13 @@
   "providerProfileMkTranslationRequired": "The profile needs a Macedonian description.",
   "providerProfileNotFound": "The provider profile wasn't found.",
   "providerProfileChangePending": "You already have a change request waiting for approval.",
-  "providerProfileChangeNotAllowed": "A change request can only be sent for an approved profile."
+  "providerProfileChangeNotAllowed": "A change request can only be sent for an approved profile.",
+  "calendarSaved": "The calendar was saved.",
+  "calendarSaveFailed": "The calendar wasn't saved. Please try again.",
+  "calendarLoadFailed": "The calendar couldn't be loaded.",
+  "calendarNoListings": "You have no offers yet. Add an offer to manage its availability.",
+  "calendarNoItems": "This offer has no items with their own calendar.",
+  "calendarExperienceNote": "Experience time slots are managed on the website.",
+  "calendarSuspendedNote": "A suspended offer is read-only.",
+  "calendarItemFallback": "Item"
 }

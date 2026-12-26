@@ -1781,4 +1781,31 @@ class AppLocalizationsMk extends AppLocalizations {
   @override
   String get providerProfileChangeNotAllowed =>
       'Барање за промена може да се испрати само за одобрен профил.';
+
+  @override
+  String get calendarSaved => 'Календарот е зачуван.';
+
+  @override
+  String get calendarSaveFailed =>
+      'Календарот не е зачуван. Обидете се повторно.';
+
+  @override
+  String get calendarLoadFailed => 'Календарот не можеше да се вчита.';
+
+  @override
+  String get calendarNoListings =>
+      'Сè уште немате понуди. Додадете понуда за да ја уредувате достапноста.';
+
+  @override
+  String get calendarNoItems => 'Оваа понуда нема ставки со свој календар.';
+
+  @override
+  String get calendarExperienceNote =>
+      'Термините за доживувања се уредуваат на веб-страницата.';
+
+  @override
+  String get calendarSuspendedNote => 'Суспендираната понуда е само за читање.';
+
+  @override
+  String get calendarItemFallback => 'Ставка';
 }

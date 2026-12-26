@@ -3393,6 +3393,54 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Барање за промена може да се испрати само за одобрен профил.'**
   String get providerProfileChangeNotAllowed;
+
+  /// No description provided for @calendarSaved.
+  ///
+  /// In mk, this message translates to:
+  /// **'Календарот е зачуван.'**
+  String get calendarSaved;
+
+  /// No description provided for @calendarSaveFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Календарот не е зачуван. Обидете се повторно.'**
+  String get calendarSaveFailed;
+
+  /// No description provided for @calendarLoadFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Календарот не можеше да се вчита.'**
+  String get calendarLoadFailed;
+
+  /// No description provided for @calendarNoListings.
+  ///
+  /// In mk, this message translates to:
+  /// **'Сè уште немате понуди. Додадете понуда за да ја уредувате достапноста.'**
+  String get calendarNoListings;
+
+  /// No description provided for @calendarNoItems.
+  ///
+  /// In mk, this message translates to:
+  /// **'Оваа понуда нема ставки со свој календар.'**
+  String get calendarNoItems;
+
+  /// No description provided for @calendarExperienceNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Термините за доживувања се уредуваат на веб-страницата.'**
+  String get calendarExperienceNote;
+
+  /// No description provided for @calendarSuspendedNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Суспендираната понуда е само за читање.'**
+  String get calendarSuspendedNote;
+
+  /// No description provided for @calendarItemFallback.
+  ///
+  /// In mk, this message translates to:
+  /// **'Ставка'**
+  String get calendarItemFallback;
 }
 
 class _AppLocalizationsDelegate

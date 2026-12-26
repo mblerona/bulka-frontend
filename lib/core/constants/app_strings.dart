@@ -673,6 +673,14 @@ class AppStrings {
       _s.providerProfileChangePending;
   static String get providerProfileChangeNotAllowed =>
       _s.providerProfileChangeNotAllowed;
+  static String get calendarSaved => _s.calendarSaved;
+  static String get calendarSaveFailed => _s.calendarSaveFailed;
+  static String get calendarLoadFailed => _s.calendarLoadFailed;
+  static String get calendarNoListings => _s.calendarNoListings;
+  static String get calendarNoItems => _s.calendarNoItems;
+  static String get calendarExperienceNote => _s.calendarExperienceNote;
+  static String get calendarSuspendedNote => _s.calendarSuspendedNote;
+  static String get calendarItemFallback => _s.calendarItemFallback;
 
   // ── Same in every language ──
   static const String languageCodeMk = 'MK';

@@ -601,5 +601,13 @@
   "providerProfileMkTranslationRequired": "Профилот мора да има опис на македонски.",
   "providerProfileNotFound": "Профилот на давател не е пронајден.",
   "providerProfileChangePending": "Веќе имате барање за промена што чека одобрување.",
-  "providerProfileChangeNotAllowed": "Барање за промена може да се испрати само за одобрен профил."
+  "providerProfileChangeNotAllowed": "Барање за промена може да се испрати само за одобрен профил.",
+  "calendarSaved": "Календарот е зачуван.",
+  "calendarSaveFailed": "Календарот не е зачуван. Обидете се повторно.",
+  "calendarLoadFailed": "Календарот не можеше да се вчита.",
+  "calendarNoListings": "Сè уште немате понуди. Додадете понуда за да ја уредувате достапноста.",
+  "calendarNoItems": "Оваа понуда нема ставки со свој календар.",
+  "calendarExperienceNote": "Термините за доживувања се уредуваат на веб-страницата.",
+  "calendarSuspendedNote": "Суспендираната понуда е само за читање.",
+  "calendarItemFallback": "Ставка"
 }

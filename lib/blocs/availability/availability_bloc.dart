@@ -7,8 +7,10 @@ import 'package:agroekoturizam/models/reservation.dart';
 part 'availability_event.dart';
 part 'availability_state.dart';
 
-/// Dates a Provider has blocked on their calendar. Whether a date is
-/// booked comes from the reservations, see [AvailabilityState.statusFor].
+/// The sample calendar, shown when nobody is signed in (tests, the screen
+/// catalog): dates blocked on this device, booked dates from the sample
+/// reservations (see [AvailabilityState.statusFor]). A signed-in host's
+/// calendar is `ProviderCalendarBloc`.
 class AvailabilityBloc extends Bloc<AvailabilityEvent, AvailabilityState> {
   AvailabilityBloc()
     : super(
@@ -20,9 +22,8 @@ class AvailabilityBloc extends Bloc<AvailabilityEvent, AvailabilityState> {
           },
         }),
       ) {
-    on<AvailabilityMonthRequested>((event, emit) {
-      // TODO: load the month from the availability API once connected.
-    });
+    // Sample data has every month already.
+    on<AvailabilityMonthRequested>((event, emit) {});
     on<DatesBlocked>(_onDatesBlocked);
     on<DatesUnblocked>(_onDatesUnblocked);
   }

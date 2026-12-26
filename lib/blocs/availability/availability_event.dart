@@ -4,8 +4,8 @@ sealed class AvailabilityEvent {
   const AvailabilityEvent();
 }
 
-/// The calendar opened [month] for [listingId]. Does nothing yet: it's
-/// where loading from the backend will go.
+/// The calendar opened [month] for [listingId] (sample data: nothing to
+/// load).
 final class AvailabilityMonthRequested extends AvailabilityEvent {
   const AvailabilityMonthRequested({
     required this.listingId,

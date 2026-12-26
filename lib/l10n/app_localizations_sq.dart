@@ -1782,4 +1782,32 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get providerProfileChangeNotAllowed =>
       'Kërkesa për ndryshim mund të dërgohet vetëm për profil të miratuar.';
+
+  @override
+  String get calendarSaved => 'Kalendari u ruajt.';
+
+  @override
+  String get calendarSaveFailed => 'Kalendari nuk u ruajt. Provoni përsëri.';
+
+  @override
+  String get calendarLoadFailed => 'Kalendari nuk u ngarkua.';
+
+  @override
+  String get calendarNoListings =>
+      'Ende nuk keni oferta. Shtoni një ofertë për të menaxhuar disponueshmërinë.';
+
+  @override
+  String get calendarNoItems =>
+      'Kjo ofertë nuk ka artikuj me kalendar të vetin.';
+
+  @override
+  String get calendarExperienceNote =>
+      'Oraret e përvojave menaxhohen në faqen e internetit.';
+
+  @override
+  String get calendarSuspendedNote =>
+      'Oferta e pezulluar është vetëm për lexim.';
+
+  @override
+  String get calendarItemFallback => 'Artikull';
 }

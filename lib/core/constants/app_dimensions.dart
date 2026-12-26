@@ -427,6 +427,7 @@ class AppDimensions {
   static const double calendarListingContextTopPadding = 20;
   static const double calendarListingContextBottomPadding = 12;
   static const double calendarListingThumbSize = 48;
+  static const double calendarPastCellOpacity = 0.45;
   static const double calendarListingNameColGap = 2;
   static const double calendarListingLocationFontSize = 11;
 

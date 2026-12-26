@@ -548,5 +548,13 @@
   "providerProfileMkTranslationRequired": "Profili duhet të ketë përshkrim në maqedonisht.",
   "providerProfileNotFound": "Profili i ofruesit nuk u gjet.",
   "providerProfileChangePending": "Keni tashmë një kërkesë për ndryshim në pritje.",
-  "providerProfileChangeNotAllowed": "Kërkesa për ndryshim mund të dërgohet vetëm për profil të miratuar."
+  "providerProfileChangeNotAllowed": "Kërkesa për ndryshim mund të dërgohet vetëm për profil të miratuar.",
+  "calendarSaved": "Kalendari u ruajt.",
+  "calendarSaveFailed": "Kalendari nuk u ruajt. Provoni përsëri.",
+  "calendarLoadFailed": "Kalendari nuk u ngarkua.",
+  "calendarNoListings": "Ende nuk keni oferta. Shtoni një ofertë për të menaxhuar disponueshmërinë.",
+  "calendarNoItems": "Kjo ofertë nuk ka artikuj me kalendar të vetin.",
+  "calendarExperienceNote": "Oraret e përvojave menaxhohen në faqen e internetit.",
+  "calendarSuspendedNote": "Oferta e pezulluar është vetëm për lexim.",
+  "calendarItemFallback": "Artikull"
 }
