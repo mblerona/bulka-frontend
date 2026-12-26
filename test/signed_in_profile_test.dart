@@ -460,6 +460,30 @@ void main() {
     expect(find.text('Марко Стојанов'), findsWidgets);
   });
 
+  testWidgets('Provider Profile loads from the backend and checks the phone', (
+    tester,
+  ) async {
+    await _pumpSignedIn(tester, _provider, const ProviderProfileScreen());
+    // From the fake backend's profile.
+    expect(find.text('Куќа Марко'), findsOneWidget);
+    expect(find.text('Маврово'), findsOneWidget);
+    expect(find.text(AppStrings.providerRejectedBadge), findsOneWidget);
+    expect(find.textContaining('Недостасува телефон.'), findsOneWidget);
+    // No categories any more: the backend keeps them per listing.
+    expect(find.text(AppStrings.providerCategoryHeading), findsNothing);
+
+    final phone = find.widgetWithText(
+      TextField,
+      AppStrings.registerPhonePlaceholder,
+    );
+    await tester.enterText(phone, '070 111 222');
+    await tester.pump();
+    await tester.ensureVisible(find.text(AppStrings.profileSaveButton));
+    await tester.tap(find.text(AppStrings.profileSaveButton));
+    await tester.pump();
+    expect(find.text(AppStrings.providerProfilePhoneInvalid), findsOneWidget);
+  });
+
   testWidgets('deleting the account needs the account email typed first', (
     tester,
   ) async {

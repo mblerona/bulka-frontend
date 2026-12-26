@@ -3237,6 +3237,162 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Прилогот не може да се прикачи. Обидете се повторно или отстранете го.'**
   String get newTicketAttachmentFailed;
+
+  /// No description provided for @providerInReviewBadge.
+  ///
+  /// In mk, this message translates to:
+  /// **'ЧЕКА ПРЕГЛЕД'**
+  String get providerInReviewBadge;
+
+  /// No description provided for @providerRejectedBadge.
+  ///
+  /// In mk, this message translates to:
+  /// **'ОДБИЕН'**
+  String get providerRejectedBadge;
+
+  /// No description provided for @providerProfileCompanyNameRequired.
+  ///
+  /// In mk, this message translates to:
+  /// **'Името на фирмата е задолжително.'**
+  String get providerProfileCompanyNameRequired;
+
+  /// No description provided for @providerProfileResponsiblePersonRequired.
+  ///
+  /// In mk, this message translates to:
+  /// **'Името (одговорното лице) е задолжително.'**
+  String get providerProfileResponsiblePersonRequired;
+
+  /// No description provided for @providerProfilePhoneInvalid.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете телефон во меѓународен формат, на пример +38970111222.'**
+  String get providerProfilePhoneInvalid;
+
+  /// No description provided for @providerProfileEmailInvalid.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете важечка контакт е-пошта.'**
+  String get providerProfileEmailInvalid;
+
+  /// No description provided for @providerProfileNotLoaded.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот уште не е вчитан. Обидете се повторно.'**
+  String get providerProfileNotLoaded;
+
+  /// No description provided for @providerProfileLogoFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот е зачуван, но логото не можеше да се прикачи.'**
+  String get providerProfileLogoFailed;
+
+  /// No description provided for @providerProfileChangeRequested.
+  ///
+  /// In mk, this message translates to:
+  /// **'Барањето за промена е испратено. Промените ќе важат откако ќе ги одобри администратор.'**
+  String get providerProfileChangeRequested;
+
+  /// No description provided for @providerProfileSubmitted.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот е испратен и чека преглед.'**
+  String get providerProfileSubmitted;
+
+  /// No description provided for @providerProfileSubmitFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот не е испратен. Обидете се повторно.'**
+  String get providerProfileSubmitFailed;
+
+  /// No description provided for @providerProfileApprovedNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот е одобрен. Промените се испраќаат како барање за промена до администратор.'**
+  String get providerProfileApprovedNote;
+
+  /// No description provided for @providerProfileSubmittedNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот чека преглед од администратор и не може да се менува додека трае прегледот.'**
+  String get providerProfileSubmittedNote;
+
+  /// No description provided for @providerProfileRejectedNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот е одбиен. Поправете го и испратете го повторно.'**
+  String get providerProfileRejectedNote;
+
+  /// No description provided for @providerProfileLockedNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот е суспендиран или блокиран и не може да се менува.'**
+  String get providerProfileLockedNote;
+
+  /// No description provided for @providerProfileRequestChange.
+  ///
+  /// In mk, this message translates to:
+  /// **'Побарај промена'**
+  String get providerProfileRequestChange;
+
+  /// No description provided for @providerProfileSubmitButton.
+  ///
+  /// In mk, this message translates to:
+  /// **'Испрати на преглед'**
+  String get providerProfileSubmitButton;
+
+  /// No description provided for @providerProfileSubmitTitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Испрати го профилот на преглед?'**
+  String get providerProfileSubmitTitle;
+
+  /// No description provided for @providerProfileSubmitMessage.
+  ///
+  /// In mk, this message translates to:
+  /// **'Администратор ќе го прегледа профилот. Додека трае прегледот, профилот не може да се менува.'**
+  String get providerProfileSubmitMessage;
+
+  /// No description provided for @providerProfileSubmitNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Порака до администраторот (по избор)'**
+  String get providerProfileSubmitNote;
+
+  /// No description provided for @providerProfileSubmitNoteRequired.
+  ///
+  /// In mk, this message translates to:
+  /// **'Што е поправено по одбивањето?'**
+  String get providerProfileSubmitNoteRequired;
+
+  /// No description provided for @providerProfileNotEditable.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот во моментов не може да се менува.'**
+  String get providerProfileNotEditable;
+
+  /// No description provided for @providerProfileMkTranslationRequired.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот мора да има опис на македонски.'**
+  String get providerProfileMkTranslationRequired;
+
+  /// No description provided for @providerProfileNotFound.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот на давател не е пронајден.'**
+  String get providerProfileNotFound;
+
+  /// No description provided for @providerProfileChangePending.
+  ///
+  /// In mk, this message translates to:
+  /// **'Веќе имате барање за промена што чека одобрување.'**
+  String get providerProfileChangePending;
+
+  /// No description provided for @providerProfileChangeNotAllowed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Барање за промена може да се испрати само за одобрен профил.'**
+  String get providerProfileChangeNotAllowed;
 }
 
 class _AppLocalizationsDelegate

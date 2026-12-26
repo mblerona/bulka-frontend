@@ -1685,4 +1685,100 @@ class AppLocalizationsMk extends AppLocalizations {
   @override
   String get newTicketAttachmentFailed =>
       'Прилогот не може да се прикачи. Обидете се повторно или отстранете го.';
+
+  @override
+  String get providerInReviewBadge => 'ЧЕКА ПРЕГЛЕД';
+
+  @override
+  String get providerRejectedBadge => 'ОДБИЕН';
+
+  @override
+  String get providerProfileCompanyNameRequired =>
+      'Името на фирмата е задолжително.';
+
+  @override
+  String get providerProfileResponsiblePersonRequired =>
+      'Името (одговорното лице) е задолжително.';
+
+  @override
+  String get providerProfilePhoneInvalid =>
+      'Внесете телефон во меѓународен формат, на пример +38970111222.';
+
+  @override
+  String get providerProfileEmailInvalid => 'Внесете важечка контакт е-пошта.';
+
+  @override
+  String get providerProfileNotLoaded =>
+      'Профилот уште не е вчитан. Обидете се повторно.';
+
+  @override
+  String get providerProfileLogoFailed =>
+      'Профилот е зачуван, но логото не можеше да се прикачи.';
+
+  @override
+  String get providerProfileChangeRequested =>
+      'Барањето за промена е испратено. Промените ќе важат откако ќе ги одобри администратор.';
+
+  @override
+  String get providerProfileSubmitted => 'Профилот е испратен и чека преглед.';
+
+  @override
+  String get providerProfileSubmitFailed =>
+      'Профилот не е испратен. Обидете се повторно.';
+
+  @override
+  String get providerProfileApprovedNote =>
+      'Профилот е одобрен. Промените се испраќаат како барање за промена до администратор.';
+
+  @override
+  String get providerProfileSubmittedNote =>
+      'Профилот чека преглед од администратор и не може да се менува додека трае прегледот.';
+
+  @override
+  String get providerProfileRejectedNote =>
+      'Профилот е одбиен. Поправете го и испратете го повторно.';
+
+  @override
+  String get providerProfileLockedNote =>
+      'Профилот е суспендиран или блокиран и не може да се менува.';
+
+  @override
+  String get providerProfileRequestChange => 'Побарај промена';
+
+  @override
+  String get providerProfileSubmitButton => 'Испрати на преглед';
+
+  @override
+  String get providerProfileSubmitTitle => 'Испрати го профилот на преглед?';
+
+  @override
+  String get providerProfileSubmitMessage =>
+      'Администратор ќе го прегледа профилот. Додека трае прегледот, профилот не може да се менува.';
+
+  @override
+  String get providerProfileSubmitNote =>
+      'Порака до администраторот (по избор)';
+
+  @override
+  String get providerProfileSubmitNoteRequired =>
+      'Што е поправено по одбивањето?';
+
+  @override
+  String get providerProfileNotEditable =>
+      'Профилот во моментов не може да се менува.';
+
+  @override
+  String get providerProfileMkTranslationRequired =>
+      'Профилот мора да има опис на македонски.';
+
+  @override
+  String get providerProfileNotFound => 'Профилот на давател не е пронајден.';
+
+  @override
+  String get providerProfileChangePending =>
+      'Веќе имате барање за промена што чека одобрување.';
+
+  @override
+  String get providerProfileChangeNotAllowed =>
+      'Барање за промена може да се испрати само за одобрен профил.';
 }

@@ -631,6 +631,48 @@ class AppStrings {
   static String get newTicketSent => _s.newTicketSent;
   static String get newTicketFailed => _s.newTicketFailed;
   static String get newTicketAttachmentFailed => _s.newTicketAttachmentFailed;
+  static String get providerInReviewBadge => _s.providerInReviewBadge;
+  static String get providerRejectedBadge => _s.providerRejectedBadge;
+  static String get providerProfileCompanyNameRequired =>
+      _s.providerProfileCompanyNameRequired;
+  static String get providerProfileResponsiblePersonRequired =>
+      _s.providerProfileResponsiblePersonRequired;
+  static String get providerProfilePhoneInvalid =>
+      _s.providerProfilePhoneInvalid;
+  static String get providerProfileEmailInvalid =>
+      _s.providerProfileEmailInvalid;
+  static String get providerProfileNotLoaded => _s.providerProfileNotLoaded;
+  static String get providerProfileLogoFailed => _s.providerProfileLogoFailed;
+  static String get providerProfileChangeRequested =>
+      _s.providerProfileChangeRequested;
+  static String get providerProfileSubmitted => _s.providerProfileSubmitted;
+  static String get providerProfileSubmitFailed =>
+      _s.providerProfileSubmitFailed;
+  static String get providerProfileApprovedNote =>
+      _s.providerProfileApprovedNote;
+  static String get providerProfileSubmittedNote =>
+      _s.providerProfileSubmittedNote;
+  static String get providerProfileRejectedNote =>
+      _s.providerProfileRejectedNote;
+  static String get providerProfileLockedNote => _s.providerProfileLockedNote;
+  static String get providerProfileRequestChange =>
+      _s.providerProfileRequestChange;
+  static String get providerProfileSubmitButton =>
+      _s.providerProfileSubmitButton;
+  static String get providerProfileSubmitTitle => _s.providerProfileSubmitTitle;
+  static String get providerProfileSubmitMessage =>
+      _s.providerProfileSubmitMessage;
+  static String get providerProfileSubmitNote => _s.providerProfileSubmitNote;
+  static String get providerProfileSubmitNoteRequired =>
+      _s.providerProfileSubmitNoteRequired;
+  static String get providerProfileNotEditable => _s.providerProfileNotEditable;
+  static String get providerProfileMkTranslationRequired =>
+      _s.providerProfileMkTranslationRequired;
+  static String get providerProfileNotFound => _s.providerProfileNotFound;
+  static String get providerProfileChangePending =>
+      _s.providerProfileChangePending;
+  static String get providerProfileChangeNotAllowed =>
+      _s.providerProfileChangeNotAllowed;
 
   // ── Same in every language ──
   static const String languageCodeMk = 'MK';

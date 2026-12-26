@@ -1681,4 +1681,99 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get newTicketAttachmentFailed =>
       'The attachment couldn\'t be uploaded. Try again or remove it.';
+
+  @override
+  String get providerInReviewBadge => 'IN REVIEW';
+
+  @override
+  String get providerRejectedBadge => 'REJECTED';
+
+  @override
+  String get providerProfileCompanyNameRequired =>
+      'The company name is required.';
+
+  @override
+  String get providerProfileResponsiblePersonRequired =>
+      'The name (responsible person) is required.';
+
+  @override
+  String get providerProfilePhoneInvalid =>
+      'Enter the phone in international format, e.g. +38970111222.';
+
+  @override
+  String get providerProfileEmailInvalid => 'Enter a valid contact email.';
+
+  @override
+  String get providerProfileNotLoaded =>
+      'The profile hasn\'t loaded yet. Please try again.';
+
+  @override
+  String get providerProfileLogoFailed =>
+      'The profile was saved, but the logo couldn\'t be uploaded.';
+
+  @override
+  String get providerProfileChangeRequested =>
+      'Change request sent. The changes apply once an admin approves them.';
+
+  @override
+  String get providerProfileSubmitted => 'The profile was sent for review.';
+
+  @override
+  String get providerProfileSubmitFailed =>
+      'The profile wasn\'t sent. Please try again.';
+
+  @override
+  String get providerProfileApprovedNote =>
+      'Your profile is approved. Changes are sent to an admin as a change request.';
+
+  @override
+  String get providerProfileSubmittedNote =>
+      'Your profile is waiting for an admin\'s review and can\'t be changed until then.';
+
+  @override
+  String get providerProfileRejectedNote =>
+      'Your profile was rejected. Fix it and send it again.';
+
+  @override
+  String get providerProfileLockedNote =>
+      'Your profile is suspended or blocked and can\'t be changed.';
+
+  @override
+  String get providerProfileRequestChange => 'Request a change';
+
+  @override
+  String get providerProfileSubmitButton => 'Send for review';
+
+  @override
+  String get providerProfileSubmitTitle => 'Send your profile for review?';
+
+  @override
+  String get providerProfileSubmitMessage =>
+      'An admin will review your profile. It can\'t be changed while the review is in progress.';
+
+  @override
+  String get providerProfileSubmitNote => 'Message to the admin (optional)';
+
+  @override
+  String get providerProfileSubmitNoteRequired =>
+      'What was fixed since the rejection?';
+
+  @override
+  String get providerProfileNotEditable =>
+      'The profile can\'t be changed right now.';
+
+  @override
+  String get providerProfileMkTranslationRequired =>
+      'The profile needs a Macedonian description.';
+
+  @override
+  String get providerProfileNotFound => 'The provider profile wasn\'t found.';
+
+  @override
+  String get providerProfileChangePending =>
+      'You already have a change request waiting for approval.';
+
+  @override
+  String get providerProfileChangeNotAllowed =>
+      'A change request can only be sent for an approved profile.';
 }

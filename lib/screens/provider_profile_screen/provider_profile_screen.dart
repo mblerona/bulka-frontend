@@ -6,15 +6,15 @@ import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
 import 'package:agroekoturizam/blocs/listings/listings_bloc.dart';
 import 'package:agroekoturizam/blocs/listing_reviews/listing_reviews_bloc.dart';
 import 'package:agroekoturizam/blocs/provider_listings/provider_listings_bloc.dart';
+import 'package:agroekoturizam/blocs/provider_profile/provider_profile_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:agroekoturizam/core/constants/app_colors.dart';
 import 'package:agroekoturizam/core/constants/app_dimensions.dart';
 import 'package:agroekoturizam/core/constants/app_strings.dart';
 import 'package:agroekoturizam/models/provider_listing.dart';
-import 'package:agroekoturizam/models/listing_category.dart';
+import 'package:agroekoturizam/models/provider_profile.dart';
 import 'package:agroekoturizam/models/registration_profile.dart';
-import 'package:agroekoturizam/widgets/collapsible_checklist.dart';
 import 'package:agroekoturizam/widgets/labeled_text_field.dart';
 import 'package:agroekoturizam/widgets/primary_button.dart';
 import 'package:agroekoturizam/widgets/screen_header.dart';
@@ -35,8 +35,6 @@ class ProviderProfileScreen extends StatefulWidget {
 }
 
 class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
-  static const List<ListingCategory> _categories = ListingCategory.values;
-
   RegistrationProfile get _profile {
     if (widget.profile case final profile?) return profile;
     final user = context.read<AuthBloc>().state.user;
@@ -48,10 +46,11 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     );
   }
 
-  // No verification system exists yet, so a freshly-registered provider
-  // hasn't actually been verified by anyone — default to "not verified"
-  // rather than the Figma mock's literal "ВЕРИФИКУВАН" state.
-  static const bool _isVerified = false;
+  bool get _signedIn => context.read<AuthBloc>().state.user != null;
+
+  /// The backend's profile once loaded (null when signed out, or before).
+  ProviderProfile? get _backendProfile =>
+      _signedIn ? context.read<ProviderProfileBloc>().state.profile : null;
 
   // Read here; `build` watches the same blocs so the screen rebuilds.
   ListingsState get _listings => context.read<ListingsBloc>().state;
@@ -92,9 +91,6 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   late String _savedOfferName;
   late String _savedLocation;
 
-  late Set<ListingCategory> _selectedCategories;
-  late Set<ListingCategory> _savedCategories;
-
   // ── Правно лице (legal entity) fields ──
   late final TextEditingController _companyNameController;
   late final TextEditingController _responsiblePersonController;
@@ -109,9 +105,6 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   late String _savedLegalEmail;
   late String _savedTaxId;
   late String _savedBusinessAddress;
-
-  late Set<ListingCategory> _selectedLegalCategories;
-  late Set<ListingCategory> _savedLegalCategories;
 
   final List<TextEditingController> _contactControllers = [];
   List<String> _savedContacts = [];
@@ -131,13 +124,12 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     _savedPhone = _profile.phone;
     _savedOfferName = '';
     _savedLocation = '';
-    _savedCategories = {ListingCategory.accommodation};
-    _selectedCategories = Set.of(_savedCategories);
     final userId = context.read<AuthBloc>().state.user?.id;
     if (userId != null) {
       context.read<ProviderListingsBloc>().add(
         ProviderListingsRequested(userId),
       );
+      context.read<ProviderProfileBloc>().add(const ProviderProfileRequested());
     }
 
     _nameController = TextEditingController(text: _savedName)
@@ -157,8 +149,6 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     _savedLegalEmail = _profile.email;
     _savedTaxId = '';
     _savedBusinessAddress = '';
-    _savedLegalCategories = {ListingCategory.accommodation};
-    _selectedLegalCategories = Set.of(_savedLegalCategories);
 
     _companyNameController = TextEditingController(text: _savedCompanyName)
       ..addListener(_handleFieldChanged);
@@ -220,8 +210,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       _nameController.text != _savedName ||
       _phoneController.text != _savedPhone ||
       _offerNameController.text != _savedOfferName ||
-      _locationController.text != _savedLocation ||
-      !setEquals(_selectedCategories, _savedCategories);
+      _locationController.text != _savedLocation;
 
   bool get _hasLegalChanges =>
       _companyNameController.text != _savedCompanyName ||
@@ -230,19 +219,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       _legalEmailController.text != _savedLegalEmail ||
       _taxIdController.text != _savedTaxId ||
       _businessAddressController.text != _savedBusinessAddress ||
-      !setEquals(_selectedLegalCategories, _savedLegalCategories) ||
       !listEquals(_contactValues, _savedContacts) ||
       _logoFile?.path != _savedLogoPath;
-
-  void _handleCategoriesChanged(Set<ListingCategory> updated) {
-    setState(() => _selectedCategories = updated);
-    _recomputeHasChanges();
-  }
-
-  void _handleLegalCategoriesChanged(Set<ListingCategory> updated) {
-    setState(() => _selectedLegalCategories = updated);
-    _recomputeHasChanges();
-  }
 
   void _addContact() {
     setState(() {
@@ -307,13 +285,186 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     _recomputeHasChanges();
   }
 
+  /// Fills the form from the backend's profile (after it loads or is
+  /// saved). Fields the profile leaves empty keep what came from the
+  /// account (name, phone, email).
+  void _applyProfile(ProviderProfile profile) {
+    String pick(String? value, String fallback) =>
+        (value?.trim().isNotEmpty ?? false) ? value!.trim() : fallback;
+
+    _nameController.text = pick(profile.responsiblePerson, _savedName);
+    _phoneController.text = pick(profile.contactPhone, _savedPhone);
+    _offerNameController.text = pick(profile.businessName, _savedOfferName);
+    _locationController.text = pick(profile.companyAddress, _savedLocation);
+    _companyNameController.text = pick(profile.companyName, _savedCompanyName);
+    _responsiblePersonController.text = pick(
+      profile.responsiblePerson,
+      _savedResponsiblePerson,
+    );
+    _legalPhoneController.text = pick(profile.contactPhone, _savedLegalPhone);
+    _legalEmailController.text = pick(profile.contactEmail, _savedLegalEmail);
+    _taxIdController.text = pick(profile.companyTaxNumber, _savedTaxId);
+    _businessAddressController.text = pick(
+      profile.companyAddress,
+      _savedBusinessAddress,
+    );
+    // The old fields are still on screen until the next frame.
+    final old = List.of(_contactControllers);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final controller in old) {
+        controller.dispose();
+      }
+    });
+    _contactControllers
+      ..clear()
+      ..addAll([
+        for (final contact
+            in profile.additionalContacts.isEmpty
+                ? const ['']
+                : profile.additionalContacts)
+          TextEditingController(text: contact)
+            ..addListener(_handleFieldChanged),
+      ]);
+    _subjectTypeIndex = profile.isCompany ? 1 : 0;
+    _logoFile = null;
+    _markSaved();
+  }
+
+  /// The form as the backend's profile, or a message saying what to fix.
+  (ProviderProfile?, String?) _profileFromForm(ProviderProfile base) {
+    final isCompany = _subjectTypeIndex == 1;
+    final person = (isCompany ? _responsiblePersonController : _nameController)
+        .text
+        .trim();
+    final phone = (isCompany ? _legalPhoneController : _phoneController).text
+        .trim();
+    final email = isCompany
+        ? _legalEmailController.text.trim()
+        : (base.contactEmail.isNotEmpty ? base.contactEmail : _profile.email);
+    final companyName = _companyNameController.text.trim();
+
+    if (isCompany && companyName.isEmpty) {
+      return (null, AppStrings.providerProfileCompanyNameRequired);
+    }
+    if (person.isEmpty) {
+      return (null, AppStrings.providerProfileResponsiblePersonRequired);
+    }
+    if (!ProviderProfile.isValidPhone(phone)) {
+      return (null, AppStrings.providerProfilePhoneInvalid);
+    }
+    if (!ProviderProfile.isValidEmail(email)) {
+      return (null, AppStrings.providerProfileEmailInvalid);
+    }
+    final offerName = _offerNameController.text.trim();
+    final businessName = isCompany
+        ? (base.businessName.isNotEmpty ? base.businessName : companyName)
+        : (offerName.isNotEmpty ? offerName : person);
+    return (
+      base.copyWith(
+        businessName: businessName,
+        isCompany: isCompany,
+        companyName: isCompany ? companyName : '',
+        companyTaxNumber: isCompany ? _taxIdController.text.trim() : '',
+        companyAddress: isCompany
+            ? _businessAddressController.text.trim()
+            : _locationController.text.trim(),
+        responsiblePerson: person,
+        contactEmail: email,
+        contactPhone: phone,
+        additionalContacts: isCompany
+            ? _contactValues
+            : base.additionalContacts,
+      ),
+      null,
+    );
+  }
+
   void _handleSave() {
+    if (_signedIn) {
+      final base = _backendProfile;
+      if (base == null) {
+        _showMessage(AppStrings.providerProfileNotLoaded);
+        return;
+      }
+      final (profile, problem) = _profileFromForm(base);
+      if (profile == null) {
+        _showMessage(problem!);
+        return;
+      }
+      context.read<ProviderProfileBloc>().add(
+        ProviderProfileSaved(profile, logoPath: _logoFile?.path),
+      );
+      return;
+    }
+    // Signed out (sample data): kept on the screen only.
+    _markSaved();
+  }
+
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _confirmSubmit(ProviderProfileStatus status) async {
+    final noteRequired = status == ProviderProfileStatus.rejected;
+    final note = await showDialog<String>(
+      context: context,
+      builder: (_) => _SubmitDialog(noteRequired: noteRequired),
+    );
+    if (note == null || !mounted) return;
+    context.read<ProviderProfileBloc>().add(
+      ProviderProfileSubmitted(note: note),
+    );
+  }
+
+  void _onProfileChanged(BuildContext context, ProviderProfileState state) {
+    final profile = state.profile;
+    if (state.loadStatus == ProviderProfileLoadStatus.loaded &&
+        profile != null &&
+        state.save.status != ProviderProfileActionStatus.sending) {
+      _applyProfile(profile);
+    }
+  }
+
+  void _onSaveChanged(BuildContext context, ProviderProfileState state) {
+    final save = state.save;
+    if (save.status == ProviderProfileActionStatus.done) {
+      final profile = state.profile;
+      if (profile != null && !save.changeRequested) {
+        _applyProfile(profile);
+      } else {
+        _markSaved();
+      }
+      _showMessage(
+        save.logoFailed
+            ? AppStrings.providerProfileLogoFailed
+            : save.changeRequested
+            ? AppStrings.providerProfileChangeRequested
+            : AppStrings.profileSaved,
+      );
+    } else if (save.status == ProviderProfileActionStatus.failed) {
+      _showMessage(save.error?.message ?? AppStrings.profileSaveFailed);
+    }
+  }
+
+  void _onSubmitChanged(BuildContext context, ProviderProfileState state) {
+    final submit = state.submit;
+    if (submit.status == ProviderProfileActionStatus.done) {
+      _showMessage(AppStrings.providerProfileSubmitted);
+    } else if (submit.status == ProviderProfileActionStatus.failed) {
+      _showMessage(
+        submit.error?.message ?? AppStrings.providerProfileSubmitFailed,
+      );
+    }
+  }
+
+  void _markSaved() {
     setState(() {
       _savedName = _nameController.text;
       _savedPhone = _phoneController.text;
       _savedOfferName = _offerNameController.text;
       _savedLocation = _locationController.text;
-      _savedCategories = Set.of(_selectedCategories);
 
       _savedCompanyName = _companyNameController.text;
       _savedResponsiblePerson = _responsiblePersonController.text;
@@ -321,16 +472,12 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       _savedLegalEmail = _legalEmailController.text;
       _savedTaxId = _taxIdController.text;
       _savedBusinessAddress = _businessAddressController.text;
-      _savedLegalCategories = Set.of(_selectedLegalCategories);
       _savedContacts = _contactValues;
       _savedLogoPath = _logoFile?.path;
 
       _savedSubjectTypeIndex = _subjectTypeIndex;
       _hasChanges = false;
     });
-    // TODO: persist these fields (subject type, all Физичко/Правно лице
-    // fields above, logo upload) to the backend/database once it exists —
-    // same save pathway as the rest of the registration data.
   }
 
   String get _initials {
@@ -347,9 +494,36 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ProviderProfileBloc, ProviderProfileState>(
+          listenWhen: (before, now) =>
+              before.loadStatus != now.loadStatus &&
+              now.loadStatus == ProviderProfileLoadStatus.loaded,
+          listener: _onProfileChanged,
+        ),
+        BlocListener<ProviderProfileBloc, ProviderProfileState>(
+          listenWhen: (before, now) =>
+              before.save.status != now.save.status &&
+              now.save.status != ProviderProfileActionStatus.sending,
+          listener: _onSaveChanged,
+        ),
+        BlocListener<ProviderProfileBloc, ProviderProfileState>(
+          listenWhen: (before, now) =>
+              before.submit.status != now.submit.status &&
+              now.submit.status != ProviderProfileActionStatus.sending,
+          listener: _onSubmitChanged,
+        ),
+      ],
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
     context.watch<ListingsBloc>();
     context.watch<ProviderListingsBloc>();
     context.watch<ListingReviewsBloc>();
+    context.watch<ProviderProfileBloc>();
     final isLegalEntity = _subjectTypeIndex == 1;
     return Scaffold(
       backgroundColor: AppColors.white,
@@ -401,7 +575,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           initials: _initials,
           nameController: _nameController,
           email: _profile.email,
-          isVerified: _isVerified,
+          status: _backendProfile?.status,
         ),
         const SizedBox(height: AppDimensions.profileBodyGap),
         _sectionHeading(AppStrings.providerSubjectTypeLabel),
@@ -441,14 +615,6 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           controller: _offerNameController,
         ),
         const SizedBox(height: AppDimensions.profileFieldsGap),
-        CollapsibleChecklist(
-          headerLabel: AppStrings.providerCategoryHeading,
-          items: _categories,
-          itemLabel: (category) => category.label,
-          selectedItems: _selectedCategories,
-          onChanged: _handleCategoriesChanged,
-        ),
-        const SizedBox(height: AppDimensions.profileFieldsGap),
         LabeledTextField(
           label: AppStrings.providerLocationLabel,
           hintText: AppStrings.providerLocationPlaceholder,
@@ -469,12 +635,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           ],
         ),
         const SizedBox(height: AppDimensions.profileBodyGap),
-        PrimaryButton(
-          label: AppStrings.profileSaveButton,
-          backgroundColor: AppColors.actionPrimary,
-          disabledForegroundColor: AppColors.white,
-          onPressed: _hasChanges ? _handleSave : null,
-        ),
+        ..._saveSection(AppStrings.profileSaveButton),
       ],
     );
   }
@@ -484,7 +645,11 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Center(
-          child: _LogoUploadAvatar(imageFile: _logoFile, onTap: _pickLogo),
+          child: _LogoUploadAvatar(
+            imageFile: _logoFile,
+            imageUrl: context.read<ProviderProfileBloc>().state.logo?.imageUrl,
+            onTap: _pickLogo,
+          ),
         ),
         const SizedBox(height: AppDimensions.providerSetupSectionGap),
         _sectionHeading(AppStrings.providerSubjectTypeLabel),
@@ -536,14 +701,6 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           controller: _taxIdController,
         ),
         const SizedBox(height: AppDimensions.profileFieldsGap),
-        CollapsibleChecklist(
-          headerLabel: AppStrings.providerLegalCategoryHeading,
-          items: _categories,
-          itemLabel: (category) => category.label,
-          selectedItems: _selectedLegalCategories,
-          onChanged: _handleLegalCategoriesChanged,
-        ),
-        const SizedBox(height: AppDimensions.profileFieldsGap),
         LabeledTextField(
           label: AppStrings.providerLegalAddressLabel,
           hintText: AppStrings.providerLegalAddressPlaceholder,
@@ -566,14 +723,68 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
           onPressed: _addContact,
         ),
         const SizedBox(height: AppDimensions.providerSetupSectionGap),
-        PrimaryButton(
-          label: AppStrings.providerSaveAndContinueButton,
-          backgroundColor: AppColors.actionPrimary,
-          disabledForegroundColor: AppColors.white,
-          onPressed: _hasChanges ? _handleSave : null,
-        ),
+        ..._saveSection(AppStrings.providerSaveAndContinueButton),
       ],
     );
+  }
+
+  /// The save button, plus (signed in) where the profile is in review and
+  /// "Испрати на преглед" for a saved draft or rejected profile.
+  List<Widget> _saveSection(String saveLabel) {
+    final state = context.read<ProviderProfileBloc>().state;
+    final profile = _backendProfile;
+    final saving = state.save.status == ProviderProfileActionStatus.sending;
+    final submitting =
+        state.submit.status == ProviderProfileActionStatus.sending;
+    final status = profile?.status;
+    final note = switch (status) {
+      ProviderProfileStatus.approved => AppStrings.providerProfileApprovedNote,
+      ProviderProfileStatus.submitted =>
+        AppStrings.providerProfileSubmittedNote,
+      ProviderProfileStatus.rejected => [
+        AppStrings.providerProfileRejectedNote,
+        ?profile?.rejectionReason,
+      ].join(' '),
+      ProviderProfileStatus.suspended ||
+      ProviderProfileStatus.blocked => AppStrings.providerProfileLockedNote,
+      _ => null,
+    };
+    final locked =
+        status == ProviderProfileStatus.suspended ||
+        status == ProviderProfileStatus.blocked ||
+        status == ProviderProfileStatus.submitted;
+    return [
+      if (note != null) ...[
+        Text(
+          note,
+          style: const TextStyle(
+            fontSize: AppDimensions.dsFieldLabelFontSize,
+            color: AppColors.agroInk500,
+          ),
+        ),
+        const SizedBox(height: AppDimensions.profileFieldsGap),
+      ],
+      PrimaryButton(
+        label: saving
+            ? AppStrings.newTicketSending
+            : status == ProviderProfileStatus.approved
+            ? AppStrings.providerProfileRequestChange
+            : saveLabel,
+        backgroundColor: AppColors.actionPrimary,
+        disabledForegroundColor: AppColors.white,
+        onPressed: _hasChanges && !saving && !locked ? _handleSave : null,
+      ),
+      if (status != null && status.canSubmit) ...[
+        const SizedBox(height: AppDimensions.profileFieldsGap),
+        SecondaryButton(
+          label: AppStrings.providerProfileSubmitButton,
+          // Unsaved changes are saved first.
+          onPressed: _hasChanges || saving || submitting
+              ? null
+              : () => _confirmSubmit(status),
+        ),
+      ],
+    ];
   }
 
   Widget _sectionHeading(String label) {
@@ -593,13 +804,15 @@ class _AvatarRow extends StatelessWidget {
     required this.initials,
     required this.nameController,
     required this.email,
-    required this.isVerified,
+    this.status,
   });
 
   final String initials;
   final TextEditingController nameController;
   final String email;
-  final bool isVerified;
+
+  /// The backend's review status; null (signed out) shows "not verified".
+  final ProviderProfileStatus? status;
 
   @override
   Widget build(BuildContext context) {
@@ -652,13 +865,19 @@ class _AvatarRow extends StatelessWidget {
               ),
               const SizedBox(height: AppDimensions.profileNameColGap),
               StatusBadge(
-                label: isVerified
-                    ? AppStrings.providerVerifiedBadge
-                    : AppStrings.providerNotVerifiedBadge,
-                backgroundColor: isVerified
+                label: switch (status) {
+                  ProviderProfileStatus.approved =>
+                    AppStrings.providerVerifiedBadge,
+                  ProviderProfileStatus.submitted =>
+                    AppStrings.providerInReviewBadge,
+                  ProviderProfileStatus.rejected =>
+                    AppStrings.providerRejectedBadge,
+                  _ => AppStrings.providerNotVerifiedBadge,
+                },
+                backgroundColor: status == ProviderProfileStatus.approved
                     ? AppColors.profileSoftMint
                     : AppColors.agroGold100,
-                textColor: isVerified
+                textColor: status == ProviderProfileStatus.approved
                     ? AppColors.agroInk500
                     : AppColors.agroForest950,
               ),
@@ -720,9 +939,17 @@ class _StatCard extends StatelessWidget {
 /// picker since a legal entity's profile is expected to carry an actual
 /// logo image.
 class _LogoUploadAvatar extends StatelessWidget {
-  const _LogoUploadAvatar({required this.imageFile, required this.onTap});
+  const _LogoUploadAvatar({
+    required this.imageFile,
+    required this.onTap,
+    this.imageUrl,
+  });
 
+  /// A newly picked logo, not saved yet.
   final File? imageFile;
+
+  /// The saved logo from the backend.
+  final String? imageUrl;
   final VoidCallback onTap;
 
   @override
@@ -746,6 +973,11 @@ class _LogoUploadAvatar extends StatelessWidget {
                     image: imageFile != null
                         ? DecorationImage(
                             image: xfileImageProvider(imageFile!.path),
+                            fit: BoxFit.cover,
+                          )
+                        : imageUrl != null
+                        ? DecorationImage(
+                            image: NetworkImage(imageUrl!),
                             fit: BoxFit.cover,
                           )
                         : null,
@@ -814,6 +1046,71 @@ class _ContactRow extends StatelessWidget {
           icon: const Icon(Icons.close, size: 18, color: AppColors.agroInk500),
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+        ),
+      ],
+    );
+  }
+}
+
+/// "Испрати на преглед": an optional note for the admin, required after a
+/// rejection (what was fixed). Pops the note, or null when cancelled.
+class _SubmitDialog extends StatefulWidget {
+  const _SubmitDialog({required this.noteRequired});
+
+  final bool noteRequired;
+
+  @override
+  State<_SubmitDialog> createState() => _SubmitDialogState();
+}
+
+class _SubmitDialogState extends State<_SubmitDialog> {
+  final _note = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _note.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canSend = !widget.noteRequired || _note.text.trim().isNotEmpty;
+    return AlertDialog(
+      title: Text(AppStrings.providerProfileSubmitTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(AppStrings.providerProfileSubmitMessage),
+          const SizedBox(height: AppDimensions.profileFieldsGap),
+          TextField(
+            controller: _note,
+            maxLines: 3,
+            maxLength: 1000,
+            decoration: InputDecoration(
+              labelText: widget.noteRequired
+                  ? AppStrings.providerProfileSubmitNoteRequired
+                  : AppStrings.providerProfileSubmitNote,
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(AppStrings.cancelReservationDialogKeep),
+        ),
+        TextButton(
+          onPressed: canSend
+              ? () => Navigator.of(context).pop(_note.text.trim())
+              : null,
+          child: Text(AppStrings.providerProfileSubmitButton),
         ),
       ],
     );

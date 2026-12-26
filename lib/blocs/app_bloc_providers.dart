@@ -17,6 +17,7 @@ import 'package:agroekoturizam/blocs/notification_preferences/notification_prefe
 import 'package:agroekoturizam/blocs/notifications/notifications_bloc.dart';
 import 'package:agroekoturizam/blocs/provider_bookings/provider_bookings_bloc.dart';
 import 'package:agroekoturizam/blocs/provider_listings/provider_listings_bloc.dart';
+import 'package:agroekoturizam/blocs/provider_profile/provider_profile_bloc.dart';
 import 'package:agroekoturizam/blocs/public_listings/public_listings_bloc.dart';
 import 'package:agroekoturizam/blocs/regions/regions_bloc.dart';
 import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
@@ -73,6 +74,7 @@ class AppBlocProviders extends StatelessWidget {
         BlocProvider(create: (_) => AccountBloc()),
         BlocProvider(create: (_) => ProviderBookingsBloc()),
         BlocProvider(create: (_) => ProviderListingsBloc()),
+        BlocProvider(create: (_) => ProviderProfileBloc()),
         BlocProvider(create: (_) => SupportTicketsBloc()),
       ],
       child: _PreferredLanguageSync(child: child),

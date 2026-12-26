@@ -1685,4 +1685,101 @@ class AppLocalizationsSq extends AppLocalizations {
   @override
   String get newTicketAttachmentFailed =>
       'Bashkëngjitja nuk u ngarkua. Provoni përsëri ose hiqeni.';
+
+  @override
+  String get providerInReviewBadge => 'NË SHQYRTIM';
+
+  @override
+  String get providerRejectedBadge => 'REFUZUAR';
+
+  @override
+  String get providerProfileCompanyNameRequired =>
+      'Emri i kompanisë është i detyrueshëm.';
+
+  @override
+  String get providerProfileResponsiblePersonRequired =>
+      'Emri (personi përgjegjës) është i detyrueshëm.';
+
+  @override
+  String get providerProfilePhoneInvalid =>
+      'Shkruani telefonin në format ndërkombëtar, p.sh. +38970111222.';
+
+  @override
+  String get providerProfileEmailInvalid =>
+      'Shkruani një email kontakti të vlefshëm.';
+
+  @override
+  String get providerProfileNotLoaded =>
+      'Profili ende nuk është ngarkuar. Provoni përsëri.';
+
+  @override
+  String get providerProfileLogoFailed =>
+      'Profili u ruajt, por logoja nuk u ngarkua.';
+
+  @override
+  String get providerProfileChangeRequested =>
+      'Kërkesa për ndryshim u dërgua. Ndryshimet vlejnë pasi t\'i miratojë administratori.';
+
+  @override
+  String get providerProfileSubmitted => 'Profili u dërgua për shqyrtim.';
+
+  @override
+  String get providerProfileSubmitFailed =>
+      'Profili nuk u dërgua. Provoni përsëri.';
+
+  @override
+  String get providerProfileApprovedNote =>
+      'Profili është miratuar. Ndryshimet i dërgohen administratorit si kërkesë për ndryshim.';
+
+  @override
+  String get providerProfileSubmittedNote =>
+      'Profili pret shqyrtimin e administratorit dhe nuk mund të ndryshohet deri atëherë.';
+
+  @override
+  String get providerProfileRejectedNote =>
+      'Profili u refuzua. Korrigjojeni dhe dërgojeni përsëri.';
+
+  @override
+  String get providerProfileLockedNote =>
+      'Profili është pezulluar ose bllokuar dhe nuk mund të ndryshohet.';
+
+  @override
+  String get providerProfileRequestChange => 'Kërko ndryshim';
+
+  @override
+  String get providerProfileSubmitButton => 'Dërgo për shqyrtim';
+
+  @override
+  String get providerProfileSubmitTitle => 'Ta dërgoni profilin për shqyrtim?';
+
+  @override
+  String get providerProfileSubmitMessage =>
+      'Administratori do ta shqyrtojë profilin. Gjatë shqyrtimit, profili nuk mund të ndryshohet.';
+
+  @override
+  String get providerProfileSubmitNote =>
+      'Mesazh për administratorin (opsionale)';
+
+  @override
+  String get providerProfileSubmitNoteRequired =>
+      'Çfarë u korrigjua pas refuzimit?';
+
+  @override
+  String get providerProfileNotEditable =>
+      'Profili nuk mund të ndryshohet tani.';
+
+  @override
+  String get providerProfileMkTranslationRequired =>
+      'Profili duhet të ketë përshkrim në maqedonisht.';
+
+  @override
+  String get providerProfileNotFound => 'Profili i ofruesit nuk u gjet.';
+
+  @override
+  String get providerProfileChangePending =>
+      'Keni tashmë një kërkesë për ndryshim në pritje.';
+
+  @override
+  String get providerProfileChangeNotAllowed =>
+      'Kërkesa për ndryshim mund të dërgohet vetëm për profil të miratuar.';
 }

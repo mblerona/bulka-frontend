@@ -33,6 +33,18 @@ String? translateApiError(ApiError error) {
       return AppStrings.accountDeleteConfirmationInvalid;
     case 'ACCOUNT_DELETE_PASSWORD_INVALID':
       return AppStrings.accountDeletePasswordInvalid;
+    case 'PROVIDER_PROFILE_NOT_EDITABLE':
+    case 'PROVIDER_PROFILE_INVALID_STATUS':
+      return AppStrings.providerProfileNotEditable;
+    case 'PROVIDER_PROFILE_MK_TRANSLATION_REQUIRED':
+      return AppStrings.providerProfileMkTranslationRequired;
+    case 'PROVIDER_PROFILE_NOT_FOUND':
+      return AppStrings.providerProfileNotFound;
+    case 'PROVIDER_PROFILE_CHANGE_REQUEST_PENDING_EXISTS':
+      return AppStrings.providerProfileChangePending;
+    case 'PROVIDER_PROFILE_CHANGE_REQUEST_INVALID_STATUS':
+    case 'PROVIDER_PROFILE_NOT_APPROVED':
+      return AppStrings.providerProfileChangeNotAllowed;
     case 'ACCOUNT_DELETE_FAILED':
       return AppStrings.accountDeleteFailed;
     case 'ACCOUNT_DELETION_POLICY_NOT_CONFIGURED':
