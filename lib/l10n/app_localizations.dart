@@ -736,12 +736,6 @@ abstract class AppLocalizations {
   /// **'Резервации'**
   String get profileReservationsLabel;
 
-  /// No description provided for @profileFavoritePlacesLabel.
-  ///
-  /// In mk, this message translates to:
-  /// **'Омилени места'**
-  String get profileFavoritePlacesLabel;
-
   /// No description provided for @profileSaveButton.
   ///
   /// In mk, this message translates to:

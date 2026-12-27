@@ -356,9 +356,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileReservationsLabel => 'Reservations';
 
   @override
-  String get profileFavoritePlacesLabel => 'Favourite places';
-
-  @override
   String get profileSaveButton => 'Save changes';
 
   @override

@@ -9,21 +9,29 @@ class AppColors {
 
   // Splash Screen, screen background
   // Login Screen, Primary Button background
-  static const Color agroGreen700 = Color(0xFF3D7A2E); // Figma: color/brand/primary-deep
+  static const Color agroGreen700 = Color(
+    0xFF3D7A2E,
+  ); // Figma: color/brand/primary-deep
 
   // Splash Screen, Title text; CTA button text
   // Login Screen, Header Band background; heading text
-  static const Color agroForest950 = Color(0xFF1E3A20); // Figma: color/brand/heading
+  static const Color agroForest950 = Color(
+    0xFF1E3A20,
+  ); // Figma: color/brand/heading
 
   // Splash Screen, CTA button background
   // Login Screen, Secondary Button background
-  static const Color agroGreen100 = Color(0xFFEAF3D6); // Figma: color/bg/soft-green
+  static const Color agroGreen100 = Color(
+    0xFFEAF3D6,
+  ); // Figma: color/bg/soft-green
 
   // Login Screen, secondary/muted text (subtitle, input placeholders, footer)
   static const Color agroInk500 = Color(0xFF655D55); // Figma: color/text/muted
 
   // Login Screen, input field border
-  static const Color agroBorder300 = Color(0xFFE3D2B0); // Figma: color/border/default
+  static const Color agroBorder300 = Color(
+    0xFFE3D2B0,
+  ); // Figma: color/border/default
 
   // Splash Screen, Logo backdrop; selected language pill background
   // Login Screen, Body background; Logo backdrop; Input box background; Primary Button text
@@ -36,7 +44,9 @@ class AppColors {
   static const Color languageSwitchTrack = Color(0x2EFFFFFF);
 
   // Splash Screen, Login Screen, Register Screen — selected pill text
-  static const Color agroGreen800 = Color(0xFF3D7A2E); // Figma: color/brand/primary-deep
+  static const Color agroGreen800 = Color(
+    0xFF3D7A2E,
+  ); // Figma: color/brand/primary-deep
 
   // ── CHECKBOX (DS/Checkbox component) ──
   // Checked fill now uses agroGreen700 (Figma: color/brand/primary).
@@ -58,13 +68,19 @@ class AppColors {
   static const Color languageLabelText = Color(0xD9FFFFFF);
 
   // ROLE SCREEN COLORS
-  static const Color languageToggleGreen = Color(0xFF3D7A2E); // Figma: color/brand/primary-deep
-  static const Color roleScreenBackground = Color(0xFFFBF5E9); // Figma: color/bg/page
+  static const Color languageToggleGreen = Color(
+    0xFF3D7A2E,
+  ); // Figma: color/brand/primary-deep
+  static const Color roleScreenBackground = Color(
+    0xFFFBF5E9,
+  ); // Figma: color/bg/page
   static const Color black = Color(0xFF1A1A1A);
   static const Color lightGrey = Color(0xFF8C8C8C);
 
   //FORGOT PASSWORD SCREEN BACKGROUND
-  static const Color beigeBackground = Color(0xFFFBF5E9); // Figma: color/bg/page
+  static const Color beigeBackground = Color(
+    0xFFFBF5E9,
+  ); // Figma: color/bg/page
 
   // REGISTER SCREEN ONLY
   static const Color registerRoleToggleTrack = Color(0xFFF2F5F2);
@@ -87,7 +103,9 @@ class AppColors {
   // Language row — selected pill text, on the "Light" surface variant of
   // DS/LanguageSwitch (distinct one-off value in Figma, not the shared
   // agro-green-800 token used by the dark-surface variant elsewhere).
-  static const Color settingsLanguageSelectedText = Color(0xFF3D7A2E); // Figma: color/brand/primary-deep
+  static const Color settingsLanguageSelectedText = Color(
+    0xFF3D7A2E,
+  ); // Figma: color/brand/primary-deep
   // Delete-account button border/text; DS/Toggle "on" track re-uses
   // agroForest950.
   static const Color settingsDangerColor = Color(0xFFD82830);
@@ -122,7 +140,6 @@ class AppColors {
   // LISTING DETAILS SCREEN ONLY
   // Hero image overlay chrome — semi-transparent white/black, no shared
   // Figma variable for either.
-  static const Color detailsHeartButtonBackground = Color(0xE6FFFFFF);
   static const Color detailsPhotoCounterBackground = Color(0x8C000000);
 
   // ALIASES

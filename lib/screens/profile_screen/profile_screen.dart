@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
-import 'package:agroekoturizam/blocs/favorites/favorites_bloc.dart';
 import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
 import 'package:agroekoturizam/models/reservation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -65,8 +64,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   /// The hearts on Listing Details (kept on this device only).
-  int _favoritePlacesCount(BuildContext context) =>
-      context.select((FavoritesBloc bloc) => bloc.state.listingIds.length);
 
   @override
   void initState() {
@@ -347,11 +344,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _StatCard(
                           value: '${_reservationsCount(context)}',
                           label: AppStrings.profileReservationsLabel,
-                        ),
-                        const SizedBox(width: AppDimensions.profileStatsRowGap),
-                        _StatCard(
-                          value: '${_favoritePlacesCount(context)}',
-                          label: AppStrings.profileFavoritePlacesLabel,
                         ),
                       ],
                     ),

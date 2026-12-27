@@ -7,7 +7,6 @@ import 'package:agroekoturizam/blocs/availability/availability_bloc.dart';
 import 'package:agroekoturizam/blocs/booking_quote/booking_quote_bloc.dart';
 import 'package:agroekoturizam/blocs/categories/categories_bloc.dart';
 import 'package:agroekoturizam/blocs/chat/chat_bloc.dart';
-import 'package:agroekoturizam/blocs/favorites/favorites_bloc.dart';
 import 'package:agroekoturizam/blocs/guest_ratings/guest_ratings_bloc.dart';
 import 'package:agroekoturizam/blocs/listing_availability/listing_availability_bloc.dart';
 import 'package:agroekoturizam/blocs/listing_reviews/listing_reviews_bloc.dart';
@@ -70,7 +69,6 @@ class AppBlocProviders extends StatelessWidget {
         BlocProvider(create: (_) => ListingAvailabilityBloc()),
         BlocProvider(create: (_) => SearchBloc()),
         BlocProvider(create: (_) => ChatBloc()),
-        BlocProvider(create: (_) => FavoritesBloc()),
         BlocProvider(create: (_) => NotificationsBloc()),
         BlocProvider(create: (_) => NotificationPreferencesBloc()),
         BlocProvider(create: (_) => AccountBloc()),

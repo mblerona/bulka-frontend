@@ -141,7 +141,6 @@ class AppStrings {
   static String get profileCityLabel => _s.profileCityLabel;
   static String get profileCityPlaceholder => _s.profileCityPlaceholder;
   static String get profileReservationsLabel => _s.profileReservationsLabel;
-  static String get profileFavoritePlacesLabel => _s.profileFavoritePlacesLabel;
   static String get profileSaveButton => _s.profileSaveButton;
   static String get providerSubjectTypeLabel => _s.providerSubjectTypeLabel;
   static String get providerSubjectTypeIndividual =>
@@ -766,6 +765,4 @@ class AppStrings {
   static const String homeSearchIconGlyph = '🔍';
   static const String resultsFiltersChipGlyph = '☰';
   static const String resultsMapButtonGlyph = '🗺';
-  static const String detailsHeartOutlineGlyph = '♡';
-  static const String detailsHeartFilledGlyph = '♥';
 }

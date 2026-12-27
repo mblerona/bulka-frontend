@@ -357,9 +357,6 @@ class AppLocalizationsMk extends AppLocalizations {
   String get profileReservationsLabel => 'Резервации';
 
   @override
-  String get profileFavoritePlacesLabel => 'Омилени места';
-
-  @override
   String get profileSaveButton => 'Зачувај промени';
 
   @override

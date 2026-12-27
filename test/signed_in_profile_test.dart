@@ -8,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:agroekoturizam/blocs/app_bloc_providers.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
-import 'package:agroekoturizam/blocs/favorites/favorites_bloc.dart';
 import 'package:agroekoturizam/blocs/listings/listings_bloc.dart';
 import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
 import 'package:agroekoturizam/blocs/search/search_bloc.dart';
@@ -163,22 +162,11 @@ void main() {
     expect(save().onPressed, isNull);
   });
 
-  testWidgets('Profile counts the Tourist\'s reservations and favorites', (
-    tester,
-  ) async {
+  testWidgets('Profile counts the Tourist\'s reservations', (tester) async {
     await _pumpSignedIn(tester, _tourist, const ProfileScreen());
     // From the fake backend: confirmed and completed count, the one
     // cancelled by the guest doesn't.
     expect(find.text('2'), findsOneWidget);
-    expect(find.text('0'), findsOneWidget);
-    // A heart tapped elsewhere shows up straight away.
-    final context = tester.element(find.byType(ProfileScreen));
-    context.read<FavoritesBloc>()
-      ..add(const FavoriteToggled('l1'))
-      ..add(const FavoriteToggled('l2'));
-    await tester.pumpAndSettle();
-    expect(find.text('2'), findsNWidgets(2));
-    expect(find.text('0'), findsNothing);
   });
 
   testWidgets('My Reservations shows only the signed-in Tourist bookings', (

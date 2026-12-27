@@ -355,9 +355,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get profileReservationsLabel => 'Rezervime';
 
   @override
-  String get profileFavoritePlacesLabel => 'Vendet e preferuara';
-
-  @override
   String get profileSaveButton => 'Ruaj ndryshimet';
 
   @override
