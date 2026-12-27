@@ -1107,14 +1107,14 @@ class AppLocalizationsSq extends AppLocalizations {
   String get amenityPetsAllowed => 'Lejohen kafshët shtëpiake';
 
   @override
-  String get offerPublishedTitle => 'Oferta u publikua';
+  String get offerPublishedTitle => 'Oferta u dërgua';
 
   @override
-  String get offerPublishedHeading => 'Oferta u publikua!';
+  String get offerPublishedHeading => 'Oferta u dërgua për shqyrtim!';
 
   @override
   String get offerPublishedSubtitle =>
-      'Oferta juaj tani është e dukshme për mysafirët e platformës.';
+      'Do të bëhet e dukshme për mysafirët pasi ta miratojë administratori.';
 
   @override
   String get offerPublishedViewOffersButton => 'Shiko ofertat e mia';
@@ -1810,4 +1810,191 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get calendarItemFallback => 'Artikull';
+
+  @override
+  String get wizardPublishFailed => 'Oferta nuk u publikua. Provoni përsëri.';
+
+  @override
+  String get wizardPublishSavedAsDraft =>
+      'U ruajt si draft; \"Provo përsëri\" vazhdon nga ku u ndal.';
+
+  @override
+  String get wizardPublishRetry => 'Provo përsëri';
+
+  @override
+  String get wizardPublishingSaving => 'Po ruhet…';
+
+  @override
+  String get wizardPublishingPhotos => 'Po ngarkohen fotot…';
+
+  @override
+  String get wizardPublishingSubmit => 'Po dërgohet…';
+
+  @override
+  String get wizardTitleTooLong =>
+      'Titulli mund të ketë më së shumti 160 karaktere.';
+
+  @override
+  String get wizardDescriptionTooLong =>
+      'Përshkrimi mund të ketë më së shumti 4000 karaktere.';
+
+  @override
+  String get wizardRegionLabel => 'Rajoni';
+
+  @override
+  String get wizardMunicipalityLabel => 'Komuna';
+
+  @override
+  String get wizardSettlementLabel => 'Vendbanimi';
+
+  @override
+  String get wizardChooseHint => 'Zgjidhni';
+
+  @override
+  String get wizardLoadingHint => 'Po ngarkohet…';
+
+  @override
+  String get wizardSettlementHint => 'Opsionale';
+
+  @override
+  String get wizardAddressLabel => 'Adresa';
+
+  @override
+  String get wizardAddressPlaceholder => 'Rruga dhe numri';
+
+  @override
+  String get wizardMapNote =>
+      'Në hartë oferta shfaqet në qendër të vendbanimit (ose komunës). Pikën e saktë mund ta lëvizni në faqen e internetit.';
+
+  @override
+  String get wizardPropertyTypeLabel => 'Lloji i objektit';
+
+  @override
+  String get wizardPhotosLimitNote =>
+      'Më së shumti 11 foto; e para është kopertina.';
+
+  @override
+  String get wizardTermsHeading => 'Kushtet e anulimit';
+
+  @override
+  String get wizardTermsSubtitle =>
+      'Deri kur mund të anulojë mysafiri dhe sa i ktheni.';
+
+  @override
+  String get wizardRefundDaysLabel => 'Rimbursim deri (ditë para mbërritjes)';
+
+  @override
+  String get wizardRefundDaysPlaceholder => 'p.sh. 7';
+
+  @override
+  String get wizardRefundDaysInvalid =>
+      'Shkruani një numër të plotë ditësh nga 0 deri në 365.';
+
+  @override
+  String get wizardRefundPercentLabel => 'Rimbursimi (%)';
+
+  @override
+  String get wizardRefundPercentPlaceholder => 'p.sh. 100';
+
+  @override
+  String get wizardRefundPercentInvalid =>
+      'Shkruani një përqindje nga 0 deri në 100 me më së shumti dy decimale.';
+
+  @override
+  String get wizardTermsSentence =>
+      'Mysafiri merr %percent% % rimbursim nëse anulon të paktën %days% ditë para mbërritjes. Pas kësaj nuk ka rimbursim.';
+
+  @override
+  String get wizardReviewTermsRow => 'Anulimi';
+
+  @override
+  String get wizardReviewSubmitSubtitle =>
+      'Kontrolloni detajet. \"Publiko\" e dërgon ofertën për shqyrtim; bëhet e dukshme pasi të miratohet.';
+
+  @override
+  String get wizardLookupFailed =>
+      'Nuk u ngarkua. Mbylleni dhe hapeni përsëri këtë hap.';
+
+  @override
+  String get apiErrorListingVersionConflict =>
+      'Oferta u ndryshua diku tjetër. Hapeni përsëri dhe provoni sërish.';
+
+  @override
+  String get wizardKindLabel => 'Çfarë ofroni?';
+
+  @override
+  String get wizardKindAccommodation => 'Akomodim';
+
+  @override
+  String get wizardKindExperience => 'Përvojë';
+
+  @override
+  String get wizardExperienceHeading => 'Rreth përvojës';
+
+  @override
+  String get wizardExperienceSubtitle =>
+      'Sa mysafirë merr, sa zgjat dhe sa përpara duhet të rezervojnë.';
+
+  @override
+  String get wizardExperienceCapacityLabel =>
+      'Më së shumti mysafirë për termin';
+
+  @override
+  String get wizardMinimumGuestsLabel => 'Më së paku mysafirë';
+
+  @override
+  String get wizardMinimumGuestsTooHigh =>
+      'Numri më i vogël i mysafirëve nuk mund të jetë më i madh se numri më i madh.';
+
+  @override
+  String get wizardDurationLabel => 'Kohëzgjatja';
+
+  @override
+  String get wizardNoticeLabel => 'Njoftim paraprak';
+
+  @override
+  String get wizardHoursShort => 'orë';
+
+  @override
+  String get wizardMinutesShort => 'min';
+
+  @override
+  String get wizardSlotsHeading => 'Terminet';
+
+  @override
+  String get wizardSlotsSubtitle =>
+      'Kur zhvillohet përvoja. Çdo termin zgjat %duration%. Shtoni të paktën një.';
+
+  @override
+  String get wizardAddSlot => '+ Shto termin';
+
+  @override
+  String get wizardRemoveSlot => 'Hiq terminin';
+
+  @override
+  String get wizardSlotInPast => 'Termini duhet të jetë në të ardhmen.';
+
+  @override
+  String get wizardPricingLabel => 'Mënyra e çmimit';
+
+  @override
+  String get wizardPricingPerPerson => 'Për person';
+
+  @override
+  String get wizardPricingPerSlot => 'Për termin';
+
+  @override
+  String get wizardExperiencePriceLabel => 'Çmimi (MKD, 0 do të thotë falas)';
+
+  @override
+  String get wizardPricePerPersonSuffix => '/ person';
+
+  @override
+  String get wizardPricePerSlotSuffix => '/ termin';
+
+  @override
+  String get wizardReviewSlotsRow => 'Terminet';
+
+  @override
+  String get wizardPublishingSlots => 'Po ruhen terminet…';
 }

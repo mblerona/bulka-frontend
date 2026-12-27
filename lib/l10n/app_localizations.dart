@@ -2191,19 +2191,19 @@ abstract class AppLocalizations {
   /// No description provided for @offerPublishedTitle.
   ///
   /// In mk, this message translates to:
-  /// **'Понуда објавена'**
+  /// **'Понуда испратена'**
   String get offerPublishedTitle;
 
   /// No description provided for @offerPublishedHeading.
   ///
   /// In mk, this message translates to:
-  /// **'Понудата е објавена!'**
+  /// **'Понудата е испратена на преглед!'**
   String get offerPublishedHeading;
 
   /// No description provided for @offerPublishedSubtitle.
   ///
   /// In mk, this message translates to:
-  /// **'Вашата понуда сега е видлива за гостите на платформата.'**
+  /// **'Ќе стане видлива за гостите откако администраторот ќе ја одобри.'**
   String get offerPublishedSubtitle;
 
   /// No description provided for @offerPublishedViewOffersButton.
@@ -3441,6 +3441,348 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Ставка'**
   String get calendarItemFallback;
+
+  /// No description provided for @wizardPublishFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Понудата не е објавена. Обидете се повторно.'**
+  String get wizardPublishFailed;
+
+  /// No description provided for @wizardPublishSavedAsDraft.
+  ///
+  /// In mk, this message translates to:
+  /// **'Зачувана е како нацрт; „Обиди се повторно“ продолжува од каде што застана.'**
+  String get wizardPublishSavedAsDraft;
+
+  /// No description provided for @wizardPublishRetry.
+  ///
+  /// In mk, this message translates to:
+  /// **'Обиди се повторно'**
+  String get wizardPublishRetry;
+
+  /// No description provided for @wizardPublishingSaving.
+  ///
+  /// In mk, this message translates to:
+  /// **'Се зачувува…'**
+  String get wizardPublishingSaving;
+
+  /// No description provided for @wizardPublishingPhotos.
+  ///
+  /// In mk, this message translates to:
+  /// **'Се прикачуваат фотографии…'**
+  String get wizardPublishingPhotos;
+
+  /// No description provided for @wizardPublishingSubmit.
+  ///
+  /// In mk, this message translates to:
+  /// **'Се испраќа…'**
+  String get wizardPublishingSubmit;
+
+  /// No description provided for @wizardTitleTooLong.
+  ///
+  /// In mk, this message translates to:
+  /// **'Насловот може да има најмногу 160 знаци.'**
+  String get wizardTitleTooLong;
+
+  /// No description provided for @wizardDescriptionTooLong.
+  ///
+  /// In mk, this message translates to:
+  /// **'Описот може да има најмногу 4000 знаци.'**
+  String get wizardDescriptionTooLong;
+
+  /// No description provided for @wizardRegionLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Регион'**
+  String get wizardRegionLabel;
+
+  /// No description provided for @wizardMunicipalityLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Општина'**
+  String get wizardMunicipalityLabel;
+
+  /// No description provided for @wizardSettlementLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Населено место'**
+  String get wizardSettlementLabel;
+
+  /// No description provided for @wizardChooseHint.
+  ///
+  /// In mk, this message translates to:
+  /// **'Изберете'**
+  String get wizardChooseHint;
+
+  /// No description provided for @wizardLoadingHint.
+  ///
+  /// In mk, this message translates to:
+  /// **'Се вчитува…'**
+  String get wizardLoadingHint;
+
+  /// No description provided for @wizardSettlementHint.
+  ///
+  /// In mk, this message translates to:
+  /// **'Незадолжително'**
+  String get wizardSettlementHint;
+
+  /// No description provided for @wizardAddressLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Адреса'**
+  String get wizardAddressLabel;
+
+  /// No description provided for @wizardAddressPlaceholder.
+  ///
+  /// In mk, this message translates to:
+  /// **'Улица и број'**
+  String get wizardAddressPlaceholder;
+
+  /// No description provided for @wizardMapNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'На мапата понудата се прикажува во центарот на населеното место (или општината). Точната точка може да ја поместите на веб-страницата.'**
+  String get wizardMapNote;
+
+  /// No description provided for @wizardPropertyTypeLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Тип на објект'**
+  String get wizardPropertyTypeLabel;
+
+  /// No description provided for @wizardPhotosLimitNote.
+  ///
+  /// In mk, this message translates to:
+  /// **'Најмногу 11 фотографии; првата е насловна.'**
+  String get wizardPhotosLimitNote;
+
+  /// No description provided for @wizardTermsHeading.
+  ///
+  /// In mk, this message translates to:
+  /// **'Услови за откажување'**
+  String get wizardTermsHeading;
+
+  /// No description provided for @wizardTermsSubtitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'До кога гостинот може да откаже и колку му враќате.'**
+  String get wizardTermsSubtitle;
+
+  /// No description provided for @wizardRefundDaysLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Поврат до (денови пред доаѓањето)'**
+  String get wizardRefundDaysLabel;
+
+  /// No description provided for @wizardRefundDaysPlaceholder.
+  ///
+  /// In mk, this message translates to:
+  /// **'пр. 7'**
+  String get wizardRefundDaysPlaceholder;
+
+  /// No description provided for @wizardRefundDaysInvalid.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете цел број денови од 0 до 365.'**
+  String get wizardRefundDaysInvalid;
+
+  /// No description provided for @wizardRefundPercentLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Поврат (%)'**
+  String get wizardRefundPercentLabel;
+
+  /// No description provided for @wizardRefundPercentPlaceholder.
+  ///
+  /// In mk, this message translates to:
+  /// **'пр. 100'**
+  String get wizardRefundPercentPlaceholder;
+
+  /// No description provided for @wizardRefundPercentInvalid.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете процент од 0 до 100 со најмногу две децимали.'**
+  String get wizardRefundPercentInvalid;
+
+  /// No description provided for @wizardTermsSentence.
+  ///
+  /// In mk, this message translates to:
+  /// **'Гостинот добива %percent% % поврат ако откаже најмалку %days% дена пред доаѓањето. Потоа нема поврат.'**
+  String get wizardTermsSentence;
+
+  /// No description provided for @wizardReviewTermsRow.
+  ///
+  /// In mk, this message translates to:
+  /// **'Откажување'**
+  String get wizardReviewTermsRow;
+
+  /// No description provided for @wizardReviewSubmitSubtitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Проверете ги деталите. „Објави“ ја испраќа понудата на преглед; станува видлива откако ќе биде одобрена.'**
+  String get wizardReviewSubmitSubtitle;
+
+  /// No description provided for @wizardLookupFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Не можеше да се вчита. Затворете и отворете го чекорот повторно.'**
+  String get wizardLookupFailed;
+
+  /// No description provided for @apiErrorListingVersionConflict.
+  ///
+  /// In mk, this message translates to:
+  /// **'Понудата е изменета на друго место. Отворете ја повторно и обидете се пак.'**
+  String get apiErrorListingVersionConflict;
+
+  /// No description provided for @wizardKindLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Што нудите?'**
+  String get wizardKindLabel;
+
+  /// No description provided for @wizardKindAccommodation.
+  ///
+  /// In mk, this message translates to:
+  /// **'Сместување'**
+  String get wizardKindAccommodation;
+
+  /// No description provided for @wizardKindExperience.
+  ///
+  /// In mk, this message translates to:
+  /// **'Доживување'**
+  String get wizardKindExperience;
+
+  /// No description provided for @wizardExperienceHeading.
+  ///
+  /// In mk, this message translates to:
+  /// **'За доживувањето'**
+  String get wizardExperienceHeading;
+
+  /// No description provided for @wizardExperienceSubtitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Колку гости собира, колку трае и колку однапред треба да се најават.'**
+  String get wizardExperienceSubtitle;
+
+  /// No description provided for @wizardExperienceCapacityLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Најмногу гости по термин'**
+  String get wizardExperienceCapacityLabel;
+
+  /// No description provided for @wizardMinimumGuestsLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Најмалку гости'**
+  String get wizardMinimumGuestsLabel;
+
+  /// No description provided for @wizardMinimumGuestsTooHigh.
+  ///
+  /// In mk, this message translates to:
+  /// **'Најмалку гости не може да е повеќе од најмногу гости.'**
+  String get wizardMinimumGuestsTooHigh;
+
+  /// No description provided for @wizardDurationLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Траење'**
+  String get wizardDurationLabel;
+
+  /// No description provided for @wizardNoticeLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Најава однапред'**
+  String get wizardNoticeLabel;
+
+  /// No description provided for @wizardHoursShort.
+  ///
+  /// In mk, this message translates to:
+  /// **'ч'**
+  String get wizardHoursShort;
+
+  /// No description provided for @wizardMinutesShort.
+  ///
+  /// In mk, this message translates to:
+  /// **'мин'**
+  String get wizardMinutesShort;
+
+  /// No description provided for @wizardSlotsHeading.
+  ///
+  /// In mk, this message translates to:
+  /// **'Термини'**
+  String get wizardSlotsHeading;
+
+  /// No description provided for @wizardSlotsSubtitle.
+  ///
+  /// In mk, this message translates to:
+  /// **'Кога се одржува доживувањето. Секој термин трае %duration%. Додадете најмалку еден.'**
+  String get wizardSlotsSubtitle;
+
+  /// No description provided for @wizardAddSlot.
+  ///
+  /// In mk, this message translates to:
+  /// **'+ Додај термин'**
+  String get wizardAddSlot;
+
+  /// No description provided for @wizardRemoveSlot.
+  ///
+  /// In mk, this message translates to:
+  /// **'Отстрани термин'**
+  String get wizardRemoveSlot;
+
+  /// No description provided for @wizardSlotInPast.
+  ///
+  /// In mk, this message translates to:
+  /// **'Терминот мора да биде во иднина.'**
+  String get wizardSlotInPast;
+
+  /// No description provided for @wizardPricingLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Начин на наплата'**
+  String get wizardPricingLabel;
+
+  /// No description provided for @wizardPricingPerPerson.
+  ///
+  /// In mk, this message translates to:
+  /// **'По лице'**
+  String get wizardPricingPerPerson;
+
+  /// No description provided for @wizardPricingPerSlot.
+  ///
+  /// In mk, this message translates to:
+  /// **'По термин'**
+  String get wizardPricingPerSlot;
+
+  /// No description provided for @wizardExperiencePriceLabel.
+  ///
+  /// In mk, this message translates to:
+  /// **'Цена (МКД, 0 значи бесплатно)'**
+  String get wizardExperiencePriceLabel;
+
+  /// No description provided for @wizardPricePerPersonSuffix.
+  ///
+  /// In mk, this message translates to:
+  /// **'/ лице'**
+  String get wizardPricePerPersonSuffix;
+
+  /// No description provided for @wizardPricePerSlotSuffix.
+  ///
+  /// In mk, this message translates to:
+  /// **'/ термин'**
+  String get wizardPricePerSlotSuffix;
+
+  /// No description provided for @wizardReviewSlotsRow.
+  ///
+  /// In mk, this message translates to:
+  /// **'Термини'**
+  String get wizardReviewSlotsRow;
+
+  /// No description provided for @wizardPublishingSlots.
+  ///
+  /// In mk, this message translates to:
+  /// **'Се зачувуваат термините…'**
+  String get wizardPublishingSlots;
 }
 
 class _AppLocalizationsDelegate

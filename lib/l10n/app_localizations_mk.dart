@@ -1105,14 +1105,14 @@ class AppLocalizationsMk extends AppLocalizations {
   String get amenityPetsAllowed => 'Домашни миленици дозволени';
 
   @override
-  String get offerPublishedTitle => 'Понуда објавена';
+  String get offerPublishedTitle => 'Понуда испратена';
 
   @override
-  String get offerPublishedHeading => 'Понудата е објавена!';
+  String get offerPublishedHeading => 'Понудата е испратена на преглед!';
 
   @override
   String get offerPublishedSubtitle =>
-      'Вашата понуда сега е видлива за гостите на платформата.';
+      'Ќе стане видлива за гостите откако администраторот ќе ја одобри.';
 
   @override
   String get offerPublishedViewOffersButton => 'Прегледај ги моите понуди';
@@ -1808,4 +1808,189 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get calendarItemFallback => 'Ставка';
+
+  @override
+  String get wizardPublishFailed =>
+      'Понудата не е објавена. Обидете се повторно.';
+
+  @override
+  String get wizardPublishSavedAsDraft =>
+      'Зачувана е како нацрт; „Обиди се повторно“ продолжува од каде што застана.';
+
+  @override
+  String get wizardPublishRetry => 'Обиди се повторно';
+
+  @override
+  String get wizardPublishingSaving => 'Се зачувува…';
+
+  @override
+  String get wizardPublishingPhotos => 'Се прикачуваат фотографии…';
+
+  @override
+  String get wizardPublishingSubmit => 'Се испраќа…';
+
+  @override
+  String get wizardTitleTooLong => 'Насловот може да има најмногу 160 знаци.';
+
+  @override
+  String get wizardDescriptionTooLong =>
+      'Описот може да има најмногу 4000 знаци.';
+
+  @override
+  String get wizardRegionLabel => 'Регион';
+
+  @override
+  String get wizardMunicipalityLabel => 'Општина';
+
+  @override
+  String get wizardSettlementLabel => 'Населено место';
+
+  @override
+  String get wizardChooseHint => 'Изберете';
+
+  @override
+  String get wizardLoadingHint => 'Се вчитува…';
+
+  @override
+  String get wizardSettlementHint => 'Незадолжително';
+
+  @override
+  String get wizardAddressLabel => 'Адреса';
+
+  @override
+  String get wizardAddressPlaceholder => 'Улица и број';
+
+  @override
+  String get wizardMapNote =>
+      'На мапата понудата се прикажува во центарот на населеното место (или општината). Точната точка може да ја поместите на веб-страницата.';
+
+  @override
+  String get wizardPropertyTypeLabel => 'Тип на објект';
+
+  @override
+  String get wizardPhotosLimitNote =>
+      'Најмногу 11 фотографии; првата е насловна.';
+
+  @override
+  String get wizardTermsHeading => 'Услови за откажување';
+
+  @override
+  String get wizardTermsSubtitle =>
+      'До кога гостинот може да откаже и колку му враќате.';
+
+  @override
+  String get wizardRefundDaysLabel => 'Поврат до (денови пред доаѓањето)';
+
+  @override
+  String get wizardRefundDaysPlaceholder => 'пр. 7';
+
+  @override
+  String get wizardRefundDaysInvalid => 'Внесете цел број денови од 0 до 365.';
+
+  @override
+  String get wizardRefundPercentLabel => 'Поврат (%)';
+
+  @override
+  String get wizardRefundPercentPlaceholder => 'пр. 100';
+
+  @override
+  String get wizardRefundPercentInvalid =>
+      'Внесете процент од 0 до 100 со најмногу две децимали.';
+
+  @override
+  String get wizardTermsSentence =>
+      'Гостинот добива %percent% % поврат ако откаже најмалку %days% дена пред доаѓањето. Потоа нема поврат.';
+
+  @override
+  String get wizardReviewTermsRow => 'Откажување';
+
+  @override
+  String get wizardReviewSubmitSubtitle =>
+      'Проверете ги деталите. „Објави“ ја испраќа понудата на преглед; станува видлива откако ќе биде одобрена.';
+
+  @override
+  String get wizardLookupFailed =>
+      'Не можеше да се вчита. Затворете и отворете го чекорот повторно.';
+
+  @override
+  String get apiErrorListingVersionConflict =>
+      'Понудата е изменета на друго место. Отворете ја повторно и обидете се пак.';
+
+  @override
+  String get wizardKindLabel => 'Што нудите?';
+
+  @override
+  String get wizardKindAccommodation => 'Сместување';
+
+  @override
+  String get wizardKindExperience => 'Доживување';
+
+  @override
+  String get wizardExperienceHeading => 'За доживувањето';
+
+  @override
+  String get wizardExperienceSubtitle =>
+      'Колку гости собира, колку трае и колку однапред треба да се најават.';
+
+  @override
+  String get wizardExperienceCapacityLabel => 'Најмногу гости по термин';
+
+  @override
+  String get wizardMinimumGuestsLabel => 'Најмалку гости';
+
+  @override
+  String get wizardMinimumGuestsTooHigh =>
+      'Најмалку гости не може да е повеќе од најмногу гости.';
+
+  @override
+  String get wizardDurationLabel => 'Траење';
+
+  @override
+  String get wizardNoticeLabel => 'Најава однапред';
+
+  @override
+  String get wizardHoursShort => 'ч';
+
+  @override
+  String get wizardMinutesShort => 'мин';
+
+  @override
+  String get wizardSlotsHeading => 'Термини';
+
+  @override
+  String get wizardSlotsSubtitle =>
+      'Кога се одржува доживувањето. Секој термин трае %duration%. Додадете најмалку еден.';
+
+  @override
+  String get wizardAddSlot => '+ Додај термин';
+
+  @override
+  String get wizardRemoveSlot => 'Отстрани термин';
+
+  @override
+  String get wizardSlotInPast => 'Терминот мора да биде во иднина.';
+
+  @override
+  String get wizardPricingLabel => 'Начин на наплата';
+
+  @override
+  String get wizardPricingPerPerson => 'По лице';
+
+  @override
+  String get wizardPricingPerSlot => 'По термин';
+
+  @override
+  String get wizardExperiencePriceLabel => 'Цена (МКД, 0 значи бесплатно)';
+
+  @override
+  String get wizardPricePerPersonSuffix => '/ лице';
+
+  @override
+  String get wizardPricePerSlotSuffix => '/ термин';
+
+  @override
+  String get wizardReviewSlotsRow => 'Термини';
+
+  @override
+  String get wizardPublishingSlots => 'Се зачувуваат термините…';
 }

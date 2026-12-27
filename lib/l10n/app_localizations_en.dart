@@ -1103,14 +1103,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amenityPetsAllowed => 'Pets allowed';
 
   @override
-  String get offerPublishedTitle => 'Offer published';
+  String get offerPublishedTitle => 'Offer sent';
 
   @override
-  String get offerPublishedHeading => 'Your offer is published!';
+  String get offerPublishedHeading => 'Your offer was sent for review!';
 
   @override
   String get offerPublishedSubtitle =>
-      'Your offer is now visible to guests on the platform.';
+      'It becomes visible to guests once an administrator approves it.';
 
   @override
   String get offerPublishedViewOffersButton => 'View my offers';
@@ -1804,4 +1804,190 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get calendarItemFallback => 'Item';
+
+  @override
+  String get wizardPublishFailed =>
+      'The offer wasn\'t published. Please try again.';
+
+  @override
+  String get wizardPublishSavedAsDraft =>
+      'It\'s saved as a draft; \"Try again\" carries on where it stopped.';
+
+  @override
+  String get wizardPublishRetry => 'Try again';
+
+  @override
+  String get wizardPublishingSaving => 'Saving…';
+
+  @override
+  String get wizardPublishingPhotos => 'Uploading photos…';
+
+  @override
+  String get wizardPublishingSubmit => 'Sending…';
+
+  @override
+  String get wizardTitleTooLong => 'The title can have at most 160 characters.';
+
+  @override
+  String get wizardDescriptionTooLong =>
+      'The description can have at most 4000 characters.';
+
+  @override
+  String get wizardRegionLabel => 'Region';
+
+  @override
+  String get wizardMunicipalityLabel => 'Municipality';
+
+  @override
+  String get wizardSettlementLabel => 'Settlement';
+
+  @override
+  String get wizardChooseHint => 'Choose';
+
+  @override
+  String get wizardLoadingHint => 'Loading…';
+
+  @override
+  String get wizardSettlementHint => 'Optional';
+
+  @override
+  String get wizardAddressLabel => 'Address';
+
+  @override
+  String get wizardAddressPlaceholder => 'Street and number';
+
+  @override
+  String get wizardMapNote =>
+      'On the map the offer is shown at the centre of the settlement (or municipality). You can move the exact point on the website.';
+
+  @override
+  String get wizardPropertyTypeLabel => 'Property type';
+
+  @override
+  String get wizardPhotosLimitNote =>
+      'At most 11 photos; the first is the cover.';
+
+  @override
+  String get wizardTermsHeading => 'Cancellation terms';
+
+  @override
+  String get wizardTermsSubtitle =>
+      'Until when a guest can cancel and how much you refund.';
+
+  @override
+  String get wizardRefundDaysLabel => 'Refund until (days before arrival)';
+
+  @override
+  String get wizardRefundDaysPlaceholder => 'e.g. 7';
+
+  @override
+  String get wizardRefundDaysInvalid =>
+      'Enter a whole number of days from 0 to 365.';
+
+  @override
+  String get wizardRefundPercentLabel => 'Refund (%)';
+
+  @override
+  String get wizardRefundPercentPlaceholder => 'e.g. 100';
+
+  @override
+  String get wizardRefundPercentInvalid =>
+      'Enter a percentage from 0 to 100 with at most two decimals.';
+
+  @override
+  String get wizardTermsSentence =>
+      'The guest gets a %percent% % refund when cancelling at least %days% days before arrival. After that there\'s no refund.';
+
+  @override
+  String get wizardReviewTermsRow => 'Cancellation';
+
+  @override
+  String get wizardReviewSubmitSubtitle =>
+      'Check the details. \"Publish\" sends the offer for review; it becomes visible once it\'s approved.';
+
+  @override
+  String get wizardLookupFailed =>
+      'Couldn\'t be loaded. Close and open this step again.';
+
+  @override
+  String get apiErrorListingVersionConflict =>
+      'The offer was changed elsewhere. Open it again and try once more.';
+
+  @override
+  String get wizardKindLabel => 'What do you offer?';
+
+  @override
+  String get wizardKindAccommodation => 'Accommodation';
+
+  @override
+  String get wizardKindExperience => 'Experience';
+
+  @override
+  String get wizardExperienceHeading => 'About the experience';
+
+  @override
+  String get wizardExperienceSubtitle =>
+      'How many guests it takes, how long it lasts and how far ahead guests must book.';
+
+  @override
+  String get wizardExperienceCapacityLabel => 'Most guests per slot';
+
+  @override
+  String get wizardMinimumGuestsLabel => 'Fewest guests';
+
+  @override
+  String get wizardMinimumGuestsTooHigh =>
+      'The fewest guests can\'t be more than the most guests.';
+
+  @override
+  String get wizardDurationLabel => 'Duration';
+
+  @override
+  String get wizardNoticeLabel => 'Notice needed';
+
+  @override
+  String get wizardHoursShort => 'h';
+
+  @override
+  String get wizardMinutesShort => 'min';
+
+  @override
+  String get wizardSlotsHeading => 'Time slots';
+
+  @override
+  String get wizardSlotsSubtitle =>
+      'When the experience takes place. Each slot lasts %duration%. Add at least one.';
+
+  @override
+  String get wizardAddSlot => '+ Add a slot';
+
+  @override
+  String get wizardRemoveSlot => 'Remove slot';
+
+  @override
+  String get wizardSlotInPast => 'The slot must be in the future.';
+
+  @override
+  String get wizardPricingLabel => 'How it\'s priced';
+
+  @override
+  String get wizardPricingPerPerson => 'Per person';
+
+  @override
+  String get wizardPricingPerSlot => 'Per slot';
+
+  @override
+  String get wizardExperiencePriceLabel => 'Price (MKD, 0 means free)';
+
+  @override
+  String get wizardPricePerPersonSuffix => '/ person';
+
+  @override
+  String get wizardPricePerSlotSuffix => '/ slot';
+
+  @override
+  String get wizardReviewSlotsRow => 'Time slots';
+
+  @override
+  String get wizardPublishingSlots => 'Saving the time slots…';
 }

@@ -1,3 +1,4 @@
+import 'package:agroekoturizam/models/create_offer.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:agroekoturizam/models/listing_amenity.dart';
 import 'package:agroekoturizam/models/listing_category.dart';
@@ -38,11 +39,38 @@ class CreateListingDraft {
   String description = '';
   double? price;
 
+  // Signed in, the wizard creates the listing on the backend and also
+  // asks for these (the backend needs them before a review):
+  OfferKind? offerKind;
+  String? categoryId;
+  String categoryName = '';
+  String? regionId;
+  String? municipalityId;
+  String? settlementId;
+  String addressLine = '';
+  String? propertyTypeId;
+  Set<String> amenityIds = {};
+
+  /// Cancellation terms: the guest gets [refundPercentage] % back when
+  /// cancelling at least [refundDaysBefore] days before arrival.
+  String refundDaysBefore = '';
+  String refundPercentage = '';
+
+  // An experience ([guestCapacity] is its places per time slot):
+  int minimumGuests = 1;
+  int durationMinutes = 120;
+  int advanceNoticeHours = 24;
+  ExperiencePricing pricing = ExperiencePricing.perPerson;
+  List<DateTime> slotStarts = [];
+
+  bool get isExperience => offerKind == OfferKind.experience;
+
   static const int minPhotos = 5;
 
   bool get hasMeaningfulContent =>
       title.trim().isNotEmpty ||
       location.trim().isNotEmpty ||
+      addressLine.trim().isNotEmpty ||
       description.trim().isNotEmpty ||
       photos.isNotEmpty;
 

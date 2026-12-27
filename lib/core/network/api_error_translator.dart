@@ -33,6 +33,8 @@ String? translateApiError(ApiError error) {
       return AppStrings.accountDeleteConfirmationInvalid;
     case 'ACCOUNT_DELETE_PASSWORD_INVALID':
       return AppStrings.accountDeletePasswordInvalid;
+    case 'LISTING_VERSION_CONFLICT':
+      return AppStrings.apiErrorListingVersionConflict;
     case 'PROVIDER_PROFILE_NOT_EDITABLE':
     case 'PROVIDER_PROFILE_INVALID_STATUS':
       return AppStrings.providerProfileNotEditable;

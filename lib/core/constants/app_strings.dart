@@ -681,6 +681,67 @@ class AppStrings {
   static String get calendarExperienceNote => _s.calendarExperienceNote;
   static String get calendarSuspendedNote => _s.calendarSuspendedNote;
   static String get calendarItemFallback => _s.calendarItemFallback;
+  static String get wizardPublishFailed => _s.wizardPublishFailed;
+  static String get wizardPublishSavedAsDraft => _s.wizardPublishSavedAsDraft;
+  static String get wizardPublishRetry => _s.wizardPublishRetry;
+  static String get wizardPublishingSaving => _s.wizardPublishingSaving;
+  static String get wizardPublishingPhotos => _s.wizardPublishingPhotos;
+  static String get wizardPublishingSubmit => _s.wizardPublishingSubmit;
+  static String get wizardTitleTooLong => _s.wizardTitleTooLong;
+  static String get wizardDescriptionTooLong => _s.wizardDescriptionTooLong;
+  static String get wizardRegionLabel => _s.wizardRegionLabel;
+  static String get wizardMunicipalityLabel => _s.wizardMunicipalityLabel;
+  static String get wizardSettlementLabel => _s.wizardSettlementLabel;
+  static String get wizardChooseHint => _s.wizardChooseHint;
+  static String get wizardLoadingHint => _s.wizardLoadingHint;
+  static String get wizardSettlementHint => _s.wizardSettlementHint;
+  static String get wizardAddressLabel => _s.wizardAddressLabel;
+  static String get wizardAddressPlaceholder => _s.wizardAddressPlaceholder;
+  static String get wizardMapNote => _s.wizardMapNote;
+  static String get wizardPropertyTypeLabel => _s.wizardPropertyTypeLabel;
+  static String get wizardPhotosLimitNote => _s.wizardPhotosLimitNote;
+  static String get wizardTermsHeading => _s.wizardTermsHeading;
+  static String get wizardTermsSubtitle => _s.wizardTermsSubtitle;
+  static String get wizardRefundDaysLabel => _s.wizardRefundDaysLabel;
+  static String get wizardRefundDaysPlaceholder =>
+      _s.wizardRefundDaysPlaceholder;
+  static String get wizardRefundDaysInvalid => _s.wizardRefundDaysInvalid;
+  static String get wizardRefundPercentLabel => _s.wizardRefundPercentLabel;
+  static String get wizardRefundPercentPlaceholder =>
+      _s.wizardRefundPercentPlaceholder;
+  static String get wizardRefundPercentInvalid => _s.wizardRefundPercentInvalid;
+  static String get wizardTermsSentence => _s.wizardTermsSentence;
+  static String get wizardReviewTermsRow => _s.wizardReviewTermsRow;
+  static String get wizardReviewSubmitSubtitle => _s.wizardReviewSubmitSubtitle;
+  static String get wizardLookupFailed => _s.wizardLookupFailed;
+  static String get apiErrorListingVersionConflict =>
+      _s.apiErrorListingVersionConflict;
+  static String get wizardKindLabel => _s.wizardKindLabel;
+  static String get wizardKindAccommodation => _s.wizardKindAccommodation;
+  static String get wizardKindExperience => _s.wizardKindExperience;
+  static String get wizardExperienceHeading => _s.wizardExperienceHeading;
+  static String get wizardExperienceSubtitle => _s.wizardExperienceSubtitle;
+  static String get wizardExperienceCapacityLabel =>
+      _s.wizardExperienceCapacityLabel;
+  static String get wizardMinimumGuestsLabel => _s.wizardMinimumGuestsLabel;
+  static String get wizardMinimumGuestsTooHigh => _s.wizardMinimumGuestsTooHigh;
+  static String get wizardDurationLabel => _s.wizardDurationLabel;
+  static String get wizardNoticeLabel => _s.wizardNoticeLabel;
+  static String get wizardHoursShort => _s.wizardHoursShort;
+  static String get wizardMinutesShort => _s.wizardMinutesShort;
+  static String get wizardSlotsHeading => _s.wizardSlotsHeading;
+  static String get wizardSlotsSubtitle => _s.wizardSlotsSubtitle;
+  static String get wizardAddSlot => _s.wizardAddSlot;
+  static String get wizardRemoveSlot => _s.wizardRemoveSlot;
+  static String get wizardSlotInPast => _s.wizardSlotInPast;
+  static String get wizardPricingLabel => _s.wizardPricingLabel;
+  static String get wizardPricingPerPerson => _s.wizardPricingPerPerson;
+  static String get wizardPricingPerSlot => _s.wizardPricingPerSlot;
+  static String get wizardExperiencePriceLabel => _s.wizardExperiencePriceLabel;
+  static String get wizardPricePerPersonSuffix => _s.wizardPricePerPersonSuffix;
+  static String get wizardPricePerSlotSuffix => _s.wizardPricePerSlotSuffix;
+  static String get wizardReviewSlotsRow => _s.wizardReviewSlotsRow;
+  static String get wizardPublishingSlots => _s.wizardPublishingSlots;
 
   // ── Same in every language ──
   static const String languageCodeMk = 'MK';
