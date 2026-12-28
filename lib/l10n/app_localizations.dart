@@ -3777,6 +3777,48 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Се зачувуваат термините…'**
   String get wizardPublishingSlots;
+
+  /// No description provided for @profileSaved.
+  ///
+  /// In mk, this message translates to:
+  /// **'Профилот е зачуван.'**
+  String get profileSaved;
+
+  /// No description provided for @profileNameNeedsBoth.
+  ///
+  /// In mk, this message translates to:
+  /// **'Внесете име и презиме.'**
+  String get profileNameNeedsBoth;
+
+  /// No description provided for @profileEmailReadOnlyHint.
+  ///
+  /// In mk, this message translates to:
+  /// **'Е-поштата не може да се промени тука.'**
+  String get profileEmailReadOnlyHint;
+
+  /// No description provided for @newTicketFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Тикетот не е зачуван.'**
+  String get newTicketFailed;
+
+  /// No description provided for @newTicketAttachmentFailed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Прилогот не може да се прикачи.'**
+  String get newTicketAttachmentFailed;
+
+  /// No description provided for @ticketCategoryTechnical.
+  ///
+  /// In mk, this message translates to:
+  /// **'Технички проблем'**
+  String get ticketCategoryTechnical;
+
+  /// No description provided for @ticketCategoryReview.
+  ///
+  /// In mk, this message translates to:
+  /// **'Рецензија'**
+  String get ticketCategoryReview;
 }
 
 class _AppLocalizationsDelegate

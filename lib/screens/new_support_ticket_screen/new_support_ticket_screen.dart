@@ -13,6 +13,8 @@ import 'package:agroekoturizam/widgets/labeled_text_field.dart';
 import 'package:agroekoturizam/widgets/primary_button.dart';
 import 'package:agroekoturizam/widgets/screen_header.dart';
 
+import '../../blocs/auth/auth_bloc.dart';
+
 enum _AttachmentSource { camera, gallery, document }
 
 class NewSupportTicketScreen extends StatefulWidget {
@@ -33,6 +35,16 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
   // The backend's limits (the same checks as the website's contact form).
   static const _titleLength = (min: 4, max: 160);
   static const _descriptionLength = (min: 10, max: 4000);
+
+  /// The backend's ticket type for each of [_categories]. It has no
+  /// profile type, so "Профил" goes as `Other`.
+  static const List<String> _types = [
+    'Booking',
+    'Listing',
+    'Payment',
+    'Other',
+    'Other',
+  ];
 
   final TextEditingController _titleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
@@ -161,8 +173,21 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
 
   void _removeAttachment() => setState(() => _attachment = null);
 
+  /// Signed in: sent to the backend; the screen closes once it's saved
+  /// (see `build`'s listener). Signed out: kept on this device.
   void _handleSubmit() {
     if (!_isValid) return;
+    if (context.read<AuthBloc>().state.isLoggedIn) {
+      context.read<SupportTicketsBloc>().add(
+        SupportTicketSubmitted(
+          type: _types[_categoryIndex],
+          subject: _titleController.text,
+          description: _descriptionController.text,
+          attachment: _attachment,
+        ),
+      );
+      return;
+    }
     context.read<SupportTicketsBloc>().add(
       SupportTicketCreated(
         category: SupportTicket.types[_categoryIndex],
@@ -189,6 +214,22 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
     }
   }
 
+  void _onCreateChanged(BuildContext context, SupportTicketsState state) {
+    final create = state.create;
+    if (create.status == SupportTicketCreateStatus.sent) {
+      // My Tickets shows the reloaded list, new ticket first.
+      Navigator.of(context).pop();
+    } else if (create.status == SupportTicketCreateStatus.failed) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(create.error?.message ?? AppStrings.newTicketFailed),
+          ),
+        );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final sending = context.select(
@@ -205,6 +246,18 @@ class _NewSupportTicketScreenState extends State<NewSupportTicketScreen> {
   }
 
   Widget _buildScreen({required bool sending}) {
+    return BlocListener<SupportTicketsBloc, SupportTicketsState>(
+      listenWhen: (before, now) => before.create.status != now.create.status,
+      listener: _onCreateChanged,
+      child: _buildScreen(context),
+    );
+  }
+
+  Widget _buildScreen(BuildContext context) {
+    final sending = context.select(
+      (SupportTicketsBloc bloc) =>
+          bloc.state.create.status == SupportTicketCreateStatus.sending,
+    );
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Column(

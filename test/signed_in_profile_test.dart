@@ -1,3 +1,4 @@
+import 'package:agroekoturizam/screens/new_support_ticket_screen/new_support_ticket_screen.dart';
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
@@ -111,6 +112,68 @@ void main() {
     expect(find.textContaining('Јована'), findsNothing);
   });
 
+  testWidgets('Profile: the email can\'t be edited, the name needs two parts', (
+    tester,
+  ) async {
+    await _pumpSignedIn(tester, _tourist, const ProfileScreen());
+    final email = tester.widget<TextField>(
+      find.widgetWithText(TextField, 'ana@example.com'),
+    );
+    expect(email.readOnly, isTrue);
+    expect(find.text(AppStrings.profileEmailReadOnlyHint), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Ана Петровска'),
+      'Ана',
+    );
+    await tester.pump();
+    final save = find.text(AppStrings.profileSaveButton);
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pump();
+    expect(find.text(AppStrings.profileNameNeedsBoth), findsOneWidget);
+  });
+
+  testWidgets('a signed-in user\'s new ticket goes to the backend', (
+    tester,
+  ) async {
+    await _pumpSignedIn(
+      tester,
+      _tourist,
+      Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NewSupportTicketScreen(),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'Не можам да откажам');
+    await tester.enterText(fields.at(1), 'Копчето не работи.');
+    await tester.pump();
+    final sentBefore = FakeBackendAdapter.requests.length;
+    final submit = find.text(AppStrings.newTicketSubmitButton);
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    final post = FakeBackendAdapter.requests
+        .skip(sentBefore)
+        .singleWhere((r) => r.method == 'POST');
+    expect(post.path, '/api/me/tickets');
+    expect((post.data as Map)['type'], 'Booking');
+    expect((post.data as Map)['subject'], 'Не можам да откажам');
+    // Saved: back where the user came from.
+    expect(find.byType(NewSupportTicketScreen), findsNothing);
+  });
+
+  testWidgets('Profile counts the Tourist\'s reservations', (
   testWidgets('Profile saves the name and phone on the backend', (
     tester,
   ) async {

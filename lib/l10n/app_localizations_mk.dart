@@ -1990,4 +1990,26 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get wizardPublishingSlots => 'Се зачувуваат термините…';
+
+  @override
+  String get profileSaved => 'Профилот е зачуван.';
+
+  @override
+  String get profileNameNeedsBoth => 'Внесете име и презиме.';
+
+  @override
+  String get profileEmailReadOnlyHint =>
+      'Е-поштата не може да се промени тука.';
+
+  @override
+  String get newTicketFailed => 'Тикетот не е зачуван.';
+
+  @override
+  String get newTicketAttachmentFailed => 'Прилогот не може да се прикачи.';
+
+  @override
+  String get ticketCategoryTechnical => 'Технички проблем';
+
+  @override
+  String get ticketCategoryReview => 'Рецензија';
 }
