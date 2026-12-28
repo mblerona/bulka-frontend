@@ -1,4 +1,4 @@
-package com.example.bulka_frontend
+package mk.ukim.finki.agro
 
 import io.flutter.embedding.android.FlutterActivity
 

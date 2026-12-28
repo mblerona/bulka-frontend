@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
-import 'package:bulka_frontend/models/availability_status.dart';
-import 'package:bulka_frontend/models/reservation.dart';
+import 'package:agroekoturizam/blocs/listings/listings_bloc.dart';
+import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
+import 'package:agroekoturizam/models/availability_status.dart';
+import 'package:agroekoturizam/models/reservation.dart';
 
 part 'availability_event.dart';
 part 'availability_state.dart';

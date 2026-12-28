@@ -1,4 +1,4 @@
-import 'package:bulka_frontend/models/chat_message.dart';
+import 'package:agroekoturizam/models/chat_message.dart';
 
 /// Where a conversation stands on the backend. Anything unrecognized is
 /// treated as [open].

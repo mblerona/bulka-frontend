@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/blocs/notification_preferences/notification_preferences_bloc.dart';
+import 'package:agroekoturizam/blocs/notification_preferences/notification_preferences_bloc.dart';
 import 'bloc_timing.dart';
 
 void main() {

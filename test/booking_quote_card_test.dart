@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
-import 'package:bulka_frontend/core/theme/app_theme.dart';
-import 'package:bulka_frontend/l10n/app_localizations.dart';
-import 'package:bulka_frontend/models/booking_quote.dart';
-import 'package:bulka_frontend/screens/booking_request_screen/booking_request_screen.dart';
+import 'package:agroekoturizam/blocs/app_bloc_providers.dart';
+import 'package:agroekoturizam/core/theme/app_theme.dart';
+import 'package:agroekoturizam/l10n/app_localizations.dart';
+import 'package:agroekoturizam/models/booking_quote.dart';
+import 'package:agroekoturizam/screens/booking_request_screen/booking_request_screen.dart';
 
 import 'test_helpers.dart';
 

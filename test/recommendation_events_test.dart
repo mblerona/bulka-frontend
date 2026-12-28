@@ -4,11 +4,11 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
-import 'package:bulka_frontend/core/network/recommendation_events.dart';
-import 'package:bulka_frontend/core/theme/app_theme.dart';
-import 'package:bulka_frontend/models/public_listing.dart';
-import 'package:bulka_frontend/screens/listing_details_screen/listing_details_screen.dart';
+import 'package:agroekoturizam/blocs/app_bloc_providers.dart';
+import 'package:agroekoturizam/core/network/recommendation_events.dart';
+import 'package:agroekoturizam/core/theme/app_theme.dart';
+import 'package:agroekoturizam/models/public_listing.dart';
+import 'package:agroekoturizam/screens/listing_details_screen/listing_details_screen.dart';
 
 import 'test_helpers.dart';
 import 'bloc_timing.dart';

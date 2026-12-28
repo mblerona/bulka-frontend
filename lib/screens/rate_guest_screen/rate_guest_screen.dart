@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/guest_ratings/guest_ratings_bloc.dart';
-import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
+import 'package:agroekoturizam/blocs/guest_ratings/guest_ratings_bloc.dart';
+import 'package:agroekoturizam/blocs/provider_bookings/provider_bookings_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/models/reservation.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/models/reservation.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
 
 /// Rates the guest of one specific completed [reservation]. Only ever
 /// reached for a `completed`, not-yet-rated reservation — the Dashboard

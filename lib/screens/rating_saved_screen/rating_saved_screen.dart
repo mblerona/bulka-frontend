@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
 
 /// Reached only via `pushReplacement` from `RateGuestScreen` after a
 /// successful submit, so the rating form is already gone from the

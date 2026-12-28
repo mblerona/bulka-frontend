@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/notifications/notifications_bloc.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/notifications/notifications_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/models/user_role.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/relative_time.dart';
-import 'package:bulka_frontend/models/notification_item.dart';
-import 'package:bulka_frontend/widgets/load_failed_message.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
+import 'package:agroekoturizam/models/user_role.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/relative_time.dart';
+import 'package:agroekoturizam/models/notification_item.dart';
+import 'package:agroekoturizam/widgets/load_failed_message.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
 
 /// Where tapping [notification] goes, or null for nowhere. Read from the
 /// backend's web `linkUrl` (e.g. `/bookings/{id}`, `/tickets/{id}`) and,

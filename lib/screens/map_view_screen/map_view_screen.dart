@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
 
 /// The Figma "23 – Buyer · Map View" frame, opened from Search Results'
 /// "Карта". For now only the header: the map itself waits for a map

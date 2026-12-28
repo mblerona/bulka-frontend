@@ -33,8 +33,8 @@ void main() {
     )
     ..writeln('// lib/l10n/ (mk is the template), not the getters below. The')
     ..writeln('// constants at the bottom are kept as-is when regenerating.')
-    ..writeln("import 'package:bulka_frontend/core/l10n/app_locale.dart';")
-    ..writeln("import 'package:bulka_frontend/l10n/app_localizations.dart';")
+    ..writeln("import 'package:agroekoturizam/core/l10n/app_locale.dart';")
+    ..writeln("import 'package:agroekoturizam/l10n/app_localizations.dart';")
     ..writeln()
     ..writeln(
       '/// All user-facing text, in the language picked in `LocaleBloc`.',

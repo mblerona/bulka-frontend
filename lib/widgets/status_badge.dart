@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
 
 /// DS/Badge — a small pill-shaped status indicator. Figma reuses this same
 /// component with different colors per status (e.g. gold for "pending",

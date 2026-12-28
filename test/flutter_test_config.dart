@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
 
 import 'test_helpers.dart';
 

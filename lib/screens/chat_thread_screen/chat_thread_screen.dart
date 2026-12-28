@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/screens/route_not_found_screen/route_not_found_screen.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/chat/chat_bloc.dart';
-import 'package:bulka_frontend/widgets/load_failed_message.dart';
+import 'package:agroekoturizam/screens/route_not_found_screen/route_not_found_screen.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/chat/chat_bloc.dart';
+import 'package:agroekoturizam/widgets/load_failed_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/models/chat_conversation.dart';
-import 'package:bulka_frontend/models/chat_message.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/models/chat_conversation.dart';
+import 'package:agroekoturizam/models/chat_message.dart';
 
 class ChatThreadScreen extends StatefulWidget {
   const ChatThreadScreen({super.key, required this.conversationId});

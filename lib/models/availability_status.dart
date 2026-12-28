@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 
 /// A single day's availability for one listing's calendar. [legendLabel]/
 /// [cellBackground]/[cellTextColor] centralize the Figma styling here

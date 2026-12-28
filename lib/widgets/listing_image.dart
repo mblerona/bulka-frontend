@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
 
 /// A listing photo from the backend, or a plain placeholder fill when
 /// there's none, while it loads, or if it fails to load.

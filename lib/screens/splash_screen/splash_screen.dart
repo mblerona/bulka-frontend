@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/models/user_role.dart';
-import 'package:bulka_frontend/widgets/language_switch.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/models/user_role.dart';
+import 'package:agroekoturizam/widgets/language_switch.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -104,7 +104,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     .state
                     .switchCode,
                 onLanguageChanged: (code) {
-                  // Saved app-wide; BulkaApp rebuilds every screen.
+                  // Saved app-wide; AgroEkoTurizamApp rebuilds every screen.
                   context.read<LocaleBloc>().add(LanguageChanged(code));
                 },
                 onContinuePressed: _waitingForSession ? null : _handleContinue,

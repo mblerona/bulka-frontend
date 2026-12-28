@@ -1,8 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/network/api_error_translator.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/network/api_error_translator.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
 
 enum ApiErrorKind {
   network,

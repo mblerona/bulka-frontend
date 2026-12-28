@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/listings/listings_mock_data.dart';
-import 'package:bulka_frontend/models/create_listing_draft.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
+import 'package:agroekoturizam/blocs/listings/listings_mock_data.dart';
+import 'package:agroekoturizam/models/create_listing_draft.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
 
 part 'listings_event.dart';
 part 'listings_state.dart';

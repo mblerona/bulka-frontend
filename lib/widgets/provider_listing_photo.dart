@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
-import 'package:bulka_frontend/widgets/listing_image.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
+import 'package:agroekoturizam/widgets/listing_image.dart';
+import 'package:agroekoturizam/widgets/xfile_image.dart';
 
 /// A booked listing's photo: the backend image ([ProviderListing.imageUrl])
 /// for backend listings, the first picked photo for listings made on this

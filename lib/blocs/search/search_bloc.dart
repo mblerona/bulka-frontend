@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/models/listing_search_filter.dart';
+import 'package:agroekoturizam/models/listing_search_filter.dart';
 
 part 'search_event.dart';
 part 'search_state.dart';

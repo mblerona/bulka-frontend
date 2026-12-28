@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/blocs/app_bloc_providers.dart';
-import 'package:bulka_frontend/screens/splash_screen/splash_screen.dart';
+import 'package:agroekoturizam/blocs/app_bloc_providers.dart';
+import 'package:agroekoturizam/screens/splash_screen/splash_screen.dart';
 
 Future<void> _pumpAt(WidgetTester tester, Size size) async {
   await tester.binding.setSurfaceSize(size);

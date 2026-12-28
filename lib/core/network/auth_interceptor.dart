@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:bulka_frontend/core/network/token_storage.dart';
+import 'package:agroekoturizam/core/network/token_storage.dart';
 
 /// Put `extra: {skipAuth: true}` on requests that must not send or refresh
 /// the token (login, register, refresh itself).

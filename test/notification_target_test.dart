@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
-import 'package:bulka_frontend/models/notification_item.dart';
-import 'package:bulka_frontend/models/user_role.dart';
-import 'package:bulka_frontend/screens/notifications_screen/notifications_screen.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
+import 'package:agroekoturizam/models/notification_item.dart';
+import 'package:agroekoturizam/models/user_role.dart';
+import 'package:agroekoturizam/screens/notifications_screen/notifications_screen.dart';
 
 NotificationItem _notification({String type = '', String? linkUrl}) =>
     NotificationItem(

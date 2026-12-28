@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/l10n/app_locale.dart';
-import 'package:bulka_frontend/core/routing/app_router.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/l10n/app_locale.dart';
+import 'package:agroekoturizam/core/routing/app_router.dart';
 import 'package:go_router/go_router.dart';
 import 'screen_catalog.dart';
-import 'package:bulka_frontend/l10n/app_localizations.dart';
-import 'package:bulka_frontend/main.dart';
+import 'package:agroekoturizam/l10n/app_localizations.dart';
+import 'package:agroekoturizam/main.dart';
 
 import 'test_helpers.dart';
 
@@ -48,7 +48,7 @@ void main() {
             ],
           );
           await tester.pumpWidget(
-            BulkaApp(router: router, initialLocale: locale),
+            AgroEkoTurizamApp(router: router, initialLocale: locale),
           );
           await tester.pump();
           final launcher = tester.element(find.byType(ScreenCatalog));

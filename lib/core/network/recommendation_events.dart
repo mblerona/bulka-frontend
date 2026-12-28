@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
+import 'package:agroekoturizam/core/network/api_client.dart';
 
 /// Tells the backend what the signed-in Tourist opens and searches for, so
 /// it can recommend listings (`GET /api/me/recommendations`).

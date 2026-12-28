@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:bulka_frontend/core/l10n/app_locale.dart';
+import 'package:agroekoturizam/core/l10n/app_locale.dart';
 
 part 'locale_event.dart';
 part 'locale_state.dart';

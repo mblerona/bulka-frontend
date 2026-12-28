@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/models/booking_follow_up.dart';
+import 'package:agroekoturizam/models/booking_follow_up.dart';
 
 void main() {
   final now = DateTime.utc(2026, 12, 15, 12);

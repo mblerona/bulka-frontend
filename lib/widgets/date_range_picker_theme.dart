@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
 
 /// The `builder` for every `showDateRangePicker` in the app (Search
 /// Filters, Booking Request): the app's colours, and a header that fits.

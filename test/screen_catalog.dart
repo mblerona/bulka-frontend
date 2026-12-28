@@ -2,25 +2,25 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/chat/chat_bloc.dart';
-import 'package:bulka_frontend/blocs/listings/listings_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
-import 'package:bulka_frontend/blocs/support_tickets/support_tickets_bloc.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/chat/chat_bloc.dart';
+import 'package:agroekoturizam/blocs/listings/listings_bloc.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/blocs/public_listings/public_listings_bloc.dart';
+import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
+import 'package:agroekoturizam/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
-import 'package:bulka_frontend/models/create_listing_draft.dart';
-import 'package:bulka_frontend/models/listing_search_filter.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
-import 'package:bulka_frontend/models/registration_profile.dart';
-import 'package:bulka_frontend/models/reservation.dart';
-import 'package:bulka_frontend/screens/tourist_home_screen/search_filters_sheet.dart';
-import 'package:bulka_frontend/widgets/load_failed_message.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
+import 'package:agroekoturizam/models/create_listing_draft.dart';
+import 'package:agroekoturizam/models/listing_search_filter.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
+import 'package:agroekoturizam/models/registration_profile.dart';
+import 'package:agroekoturizam/models/reservation.dart';
+import 'package:agroekoturizam/screens/tourist_home_screen/search_filters_sheet.dart';
+import 'package:agroekoturizam/widgets/load_failed_message.dart';
 
 /// Test-only list of every screen (formerly the app's Dev Screen Launcher).
 /// Each entry opens its screen through its real route (so tab screens

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/widgets/dashed_border_box.dart';
-import 'package:bulka_frontend/widgets/xfile_image.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/widgets/dashed_border_box.dart';
+import 'package:agroekoturizam/widgets/xfile_image.dart';
 
 /// A wrapping grid of picked-photo thumbnails (each removable) plus a
 /// trailing dashed "+" tile to add more. Shared by the Provider Profile

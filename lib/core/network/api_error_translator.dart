@@ -1,5 +1,5 @@
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/network/api_response.dart';
 
 /// The backend's error messages are always English (it ignores
 /// Accept-Language), so the app shows its own text, chosen by the error's

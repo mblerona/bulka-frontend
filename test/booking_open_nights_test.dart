@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/screens/booking_request_screen/booking_request_screen.dart';
+import 'package:agroekoturizam/screens/booking_request_screen/booking_request_screen.dart';
 
 void main() {
   // Open nights: Jan 10, 11, 12 and 15 (13 and 14 are taken).

@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/blocs/provider_bookings/provider_bookings_bloc.dart';
-import 'package:bulka_frontend/models/reservation.dart';
+import 'package:agroekoturizam/blocs/provider_bookings/provider_bookings_bloc.dart';
+import 'package:agroekoturizam/models/reservation.dart';
 import 'bloc_timing.dart';
 
 void main() {

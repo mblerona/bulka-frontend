@@ -1,4 +1,4 @@
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 
 /// Short relative-time label ("2 мин", "1 ч", "1 ден") shared by the
 /// Notifications and Chat List screens — both show a list of timestamped

@@ -1,21 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/widgets/date_range_picker_theme.dart';
-import 'package:bulka_frontend/blocs/amenities/amenities_bloc.dart';
-import 'package:bulka_frontend/blocs/categories/categories_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/blocs/regions/regions_bloc.dart';
+import 'package:agroekoturizam/widgets/date_range_picker_theme.dart';
+import 'package:agroekoturizam/blocs/amenities/amenities_bloc.dart';
+import 'package:agroekoturizam/blocs/categories/categories_bloc.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/blocs/regions/regions_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/core/utils/price_format.dart';
-import 'package:bulka_frontend/models/amenity.dart';
-import 'package:bulka_frontend/models/listing_search_filter.dart';
-import 'package:bulka_frontend/widgets/app_checkbox.dart';
-import 'package:bulka_frontend/widgets/labeled_text_field.dart';
-import 'package:bulka_frontend/widgets/load_failed_message.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/core/utils/price_format.dart';
+import 'package:agroekoturizam/models/amenity.dart';
+import 'package:agroekoturizam/models/listing_search_filter.dart';
+import 'package:agroekoturizam/widgets/app_checkbox.dart';
+import 'package:agroekoturizam/widgets/labeled_text_field.dart';
+import 'package:agroekoturizam/widgets/load_failed_message.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
 
 /// The Figma "21 – Buyer · Search & Filters (Overlay)" frame's Filter
 /// Sheet — a modal bottom sheet over whichever screen opened it

@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:bulka_frontend/models/guest_rating.dart';
-import 'package:bulka_frontend/models/reservation.dart';
+import 'package:agroekoturizam/models/guest_rating.dart';
+import 'package:agroekoturizam/models/reservation.dart';
 
 part 'guest_ratings_event.dart';
 part 'guest_ratings_state.dart';

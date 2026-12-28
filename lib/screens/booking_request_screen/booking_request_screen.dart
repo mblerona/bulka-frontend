@@ -1,25 +1,25 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/widgets/provider_listing_photo.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/booking_quote/booking_quote_bloc.dart';
-import 'package:bulka_frontend/blocs/listing_availability/listing_availability_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
+import 'package:agroekoturizam/widgets/provider_listing_photo.dart';
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/booking_quote/booking_quote_bloc.dart';
+import 'package:agroekoturizam/blocs/listing_availability/listing_availability_bloc.dart';
+import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
+import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bulka_frontend/core/constants/app_colors.dart';
-import 'package:bulka_frontend/core/constants/app_dimensions.dart';
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/routing/app_router.dart';
-import 'package:bulka_frontend/core/routing/app_routes.dart';
-import 'package:bulka_frontend/core/utils/date_range_format.dart';
-import 'package:bulka_frontend/core/utils/price_format.dart';
-import 'package:bulka_frontend/core/utils/uuid.dart';
-import 'package:bulka_frontend/models/booking_quote.dart';
-import 'package:bulka_frontend/models/provider_listing.dart';
-import 'package:bulka_frontend/widgets/date_range_picker_theme.dart';
-import 'package:bulka_frontend/widgets/primary_button.dart';
-import 'package:bulka_frontend/widgets/screen_header.dart';
+import 'package:agroekoturizam/core/constants/app_colors.dart';
+import 'package:agroekoturizam/core/constants/app_dimensions.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/routing/app_router.dart';
+import 'package:agroekoturizam/core/routing/app_routes.dart';
+import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/core/utils/price_format.dart';
+import 'package:agroekoturizam/core/utils/uuid.dart';
+import 'package:agroekoturizam/models/booking_quote.dart';
+import 'package:agroekoturizam/models/provider_listing.dart';
+import 'package:agroekoturizam/widgets/date_range_picker_theme.dart';
+import 'package:agroekoturizam/widgets/primary_button.dart';
+import 'package:agroekoturizam/widgets/screen_header.dart';
 
 /// The minimal date/guest-count input step the Tourist booking flow needs
 /// between Listing Details and the Reservation Confirmation screen.

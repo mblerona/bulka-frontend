@@ -1,4 +1,4 @@
-import 'package:bulka_frontend/core/constants/app_strings.dart';
+import 'package:agroekoturizam/core/constants/app_strings.dart';
 
 /// The 7 offer categories. Stored and compared as this enum, never as
 /// text, so filtering and matching don't depend on the app's language.
