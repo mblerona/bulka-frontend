@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/banners/banners_bloc.dart';
 import 'package:agroekoturizam/blocs/categories/categories_bloc.dart';
 import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
 import 'package:agroekoturizam/blocs/public_listings/public_listings_bloc.dart';
@@ -121,7 +122,6 @@ class _TouristHomeScreenState extends State<TouristHomeScreen> {
                       ),
                       child: _SearchBar(onTap: _openFilters),
                     ),
-                    const SizedBox(height: AppDimensions.homeBodyGap),
                     const _BannerRow(),
                     const SizedBox(height: AppDimensions.homeBodyGap),
                     Padding(
@@ -170,6 +170,10 @@ void _loadHomeData(BuildContext context) {
   final listings = context.read<PublicListingsBloc>();
   if (listings.state.needsRecommendedFor(language)) {
     listings.add(RecommendedListingsRequested(language));
+  }
+  final banners = context.read<BannersBloc>();
+  if (banners.state.needsLoadFor(language)) {
+    banners.add(BannersRequested(language));
   }
 }
 
@@ -365,85 +369,146 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
-/// Horizontally scrolling promo banners — a real `ListView.builder` over
-/// `mockPromoBanners`, so any number of banners works, not two hardcoded
-/// side-by-side cards.
+/// The promo banners from `GET /api/banners` ([BannersBloc]), scrolling
+/// sideways. Hidden (with its gap) while there are none: loading, failed,
+/// or no banners running.
 class _BannerRow extends StatelessWidget {
   const _BannerRow();
 
+  // Figma's banner colors, in turn, behind banners without a picture.
+  static const _colors = [
+    AppColors.homeBannerGold,
+    AppColors.agroInk500,
+    AppColors.agroGreen700,
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: AppDimensions.homeBannerHeight,
-      child: ListView.builder(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.only(
-          left: AppDimensions.dsBodyHorizontalPadding,
-        ),
-        itemCount: mockPromoBanners.length,
-        itemBuilder: (context, index) {
-          final banner = mockPromoBanners[index];
-          final isLast = index == mockPromoBanners.length - 1;
-          return Padding(
+    final banners = context.watch<BannersBloc>().state.banners;
+    if (banners.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: AppDimensions.homeBodyGap),
+      child: SizedBox(
+        height: AppDimensions.homeBannerHeight,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(
+            left: AppDimensions.dsBodyHorizontalPadding,
+            right: AppDimensions.dsBodyHorizontalPadding,
+          ),
+          itemCount: banners.length,
+          itemBuilder: (context, index) => Padding(
             padding: EdgeInsets.only(
-              right: isLast ? 0 : AppDimensions.homeBannerGap,
+              right: index == banners.length - 1
+                  ? 0
+                  : AppDimensions.homeBannerGap,
             ),
-            child: _BannerCard(banner: banner),
-          );
-        },
+            child: _BannerCard(
+              banner: banners[index],
+              color: _colors[index % _colors.length],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
 class _BannerCard extends StatelessWidget {
-  const _BannerCard({required this.banner});
+  const _BannerCard({required this.banner, required this.color});
 
   final PromoBanner banner;
+  final Color color;
+
+  void _open(BuildContext context) {
+    context.read<BannersBloc>().add(BannerClicked(banner.id));
+    final target = banner.target;
+    final slug = target.listingSlug;
+    if (slug != null) {
+      context.push(AppRoutes.listing(context, slug));
+      return;
+    }
+    if (target.regionId != null || target.categoryId != null) {
+      context.read<SearchBloc>().add(
+        SearchFilterApplied(
+          ListingSearchFilter()
+            ..regionId = target.regionId
+            ..categoryId = target.categoryId,
+        ),
+      );
+    }
+    context.go(AppRoutes.search);
+  }
 
   @override
   Widget build(BuildContext context) {
-    // As in Figma, a banner opens Search Results. The banners are local
-    // samples with no search of their own, so it shows the current one.
+    final image = banner.imageUrl;
+    final action = banner.ctaLabel;
     return GestureDetector(
-      onTap: () => context.go(AppRoutes.search),
-      child: _buildCard(),
-    );
-  }
-
-  Widget _buildCard() {
-    return Container(
-      width: AppDimensions.homeBannerWidth,
-      padding: const EdgeInsets.all(AppDimensions.homeBannerPadding),
-      decoration: BoxDecoration(
-        color: banner.backgroundColor,
+      onTap: () => _open(context),
+      child: ClipRRect(
         borderRadius: BorderRadius.circular(AppDimensions.homeBannerRadius),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: AppDimensions.homeBannerTitleMaxWidth,
-            child: Text(
-              banner.title,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                fontSize: AppDimensions.homeBannerTitleFontSize,
-                color: AppColors.white,
+        child: Container(
+          width: AppDimensions.homeBannerWidth,
+          color: color,
+          child: Stack(
+            children: [
+              if (image != null) ...[
+                Positioned.fill(
+                  child: ListingImage(
+                    url: image,
+                    height: AppDimensions.homeBannerHeight,
+                  ),
+                ),
+                // Keeps the white text readable on any picture.
+                const Positioned.fill(
+                  child: ColoredBox(color: AppColors.homeBannerImageScrim),
+                ),
+              ],
+              Padding(
+                padding: const EdgeInsets.all(AppDimensions.homeBannerPadding),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: AppDimensions.homeBannerTitleMaxWidth,
+                      child: Text(
+                        banner.title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: AppDimensions.homeBannerTitleFontSize,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                    // The text when there's no button; the card has room
+                    // for one of the two under a two-line title.
+                    if ((action ?? banner.text).isNotEmpty) ...[
+                      const SizedBox(
+                        height: AppDimensions.homeBannerContentGap,
+                      ),
+                      Text(
+                        action ?? banner.text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: action != null
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          fontSize: AppDimensions.homeBannerActionFontSize,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-          const SizedBox(height: AppDimensions.homeBannerContentGap),
-          Text(
-            banner.actionLabel,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              fontSize: AppDimensions.homeBannerActionFontSize,
-              color: AppColors.white,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

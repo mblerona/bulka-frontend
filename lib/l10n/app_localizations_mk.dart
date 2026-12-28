@@ -1168,24 +1168,6 @@ class AppLocalizationsMk extends AppLocalizations {
   String get homePricePrefix => 'од ';
 
   @override
-  String get homeBanner1Title => 'До 20% попуст на избрани понуди';
-
-  @override
-  String get homeBanner1Action => 'Погледни ги →';
-
-  @override
-  String get homeBanner2Title => 'Нови понуди оваа недела';
-
-  @override
-  String get homeBanner2Action => 'Истражи ги →';
-
-  @override
-  String get homeBanner3Title => 'Омилено на гостите: Villa Zdravkovski';
-
-  @override
-  String get homeBanner3Action => 'Резервирај →';
-
-  @override
   String get filtersSheetTitle => 'Филтри';
 
   @override

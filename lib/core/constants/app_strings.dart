@@ -453,12 +453,6 @@ class AppStrings {
   static String get retryButton => _s.retryButton;
   static String get homeRecommendedHeading => _s.homeRecommendedHeading;
   static String get homePricePrefix => _s.homePricePrefix;
-  static String get homeBanner1Title => _s.homeBanner1Title;
-  static String get homeBanner1Action => _s.homeBanner1Action;
-  static String get homeBanner2Title => _s.homeBanner2Title;
-  static String get homeBanner2Action => _s.homeBanner2Action;
-  static String get homeBanner3Title => _s.homeBanner3Title;
-  static String get homeBanner3Action => _s.homeBanner3Action;
   static String get filtersSheetTitle => _s.filtersSheetTitle;
   static String get filtersKeywordLabel => _s.filtersKeywordLabel;
   static String get filtersKeywordPlaceholder => _s.filtersKeywordPlaceholder;

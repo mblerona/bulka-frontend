@@ -136,6 +136,7 @@ class AppColors {
   // Promo Banner 1 background — one-off gold, no shared Figma variable
   // (Banners 2/3 reuse agroInk500/agroGreen700 above).
   static const Color homeBannerGold = Color(0xFFF8C040);
+  static const Color homeBannerImageScrim = Color(0x73000000);
 
   // LISTING DETAILS SCREEN ONLY
   // Hero image overlay chrome — semi-transparent white/black, no shared

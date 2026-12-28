@@ -2308,42 +2308,6 @@ abstract class AppLocalizations {
   /// **'од '**
   String get homePricePrefix;
 
-  /// No description provided for @homeBanner1Title.
-  ///
-  /// In mk, this message translates to:
-  /// **'До 20% попуст на избрани понуди'**
-  String get homeBanner1Title;
-
-  /// No description provided for @homeBanner1Action.
-  ///
-  /// In mk, this message translates to:
-  /// **'Погледни ги →'**
-  String get homeBanner1Action;
-
-  /// No description provided for @homeBanner2Title.
-  ///
-  /// In mk, this message translates to:
-  /// **'Нови понуди оваа недела'**
-  String get homeBanner2Title;
-
-  /// No description provided for @homeBanner2Action.
-  ///
-  /// In mk, this message translates to:
-  /// **'Истражи ги →'**
-  String get homeBanner2Action;
-
-  /// No description provided for @homeBanner3Title.
-  ///
-  /// In mk, this message translates to:
-  /// **'Омилено на гостите: Villa Zdravkovski'**
-  String get homeBanner3Title;
-
-  /// No description provided for @homeBanner3Action.
-  ///
-  /// In mk, this message translates to:
-  /// **'Резервирај →'**
-  String get homeBanner3Action;
-
   /// No description provided for @filtersSheetTitle.
   ///
   /// In mk, this message translates to:

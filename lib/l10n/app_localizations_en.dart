@@ -1166,24 +1166,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homePricePrefix => 'from ';
 
   @override
-  String get homeBanner1Title => 'Up to 20% off selected offers';
-
-  @override
-  String get homeBanner1Action => 'See them →';
-
-  @override
-  String get homeBanner2Title => 'New offers this week';
-
-  @override
-  String get homeBanner2Action => 'Explore →';
-
-  @override
-  String get homeBanner3Title => 'Guest favourite: Villa Zdravkovski';
-
-  @override
-  String get homeBanner3Action => 'Book →';
-
-  @override
   String get filtersSheetTitle => 'Filters';
 
   @override

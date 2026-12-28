@@ -65,6 +65,29 @@ class FakeBackendAdapter implements HttpClientAdapter {
         },
       ],
     },
+    // Figma's three example banners (one with a listing link).
+    '/api/banners': {
+      'success': true,
+      'data': [
+        {
+          'id': 'b1',
+          'title': 'До 20% попуст на избрани понуди',
+          'ctaLabel': 'Погледни ги →',
+          'ctaUrl': '/listings',
+        },
+        {
+          'id': 'b2',
+          'title': 'Нови понуди оваа недела',
+          'text': 'Истражете ги новите места.',
+        },
+        {
+          'id': 'b3',
+          'title': 'Омилено на гостите: Villa Zdravkovski',
+          'ctaLabel': 'Резервирај →',
+          'ctaUrl': '/listings/villa-zdravkovski',
+        },
+      ],
+    },
     '/api/categories': {
       'success': true,
       'data': [

@@ -1,46 +1,78 @@
-import 'package:flutter/material.dart';
-import 'package:agroekoturizam/core/constants/app_colors.dart';
-import 'package:agroekoturizam/core/constants/app_strings.dart';
+import 'package:agroekoturizam/models/public_listing.dart';
 
-/// A single promotional banner in Tourist Home's horizontally scrolling
-/// "Promo Banners" row.
+/// A promotional banner from `GET /api/banners` (placement `Homepage`),
+/// shown in Tourist Home's horizontally scrolling row.
 class PromoBanner {
   const PromoBanner({
     required this.id,
     required this.title,
-    required this.actionLabel,
-    required this.backgroundColor,
+    this.text = '',
+    this.imageUrl,
+    this.ctaLabel,
+    this.ctaUrl,
   });
+
+  factory PromoBanner.fromJson(Map<String, dynamic> json) {
+    String? optional(String key) {
+      final value = (json[key] as String?)?.trim();
+      return value == null || value.isEmpty ? null : value;
+    }
+
+    return PromoBanner(
+      id: json['id'].toString(),
+      title: json['title'] as String? ?? '',
+      text: json['text'] as String? ?? '',
+      imageUrl: resolveMediaUrl(optional('imageUrl')),
+      ctaLabel: optional('ctaLabel'),
+      ctaUrl: optional('ctaUrl'),
+    );
+  }
 
   final String id;
   final String title;
-  final String actionLabel;
-  final Color backgroundColor;
+  final String text;
+  final String? imageUrl;
+
+  /// The button text ("Погледни ги →"), if any.
+  final String? ctaLabel;
+
+  /// A website path ("/listings/kuka-kaj-mila", "/listings?regionId=…")
+  /// or an https link.
+  final String? ctaUrl;
+
+  /// Where tapping the banner leads in the app.
+  BannerTarget get target {
+    final url = ctaUrl;
+    if (url == null || !url.startsWith('/') || url.startsWith('//')) {
+      return const BannerTarget.search();
+    }
+    final uri = Uri.parse(url);
+    final segments = uri.pathSegments.where((s) => s.isNotEmpty).toList();
+    if (segments.length == 2 && segments.first == 'listings') {
+      return BannerTarget.listing(segments[1]);
+    }
+    if (segments.length == 1 && segments.first == 'listings') {
+      return BannerTarget.search(
+        regionId: uri.queryParameters['regionId'],
+        categoryId: uri.queryParameters['categoryId'],
+      );
+    }
+    return const BannerTarget.search();
+  }
 }
 
-/// Local/mock seed data only, matching the 3 example banners in the Figma
-/// "20 – Buyer · Discover Home" frame exactly (copy and colors). Isolated
-/// here the same way `listings_mock_data.dart` isolates the listings'
-/// seed — nothing else reads/mutates banners yet, so a bloc for them
-/// isn't needed yet; swapping this for a backend
-/// fetch later only touches this list, not the widgets that render it.
-List<PromoBanner> get mockPromoBanners => [
-  PromoBanner(
-    id: '1',
-    title: AppStrings.homeBanner1Title,
-    actionLabel: AppStrings.homeBanner1Action,
-    backgroundColor: AppColors.homeBannerGold,
-  ),
-  PromoBanner(
-    id: '2',
-    title: AppStrings.homeBanner2Title,
-    actionLabel: AppStrings.homeBanner2Action,
-    backgroundColor: AppColors.agroInk500,
-  ),
-  PromoBanner(
-    id: '3',
-    title: AppStrings.homeBanner3Title,
-    actionLabel: AppStrings.homeBanner3Action,
-    backgroundColor: AppColors.agroGreen700,
-  ),
-];
+/// A listing (by slug), or Search Results (optionally filtered). Links the
+/// app has no screen for open Search Results, as the website falls back to
+/// its listings page.
+class BannerTarget {
+  const BannerTarget.listing(String this.listingSlug)
+    : regionId = null,
+      categoryId = null;
+
+  const BannerTarget.search({this.regionId, this.categoryId})
+    : listingSlug = null;
+
+  final String? listingSlug;
+  final String? regionId;
+  final String? categoryId;
+}

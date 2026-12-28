@@ -1170,24 +1170,6 @@ class AppLocalizationsSq extends AppLocalizations {
   String get homePricePrefix => 'nga ';
 
   @override
-  String get homeBanner1Title => 'Deri në 20% zbritje në oferta të zgjedhura';
-
-  @override
-  String get homeBanner1Action => 'Shikojini →';
-
-  @override
-  String get homeBanner2Title => 'Oferta të reja këtë javë';
-
-  @override
-  String get homeBanner2Action => 'Eksploroni →';
-
-  @override
-  String get homeBanner3Title => 'E preferuara e mysafirëve: Villa Zdravkovski';
-
-  @override
-  String get homeBanner3Action => 'Rezervo →';
-
-  @override
   String get filtersSheetTitle => 'Filtrat';
 
   @override
