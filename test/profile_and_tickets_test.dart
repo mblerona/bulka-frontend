@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
+import 'package:agroekoturizam/blocs/support_tickets/support_tickets_bloc.dart';
+import 'package:agroekoturizam/core/network/token_storage.dart';
+import 'package:agroekoturizam/models/support_attachment.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/support_tickets/support_tickets_bloc.dart';
-import 'package:bulka_frontend/core/network/token_storage.dart';
-import 'package:bulka_frontend/models/support_attachment.dart';
 import 'bloc_timing.dart';
 
 Map<String, Object?> ok(Object? data) => {

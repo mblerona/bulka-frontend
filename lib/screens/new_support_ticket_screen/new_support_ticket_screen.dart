@@ -1,7 +1,5 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:agroekoturizam/blocs/support_tickets/support_tickets_bloc.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,6 +11,8 @@ import 'package:agroekoturizam/widgets/dashed_border_box.dart';
 import 'package:agroekoturizam/widgets/labeled_text_field.dart';
 import 'package:agroekoturizam/widgets/primary_button.dart';
 import 'package:agroekoturizam/widgets/screen_header.dart';
+
+import '../../blocs/auth/auth_bloc.dart';
 
 enum _AttachmentSource { camera, gallery, document }
 

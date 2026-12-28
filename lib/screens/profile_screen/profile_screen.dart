@@ -1,9 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
-import 'package:bulka_frontend/models/reservation.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
-import 'package:agroekoturizam/blocs/favorites/favorites_bloc.dart';
 import 'package:agroekoturizam/blocs/reservations/reservations_bloc.dart';
 import 'package:agroekoturizam/models/reservation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

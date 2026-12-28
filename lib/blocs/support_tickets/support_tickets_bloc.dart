@@ -1,17 +1,13 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
-import 'package:bulka_frontend/core/constants/app_strings.dart';
-import 'package:bulka_frontend/core/network/api_client.dart';
-import 'package:bulka_frontend/core/network/api_exception.dart';
-import 'package:bulka_frontend/core/network/api_response.dart';
-import 'package:bulka_frontend/models/support_attachment.dart';
-import 'package:bulka_frontend/models/support_ticket.dart';
 import 'package:agroekoturizam/core/network/api_client.dart';
 import 'package:agroekoturizam/core/network/api_exception.dart';
 import 'package:agroekoturizam/core/network/api_response.dart';
 import 'package:agroekoturizam/models/support_attachment.dart';
 import 'package:agroekoturizam/models/support_ticket.dart';
+
+import '../../core/constants/app_strings.dart';
 
 part 'support_tickets_event.dart';
 part 'support_tickets_state.dart';

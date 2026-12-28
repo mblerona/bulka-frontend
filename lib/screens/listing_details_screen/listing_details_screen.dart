@@ -1,13 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:bulka_frontend/blocs/auth/auth_bloc.dart';
-import 'package:bulka_frontend/blocs/chat/chat_bloc.dart';
-import 'package:bulka_frontend/blocs/listing_reviews/listing_reviews_bloc.dart';
-import 'package:bulka_frontend/blocs/locale/locale_bloc.dart';
-import 'package:bulka_frontend/blocs/public_listings/public_listings_bloc.dart';
-import 'package:bulka_frontend/blocs/reservations/reservations_bloc.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
 import 'package:agroekoturizam/blocs/chat/chat_bloc.dart';
-import 'package:agroekoturizam/blocs/favorites/favorites_bloc.dart';
 import 'package:agroekoturizam/blocs/listing_reviews/listing_reviews_bloc.dart';
 import 'package:agroekoturizam/blocs/locale/locale_bloc.dart';
 import 'package:agroekoturizam/blocs/public_listings/public_listings_bloc.dart';
