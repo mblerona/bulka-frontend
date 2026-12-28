@@ -25,22 +25,6 @@ final class TicketCreate {
   final bool attachmentFailed;
 }
 
-enum SupportTicketCreateStatus { idle, sending, sent, failed }
-
-/// The latest [SupportTicketSubmitted]: [ticketId] once the backend saved
-/// it, [error] if it refused.
-final class SupportTicketCreate {
-  const SupportTicketCreate({
-    this.status = SupportTicketCreateStatus.idle,
-    this.ticketId,
-    this.error,
-  });
-
-  final SupportTicketCreateStatus status;
-  final String? ticketId;
-  final ApiException? error;
-}
-
 final class SupportTicketsState {
   SupportTicketsState({
     List<SupportTicket> tickets = const [],
@@ -48,7 +32,6 @@ final class SupportTicketsState {
     Map<String, SupportTicket> details = const {},
     Map<String, SupportTicketsStatus> detailsStatus = const {},
     this.create = const TicketCreate(),
-    this.create = const SupportTicketCreate(),
   }) : tickets = List.unmodifiable(tickets),
        details = Map.unmodifiable(details),
        detailsStatus = Map.unmodifiable(detailsStatus);
@@ -62,8 +45,6 @@ final class SupportTicketsState {
   final Map<String, SupportTicketsStatus> detailsStatus;
 
   final TicketCreate create;
-
-  final SupportTicketCreate create;
 
   /// A ticket from the list by id.
   SupportTicket? byId(String id) {
@@ -80,18 +61,7 @@ final class SupportTicketsState {
   SupportTicketsStatus detailsStatusFor(String id) =>
       detailsStatus[id] ?? SupportTicketsStatus.initial;
 
-  SupportTicketsState withTickets(
-    List<SupportTicket> tickets, {
-    SupportTicketsStatus? status,
-  }) => SupportTicketsState(
-    tickets: tickets,
-    status: status ?? this.status,
-    details: details,
-    detailsStatus: detailsStatus,
-    create: create,
-  );
-
-  SupportTicketsState withCreate(SupportTicketCreate create) =>
+  SupportTicketsState withTickets(List<SupportTicket> tickets) =>
       SupportTicketsState(
         tickets: tickets,
         status: status,

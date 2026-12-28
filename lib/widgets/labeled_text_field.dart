@@ -11,7 +11,6 @@ class LabeledTextField extends StatelessWidget {
     this.obscureText = false,
     this.keyboardType,
     this.readOnly = false,
-    this.helperText,
   });
 
   final String label;
@@ -20,11 +19,9 @@ class LabeledTextField extends StatelessWidget {
   final bool obscureText;
   final TextInputType? keyboardType;
 
-  /// Shown but not editable, in a muted colour.
+  /// Shown but not editable (e.g. a value the backend doesn't let the
+  /// user change here).
   final bool readOnly;
-
-  /// A short note under the field.
-  final String? helperText;
 
   @override
   Widget build(BuildContext context) {
@@ -58,12 +55,6 @@ class LabeledTextField extends StatelessWidget {
           ),
           decoration: InputDecoration(
             hintText: hintText,
-            helperText: helperText,
-            helperStyle: const TextStyle(
-              fontWeight: FontWeight.w400,
-              fontSize: AppDimensions.dsFieldLabelFontSize,
-              color: AppColors.agroInk500,
-            ),
             hintStyle: const TextStyle(
               fontWeight: FontWeight.w400,
               fontSize: AppDimensions.dsInputFontSize,

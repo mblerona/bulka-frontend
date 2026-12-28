@@ -79,21 +79,6 @@ final class AuthLogoutRequested extends AuthEvent {
   const AuthLogoutRequested();
 }
 
-/// From the Tourist's Profile: saves their name and phone to the backend.
-/// The rest of the account (display name, currency, city) is sent back
-/// unchanged.
-final class AuthProfileUpdateRequested extends AuthEvent {
-  const AuthProfileUpdateRequested({
-    required this.firstName,
-    required this.lastName,
-    required this.phone,
-  });
-
-  final String firstName;
-  final String lastName;
-  final String phone;
-}
-
 /// Save the signed-in user's name and phone (`PUT /api/users/me`).
 /// [fullName] is split into first and last name like on Register.
 final class AuthProfileUpdateRequested extends AuthEvent {

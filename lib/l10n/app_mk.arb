@@ -666,12 +666,4 @@
   "wizardPricePerSlotSuffix": "/ термин",
   "wizardReviewSlotsRow": "Термини",
   "wizardPublishingSlots": "Се зачувуваат термините…"
-  "offersEmpty": "Сè уште немате понуди.",
-  "profileSaved": "Профилот е зачуван.",
-  "profileNameNeedsBoth": "Внесете име и презиме.",
-  "profileEmailReadOnlyHint": "Е-поштата не може да се промени тука.",
-  "newTicketFailed": "Тикетот не е зачуван.",
-  "newTicketAttachmentFailed": "Прилогот не може да се прикачи.",
-  "ticketCategoryTechnical": "Технички проблем",
-  "ticketCategoryReview": "Рецензија"
 }

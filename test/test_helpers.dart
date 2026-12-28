@@ -162,9 +162,6 @@ class FakeBackendAdapter implements HttpClientAdapter {
       'success': true,
       'data': {'count': 3},
     },
-    // The signed-in user's support tickets: none yet. Also the answer to
-    // a new ticket's POST (the bloc then loads the list again).
-    '/api/me/tickets': {'success': true, 'data': <Object>[]},
     '/api/regions': {
       'success': true,
       'data': [

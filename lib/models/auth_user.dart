@@ -21,7 +21,6 @@ class AuthUser {
     this.preferredCurrencyCode,
     this.preferredLanguage,
     this.city,
-    this.settlementId,
   });
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -70,13 +69,6 @@ class AuthUser {
   final bool twoFactorEnabled;
   final String? providerProfileStatus;
   final bool providerQuestionnaireRequired;
-
-  /// Kept only to be sent back unchanged with a profile update
-  /// (`PUT /api/users/me` replaces them too); the app doesn't show them.
-  final String? preferredCurrencyCode;
-
-  /// The user's city (`city.settlementId`), see [preferredCurrencyCode].
-  final String? settlementId;
 
   /// e.g. `MKD`; sent back unchanged when the profile is saved.
   final String? preferredCurrencyCode;

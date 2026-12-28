@@ -320,12 +320,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           hintText: AppStrings.emailPlaceholder,
                           keyboardType: TextInputType.emailAddress,
                           controller: _emailController,
-                          // The backend changes it only through its own
-                          // confirmation flow.
                           readOnly: signedIn,
-                          helperText: signedIn
-                              ? AppStrings.profileEmailReadOnlyHint
-                              : null,
                         ),
                         const SizedBox(height: AppDimensions.profileFieldsGap),
                         LabeledTextField(
@@ -339,6 +334,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           label: AppStrings.profileCityLabel,
                           hintText: AppStrings.profileCityPlaceholder,
                           controller: _cityController,
+                          readOnly: signedIn,
                         ),
                       ],
                     ),
@@ -356,7 +352,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       label: AppStrings.profileSaveButton,
                       backgroundColor: AppColors.actionPrimary,
                       onPressed: _hasChanges && !saving ? _handleSave : null,
-                      disabledBackgroundColor: AppColors.agroGreen600,
                     ),
                   ],
                 ),

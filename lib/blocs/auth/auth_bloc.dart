@@ -35,8 +35,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthPasswordResetRequested>(_onPasswordResetRequested);
     on<AuthLogoutRequested>(_onLogoutRequested);
     on<AuthSessionExpired>(_onSessionExpired);
-    on<AuthPreferredLanguageChanged>(_onPreferredLanguageChanged);
     on<AuthProfileUpdateRequested>(_onProfileUpdateRequested);
+    on<AuthPreferredLanguageChanged>(_onPreferredLanguageChanged);
   }
 
   /// Languages the backend keeps for a user. The website only saves these
@@ -338,65 +338,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         status: AuthOperationStatus.succeeded,
       ),
     );
-  }
-
-  /// `PUT /api/users/me`, as the website's account page sends it: the whole
-  /// editable account, so the fields the app doesn't edit (read first with
-  /// `GET /api/users/me`) go back as they were. The response is the
-  /// updated user; if it isn't, the user is fetched again.
-  Future<void> _onProfileUpdateRequested(
-    AuthProfileUpdateRequested event,
-    Emitter<AuthState> emit,
-  ) async {
-    if (state.user == null || state.isInProgress(AuthOperation.updateProfile)) {
-      return;
-    }
-    emit(state.started(AuthOperation.updateProfile));
-    try {
-      Object? data;
-      try {
-        // The account as the backend has it now: the user kept since login
-        // may lack the currency and city, which must not be cleared.
-        final current = _envelopeData(
-          (await _dio.get<Object?>('/api/users/me')).data,
-        );
-        if (current is! Map<String, dynamic>) {
-          throw const ApiException(kind: ApiErrorKind.unknown);
-        }
-        final user = AuthUser.fromJson(current);
-        final response = await _dio.put<Object?>(
-          '/api/users/me',
-          data: {
-            'firstName': event.firstName.trim(),
-            'lastName': event.lastName.trim(),
-            'displayName': user.displayName,
-            'phone': event.phone.trim(),
-            'preferredCurrencyCode': user.preferredCurrencyCode,
-            'settlementId': user.settlementId,
-          },
-        );
-        data = _envelopeData(response.data);
-        if (data is! Map<String, dynamic> || data['id'] is! String) {
-          data = _envelopeData((await _dio.get<Object?>('/api/users/me')).data);
-        }
-      } on DioException catch (e) {
-        throw ApiException.fromDio(e);
-      }
-      if (data is! Map<String, dynamic>) {
-        throw const ApiException(kind: ApiErrorKind.unknown);
-      }
-      emit(state.succeeded(user: AuthUser.fromJson(data)));
-    } on ApiException catch (e) {
-      emit(state.failed(e));
-    }
-  }
-
-  /// The envelope's `data`; throws [ApiException] for a refusal.
-  Object? _envelopeData(Object? json) {
-    if (json is! Map<String, dynamic>) return null;
-    final envelope = ApiResponse<Object?>.fromJson(json, (data) => data);
-    if (!envelope.success) throw ApiException.fromEnvelope(envelope);
-    return envelope.data;
   }
 
   /// POSTs to an endpoint that doesn't need a signed-in user and returns

@@ -1994,25 +1994,4 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get wizardPublishingSlots => 'Po ruhen terminet…';
-
-  @override
-  String get profileSaved => 'Profili u ruajt.';
-
-  @override
-  String get profileNameNeedsBoth => 'Shkruani emrin dhe mbiemrin.';
-
-  @override
-  String get profileEmailReadOnlyHint => 'Email-i nuk mund të ndryshohet këtu.';
-
-  @override
-  String get newTicketFailed => 'Bileta nuk u ruajt.';
-
-  @override
-  String get newTicketAttachmentFailed => 'Shtojca nuk mund të ngarkohej.';
-
-  @override
-  String get ticketCategoryTechnical => 'Problem teknik';
-
-  @override
-  String get ticketCategoryReview => 'Vlerësim';
 }

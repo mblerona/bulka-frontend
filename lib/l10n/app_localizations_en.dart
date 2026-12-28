@@ -1987,26 +1987,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardPublishingSlots => 'Saving the time slots…';
-
-  @override
-  String get profileSaved => 'Profile saved.';
-
-  @override
-  String get profileNameNeedsBoth => 'Enter your first and last name.';
-
-  @override
-  String get profileEmailReadOnlyHint => 'Your email can’t be changed here.';
-
-  @override
-  String get newTicketFailed => 'The ticket wasn’t saved.';
-
-  @override
-  String get newTicketAttachmentFailed =>
-      'The attachment couldn’t be uploaded.';
-
-  @override
-  String get ticketCategoryTechnical => 'Technical problem';
-
-  @override
-  String get ticketCategoryReview => 'Review';
 }

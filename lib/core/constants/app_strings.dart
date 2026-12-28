@@ -340,21 +340,6 @@ class AppStrings {
   static String get listingStatusPendingReview => _s.listingStatusPendingReview;
   static String get listingStatusRejected => _s.listingStatusRejected;
   static String get listingStatusArchived => _s.listingStatusArchived;
-  static String get listingStatusDraft => _s.listingStatusDraft;
-  static String get listingDraftInfo => _s.listingDraftInfo;
-  static String get offersEmpty => _s.offersEmpty;
-  static String get bookingMessageHostButton => _s.bookingMessageHostButton;
-  static String get bookingMessageGuestButton => _s.bookingMessageGuestButton;
-  static String get chatConfirmedBookingRequired =>
-      _s.chatConfirmedBookingRequired;
-  static String get reviewAwaitingModeration => _s.reviewAwaitingModeration;
-  static String get profileSaved => _s.profileSaved;
-  static String get profileNameNeedsBoth => _s.profileNameNeedsBoth;
-  static String get profileEmailReadOnlyHint => _s.profileEmailReadOnlyHint;
-  static String get newTicketFailed => _s.newTicketFailed;
-  static String get newTicketAttachmentFailed => _s.newTicketAttachmentFailed;
-  static String get ticketCategoryTechnical => _s.ticketCategoryTechnical;
-  static String get ticketCategoryReview => _s.ticketCategoryReview;
   static String get listingReservationsThisMonthLabel =>
       _s.listingReservationsThisMonthLabel;
   static String get listingSubmittedForReviewLabel =>

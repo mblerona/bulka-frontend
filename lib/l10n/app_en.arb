@@ -613,12 +613,4 @@
   "wizardPricePerSlotSuffix": "/ slot",
   "wizardReviewSlotsRow": "Time slots",
   "wizardPublishingSlots": "Saving the time slots…"
-  "offersEmpty": "You don’t have any offers yet.",
-  "profileSaved": "Profile saved.",
-  "profileNameNeedsBoth": "Enter your first and last name.",
-  "profileEmailReadOnlyHint": "Your email can’t be changed here.",
-  "newTicketFailed": "The ticket wasn’t saved.",
-  "newTicketAttachmentFailed": "The attachment couldn’t be uploaded.",
-  "ticketCategoryTechnical": "Technical problem",
-  "ticketCategoryReview": "Review"
 }

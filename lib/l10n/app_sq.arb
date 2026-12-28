@@ -613,12 +613,4 @@
   "wizardPricePerSlotSuffix": "/ termin",
   "wizardReviewSlotsRow": "Terminet",
   "wizardPublishingSlots": "Po ruhen terminet…"
-  "offersEmpty": "Ende nuk keni oferta.",
-  "profileSaved": "Profili u ruajt.",
-  "profileNameNeedsBoth": "Shkruani emrin dhe mbiemrin.",
-  "profileEmailReadOnlyHint": "Email-i nuk mund të ndryshohet këtu.",
-  "newTicketFailed": "Bileta nuk u ruajt.",
-  "newTicketAttachmentFailed": "Shtojca nuk mund të ngarkohej.",
-  "ticketCategoryTechnical": "Problem teknik",
-  "ticketCategoryReview": "Vlerësim"
 }
