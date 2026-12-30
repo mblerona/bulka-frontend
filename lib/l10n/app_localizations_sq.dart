@@ -1976,4 +1976,45 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get wizardPublishingSlots => 'Po ruhen terminet…';
+
+  @override
+  String get providerCancelRefundNote =>
+      'Mysafiri ka paguar tashmë, prandaj do t\'i kthehen paratë.';
+
+  @override
+  String get providerBookingCancelledMessage => 'Rezervimi u anulua.';
+
+  @override
+  String get reviewFromGuestHeading => 'Vlerësimi i mysafirit';
+
+  @override
+  String get reviewReplyYourAnswer => 'Përgjigjja juaj';
+
+  @override
+  String get reviewReplyButton => 'Përgjigju';
+
+  @override
+  String get reviewReplyEditButton => 'Ndrysho përgjigjen';
+
+  @override
+  String get reviewReplyDialogTitle => 'Përgjigje vlerësimit';
+
+  @override
+  String get reviewReplyHint =>
+      'Përgjigjja juaj do të jetë publike pasi të miratohet';
+
+  @override
+  String get reviewReplySend => 'Dërgo';
+
+  @override
+  String get reviewReplySentMessage => 'Përgjigjja u dërgua për miratim.';
+
+  @override
+  String get reviewReplyStatusPending => 'në pritje të miratimit';
+
+  @override
+  String get reviewReplyStatusApproved => 'publikuar';
+
+  @override
+  String get reviewReplyStatusRejected => 'refuzuar';
 }

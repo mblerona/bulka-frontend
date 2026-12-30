@@ -1969,4 +1969,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wizardPublishingSlots => 'Saving the time slots…';
+
+  @override
+  String get providerCancelRefundNote =>
+      'The guest has already paid, so they will get a refund.';
+
+  @override
+  String get providerBookingCancelledMessage =>
+      'The booking has been cancelled.';
+
+  @override
+  String get reviewFromGuestHeading => 'Guest\'s review';
+
+  @override
+  String get reviewReplyYourAnswer => 'Your reply';
+
+  @override
+  String get reviewReplyButton => 'Reply';
+
+  @override
+  String get reviewReplyEditButton => 'Edit reply';
+
+  @override
+  String get reviewReplyDialogTitle => 'Reply to the review';
+
+  @override
+  String get reviewReplyHint => 'Your reply will be public once approved';
+
+  @override
+  String get reviewReplySend => 'Send';
+
+  @override
+  String get reviewReplySentMessage => 'Your reply was sent for approval.';
+
+  @override
+  String get reviewReplyStatusPending => 'awaiting approval';
+
+  @override
+  String get reviewReplyStatusApproved => 'published';
+
+  @override
+  String get reviewReplyStatusRejected => 'rejected';
 }

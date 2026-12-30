@@ -17,6 +17,16 @@ final class GuestReviewSubmission {
   final ApiException? error;
 }
 
+enum ProviderBookingNoticeKind { cancelled, replySent }
+
+/// Something done that the screen confirms (a new one each time).
+final class ProviderBookingNotice {
+  const ProviderBookingNotice(this.bookingId, this.kind);
+
+  final String bookingId;
+  final ProviderBookingNoticeKind kind;
+}
+
 /// A confirm/reject the backend refused.
 final class ProviderBookingActionError {
   const ProviderBookingActionError(this.bookingId, this.error);
@@ -32,6 +42,7 @@ final class ProviderBookingsState {
     this.status = ProviderBookingsStatus.initial,
     Set<String> busy = const {},
     this.actionError,
+    this.notice,
     this.guestReview = const GuestReviewSubmission(),
   }) : bookings = List.unmodifiable(bookings),
        busy = Set.unmodifiable(busy);
@@ -47,6 +58,9 @@ final class ProviderBookingsState {
 
   /// The last refused confirm/reject, for the screen to say why.
   final ProviderBookingActionError? actionError;
+
+  /// The last cancel or review answer that went through.
+  final ProviderBookingNotice? notice;
 
   final GuestReviewSubmission guestReview;
 
@@ -68,6 +82,7 @@ final class ProviderBookingsState {
     Set<String>? busy,
     ProviderBookingActionError? actionError,
     bool clearError = false,
+    ProviderBookingNotice? notice,
     GuestReviewSubmission? guestReview,
   }) => ProviderBookingsState(
     bookings: bookings ?? this.bookings,
@@ -75,6 +90,7 @@ final class ProviderBookingsState {
     status: status ?? this.status,
     busy: busy ?? this.busy,
     actionError: clearError ? null : actionError ?? this.actionError,
+    notice: notice ?? this.notice,
     guestReview: guestReview ?? this.guestReview,
   );
 }

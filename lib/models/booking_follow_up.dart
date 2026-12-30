@@ -18,16 +18,31 @@
 /// (`POST /api/bookings/{id}/items/{itemId}/review`), or a booking that
 /// isn't itemized once it's `Completed` and before its deadline
 /// (`POST /api/bookings/{id}/review`). Rules from the website's `G`/`K`/`q`.
+///
+/// Before the guest's time the host can cancel (website's `ke`):
+/// `POST .../cancel` (`{ reason }`) for a pending or confirmed booking
+/// that isn't paid and has no outcome yet; a paid one that's confirmed
+/// and hasn't started goes through `POST .../cancel-confirmed`
+/// (`{ reason, expectedVersion }`), which refunds the guest. Neither for a
+/// booking that's part of a rural trip.
+///
+/// The host answers the guest's approved, public review of a completed
+/// item ([GuestBookingReview]).
 class BookingFollowUp {
   const BookingFollowUp({
     required this.version,
     required this.itemized,
     required this.confirmed,
     required this.completed,
+    this.pending = false,
+    this.paid = false,
+    this.ruralTrip = false,
+    this.start,
     this.end,
     this.guestReviewed = false,
     this.reviewed = false,
     this.reviewDeadline,
+    this.review,
     this.items = const [],
   });
 
@@ -40,10 +55,15 @@ class BookingFollowUp {
       itemized: '${json['mode'] ?? ''}'.toLowerCase() == 'itemized',
       confirmed: status == 'confirmed',
       completed: status == 'completed',
+      pending: status.startsWith('pending'),
+      paid: _isPaid(json['paymentStatus']),
+      ruralTrip: json['ruralTripBookingId'] != null,
+      start: _time(json['startUtc']),
       end: _time(json['endUtc']),
       guestReviewed: json['providerGuestReview'] != null,
       reviewed: json['hasReview'] == true || json['review'] != null,
       reviewDeadline: _time(json['reviewDeadlineUtc']),
+      review: status == 'completed' ? GuestBookingReview.fromJson(json) : null,
       items: [
         for (final item in (json['items'] as List?) ?? const [])
           if (item is Map<String, dynamic> && item['id'] is String)
@@ -58,14 +78,55 @@ class BookingFollowUp {
   final bool itemized;
   final bool confirmed;
   final bool completed;
+
+  /// Waiting for the host to confirm or reject.
+  final bool pending;
+
+  /// The guest paid (`Paid` / `PartiallyPaid`).
+  final bool paid;
+
+  /// Part of a rural trip, which is managed as a whole.
+  final bool ruralTrip;
+  final DateTime? start;
   final DateTime? end;
   final bool guestReviewed;
+
+  /// The guest's review of a booking that isn't itemized, if it can be
+  /// answered.
+  final GuestBookingReview? review;
 
   /// The Tourist reviewed the booking (`hasReview` / `review`; for a booking
   /// that isn't itemized).
   final bool reviewed;
   final DateTime? reviewDeadline;
   final List<BookingItemFollowUp> items;
+
+  // ── Cancelling ──
+
+  bool get _hasOutcome => items.any((i) => i.outcome != null);
+
+  /// `POST .../cancel`: pending or confirmed, unpaid, no outcome yet.
+  bool get canCancel =>
+      !ruralTrip && (pending || confirmed) && !paid && !_hasOutcome;
+
+  /// `POST .../cancel-confirmed`: confirmed and not started yet; refunds
+  /// the guest.
+  bool canCancelWithRefund(DateTime now) =>
+      !ruralTrip &&
+      confirmed &&
+      (start == null || start!.isAfter(now)) &&
+      !_hasOutcome;
+
+  /// The host can cancel this booking one way or the other.
+  bool canCancelNow(DateTime now) => canCancel || canCancelWithRefund(now);
+
+  // ── The guest's reviews, for the host to answer ──
+
+  /// Every review of this booking the host can see and answer.
+  List<GuestBookingReview> get reviews => [
+    ?review,
+    for (final item in items) ?item.review,
+  ];
 
   /// Items whose outcome can be recorded now.
   List<BookingItemFollowUp> itemsAwaitingOutcome(DateTime now) => [
@@ -144,6 +205,69 @@ class BookingFollowUp {
 
   static DateTime? _time(Object? value) =>
       value is String ? DateTime.tryParse(value)?.toLocal() : null;
+
+  static bool _isPaid(Object? status) =>
+      status == 'Paid' || status == 'PartiallyPaid';
+}
+
+/// The guest's review of a completed booking (or item) and the host's
+/// answer. Only approved, public reviews are answered (the website's
+/// `itemized-review-reply`): `POST /api/provider/reviews/{id}/reply`
+/// (`{ replyText }`), or `PUT` the same to change an answer that's still
+/// waiting for moderation. Once moderated it can't be changed.
+class GuestBookingReview {
+  const GuestBookingReview({
+    required this.id,
+    required this.rating,
+    this.text = '',
+    this.replyText,
+    this.replyStatus,
+  });
+
+  /// The `review` of a booking or item JSON, with its `providerReply`.
+  /// Null if there's none, or it isn't approved and public.
+  static GuestBookingReview? fromJson(Map<String, dynamic> owner) {
+    final review = owner['review'];
+    if (review is! Map<String, dynamic>) return null;
+    final id = review['id'];
+    if (id is! String ||
+        review['status'] != 'Approved' ||
+        review['isPublic'] == false) {
+      return null;
+    }
+    final reply = owner['providerReply'];
+    final replyText = reply is Map<String, dynamic>
+        ? reply['replyText'] as String?
+        : review['providerReplyText'] as String?;
+    final replyStatus = reply is Map<String, dynamic>
+        ? reply['replyStatus'] as String?
+        : review['providerReplyStatus'] as String?;
+    return GuestBookingReview(
+      id: id,
+      rating: (review['rating'] as num?)?.toInt() ?? 0,
+      text: (review['reviewText'] as String?)?.trim() ?? '',
+      replyText: replyText?.trim().isEmpty ?? true ? null : replyText!.trim(),
+      replyStatus: replyText == null ? null : replyStatus,
+    );
+  }
+
+  /// The longest answer the backend takes.
+  static const replyMaxLength = 1000;
+
+  final String id;
+
+  /// 1–5.
+  final int rating;
+  final String text;
+  final String? replyText;
+
+  /// `PendingModeration`, `Approved` or `Rejected`; null without an answer.
+  final String? replyStatus;
+
+  bool get hasReply => replyText != null;
+
+  /// Not answered yet, or the answer is still waiting for moderation.
+  bool get canReply => !hasReply || replyStatus == 'PendingModeration';
 }
 
 /// One booked item (a stay, a time slot, ...) of a [BookingFollowUp].
@@ -156,6 +280,7 @@ class BookingItemFollowUp {
     this.reviewDeadline,
     this.guestReviewed = false,
     this.reviewed = false,
+    this.review,
   });
 
   factory BookingItemFollowUp.fromJson(Map<String, dynamic> json) {
@@ -171,6 +296,9 @@ class BookingItemFollowUp {
       reviewDeadline: BookingFollowUp._time(json['reviewDeadlineUtc']),
       guestReviewed: json['providerGuestReview'] != null,
       reviewed: json['review'] != null,
+      review: json['outcome'] == 'Completed'
+          ? GuestBookingReview.fromJson(json)
+          : null,
     );
   }
 
@@ -185,4 +313,7 @@ class BookingItemFollowUp {
 
   /// The Tourist reviewed this item (`review`).
   final bool reviewed;
+
+  /// That review, if the host can see and answer it.
+  final GuestBookingReview? review;
 }

@@ -5,6 +5,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:agroekoturizam/blocs/provider_bookings/provider_bookings_bloc.dart';
+import 'package:agroekoturizam/models/booking_follow_up.dart';
 import 'package:agroekoturizam/models/reservation.dart';
 import 'bloc_timing.dart';
 
@@ -233,6 +234,223 @@ void main() {
       expect(bloc.state.status, ProviderBookingsStatus.failed);
     },
   );
+
+  group('cancelling', () {
+    Map<String, Object?> upcoming({String payment = 'Pending'}) => {
+      ...booking('b1', 'Confirmed'),
+      'version': 4,
+      'paymentStatus': payment,
+      'startUtc': '2099-01-10T14:00:00Z',
+      'endUtc': '2099-01-12T11:00:00Z',
+    };
+    List<String> calls() => [
+      for (final r in backend.requests) '${r.method} ${r.path}',
+    ];
+
+    blocTest<ProviderBookingsBloc, ProviderBookingsState>(
+      'an unpaid booking is cancelled with the reason',
+      build: () => blocWith({
+        list: (200, ok([upcoming()])),
+        '$list/b1/cancel': (200, ok(null)),
+        '$list/b1': (200, ok(booking('b1', 'CancelledByProvider'))),
+      }),
+      act: (bloc) async {
+        await load(bloc);
+        bloc.add(const ProviderBookingCancelled('b1', reason: 'Поплава'));
+      },
+      wait: blocWait,
+      verify: (bloc) {
+        expect(calls().skip(1), ['POST $list/b1/cancel', 'GET $list/b1']);
+        expect(backend.requests[1].data, {'reason': 'Поплава'});
+        expect(bloc.state.byId('b1')?.status, ReservationStatus.cancelled);
+        expect(bloc.state.notice?.kind, ProviderBookingNoticeKind.cancelled);
+      },
+    );
+
+    blocTest<ProviderBookingsBloc, ProviderBookingsState>(
+      'a paid one is cancelled with a refund and its version',
+      build: () => blocWith({
+        list: (200, ok([upcoming(payment: 'Paid')])),
+        '$list/b1/cancel-confirmed': (200, ok(null)),
+        '$list/b1': (200, ok(booking('b1', 'CancelledByProvider'))),
+      }),
+      act: (bloc) async {
+        await load(bloc);
+        bloc.add(const ProviderBookingCancelled('b1', reason: 'Болест'));
+      },
+      wait: blocWait,
+      verify: (bloc) {
+        expect(calls()[1], 'POST $list/b1/cancel-confirmed');
+        expect(backend.requests[1].data, {
+          'reason': 'Болест',
+          'expectedVersion': 4,
+        });
+      },
+    );
+
+    blocTest<ProviderBookingsBloc, ProviderBookingsState>(
+      'paid meanwhile: fetched again and cancelled with a refund',
+      build: () => blocWith({
+        list: (200, ok([upcoming()])),
+        '$list/b1/cancel': (
+          409,
+          {
+            'success': false,
+            'errors': [
+              {'code': 'BOOKING_PAID_CANCEL_REQUIRES_REFUND', 'message': 'x'},
+            ],
+          },
+        ),
+        '$list/b1': (200, ok({...upcoming(payment: 'Paid'), 'version': 5})),
+        '$list/b1/cancel-confirmed': (200, ok(null)),
+      }),
+      act: (bloc) async {
+        await load(bloc);
+        bloc.add(const ProviderBookingCancelled('b1', reason: 'Болест'));
+      },
+      wait: blocWait,
+      verify: (bloc) {
+        expect(calls().skip(1), [
+          'POST $list/b1/cancel',
+          'GET $list/b1',
+          'POST $list/b1/cancel-confirmed',
+          'GET $list/b1',
+        ]);
+        expect((backend.requests[3].data as Map)['expectedVersion'], 5);
+        expect(bloc.state.actionError, isNull);
+      },
+    );
+
+    test('not once it has started, has an outcome or is a rural trip', () {
+      final now = DateTime.now();
+      BookingFollowUp? of(Map<String, Object?> json) =>
+          Reservation.fromBookingJson(json)?.followUp;
+      expect(of(upcoming())!.canCancelNow(now), isTrue);
+      expect(of(upcoming(payment: 'Paid'))!.canCancel, isFalse);
+      expect(
+        of({
+          ...upcoming(payment: 'Paid'),
+          'startUtc': '2020-01-01T10:00:00Z',
+        })!.canCancelNow(now),
+        isFalse,
+      );
+      expect(
+        of({...upcoming(), 'ruralTripBookingId': 't1'})!.canCancelNow(now),
+        isFalse,
+      );
+      expect(
+        of({
+          ...upcoming(),
+          'mode': 'Itemized',
+          'items': [
+            {'id': 'i1', 'outcome': 'Completed', 'arrivalDate': '2099-01-10'},
+          ],
+        })!.canCancelNow(now),
+        isFalse,
+      );
+    });
+  });
+
+  group('answering reviews', () {
+    Map<String, Object?> reviewed({Map<String, Object?>? reply}) => {
+      ...booking('b1', 'Completed'),
+      'mode': 'Itemized',
+      'items': [
+        {
+          'id': 'i1',
+          'kind': 'Accommodation',
+          'arrivalDate': '2026-12-01',
+          'departureDate': '2026-12-03',
+          'outcome': 'Completed',
+          'review': {
+            'id': 'r1',
+            'rating': 5,
+            'reviewText': 'Прекрасно',
+            'status': 'Approved',
+            'isPublic': true,
+          },
+          'providerReply': ?reply,
+        },
+        {
+          'id': 'i2',
+          'kind': 'Accommodation',
+          'arrivalDate': '2026-12-01',
+          'departureDate': '2026-12-03',
+          'outcome': 'Completed',
+          'review': {'id': 'r2', 'rating': 2, 'status': 'PendingModeration'},
+        },
+      ],
+    };
+
+    test('only approved, public reviews of completed items are shown', () {
+      final reviews = Reservation.fromBookingJson(
+        reviewed(),
+      )!.followUp!.reviews;
+      expect(reviews.map((r) => r.id), ['r1']);
+      expect(reviews.single.text, 'Прекрасно');
+      expect(reviews.single.canReply, isTrue);
+    });
+
+    test('an answer can change only while it awaits moderation', () {
+      GuestBookingReview of(String status) => Reservation.fromBookingJson(
+        reviewed(reply: {'replyText': 'Фала', 'replyStatus': status}),
+      )!.followUp!.reviews.single;
+      expect(of('PendingModeration').canReply, isTrue);
+      expect(of('Approved').canReply, isFalse);
+      expect(of('Approved').replyText, 'Фала');
+    });
+
+    blocTest<ProviderBookingsBloc, ProviderBookingsState>(
+      'a first answer is POSTed, a changed one PUT',
+      build: () => blocWith({
+        list: (
+          200,
+          ok([
+            reviewed(),
+            {
+              ...reviewed(
+                reply: {
+                  'replyText': 'Фала',
+                  'replyStatus': 'PendingModeration',
+                },
+              ),
+              'id': 'b2',
+            },
+          ]),
+        ),
+        '/api/provider/reviews/r1/reply': (200, ok(null)),
+        '$list/b1': (200, ok(reviewed())),
+        '$list/b2': (200, ok(reviewed())),
+      }),
+      act: (bloc) async {
+        await load(bloc);
+        bloc.add(
+          const ProviderReviewReplied(
+            'b1',
+            reviewId: 'r1',
+            replyText: '  Ви благодариме!  ',
+          ),
+        );
+        await Future<void>.delayed(blocStep);
+        bloc.add(
+          const ProviderReviewReplied(
+            'b2',
+            reviewId: 'r1',
+            replyText: 'Фала многу',
+          ),
+        );
+      },
+      wait: blocWait,
+      verify: (bloc) {
+        final replies = backend.requests
+            .where((r) => r.path.startsWith('/api/provider/reviews'))
+            .toList();
+        expect(replies.map((r) => r.method), ['POST', 'PUT']);
+        expect(replies.first.data, {'replyText': 'Ви благодариме!'});
+        expect(bloc.state.notice?.kind, ProviderBookingNoticeKind.replySent);
+      },
+    );
+  });
 }
 
 class _Backend implements HttpClientAdapter {

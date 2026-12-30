@@ -396,6 +396,7 @@ class AppDimensions {
 
   static const double dashboardReservationCardPadding = 14;
   static const double dashboardReservationCardGap = 10;
+  static const double dashboardReviewLineGap = 4;
   static const double dashboardReservationTitleFontSize = 14;
   static const double dashboardReservationMetaFontSize = 12;
   static const double dashboardReservationListingFontSize = 11;

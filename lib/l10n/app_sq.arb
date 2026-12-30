@@ -606,5 +606,18 @@
   "wizardPricePerPersonSuffix": "/ person",
   "wizardPricePerSlotSuffix": "/ termin",
   "wizardReviewSlotsRow": "Terminet",
-  "wizardPublishingSlots": "Po ruhen terminet…"
+  "wizardPublishingSlots": "Po ruhen terminet…",
+  "providerCancelRefundNote": "Mysafiri ka paguar tashmë, prandaj do t'i kthehen paratë.",
+  "providerBookingCancelledMessage": "Rezervimi u anulua.",
+  "reviewFromGuestHeading": "Vlerësimi i mysafirit",
+  "reviewReplyYourAnswer": "Përgjigjja juaj",
+  "reviewReplyButton": "Përgjigju",
+  "reviewReplyEditButton": "Ndrysho përgjigjen",
+  "reviewReplyDialogTitle": "Përgjigje vlerësimit",
+  "reviewReplyHint": "Përgjigjja juaj do të jetë publike pasi të miratohet",
+  "reviewReplySend": "Dërgo",
+  "reviewReplySentMessage": "Përgjigjja u dërgua për miratim.",
+  "reviewReplyStatusPending": "në pritje të miratimit",
+  "reviewReplyStatusApproved": "publikuar",
+  "reviewReplyStatusRejected": "refuzuar"
 }

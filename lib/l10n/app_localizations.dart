@@ -3741,6 +3741,84 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'Се зачувуваат термините…'**
   String get wizardPublishingSlots;
+
+  /// Provider cancel dialog: shown when the guest has paid (POST /api/provider/bookings/{id}/cancel-confirmed refunds them).
+  ///
+  /// In mk, this message translates to:
+  /// **'Гостинот веќе платил, па ќе му се вратат парите.'**
+  String get providerCancelRefundNote;
+
+  /// Provider Dashboard: snackbar after the host cancels a booking.
+  ///
+  /// In mk, this message translates to:
+  /// **'Резервацијата е откажана.'**
+  String get providerBookingCancelledMessage;
+
+  /// Provider Dashboard: label above the guest's review of a completed booking.
+  ///
+  /// In mk, this message translates to:
+  /// **'Рецензија од гостинот'**
+  String get reviewFromGuestHeading;
+
+  /// Provider Dashboard: label before the host's reply to a review.
+  ///
+  /// In mk, this message translates to:
+  /// **'Ваш одговор'**
+  String get reviewReplyYourAnswer;
+
+  /// Provider Dashboard: button that opens the reply-to-review dialog.
+  ///
+  /// In mk, this message translates to:
+  /// **'Одговори'**
+  String get reviewReplyButton;
+
+  /// Provider Dashboard: button to change a reply that's still awaiting moderation.
+  ///
+  /// In mk, this message translates to:
+  /// **'Уреди го одговорот'**
+  String get reviewReplyEditButton;
+
+  /// Reply-to-review dialog: title.
+  ///
+  /// In mk, this message translates to:
+  /// **'Одговор на рецензијата'**
+  String get reviewReplyDialogTitle;
+
+  /// Reply-to-review dialog: hint of the text field (replies are moderated, max 1000 characters).
+  ///
+  /// In mk, this message translates to:
+  /// **'Вашиот одговор ќе биде јавен по одобрување'**
+  String get reviewReplyHint;
+
+  /// Reply-to-review dialog: send button.
+  ///
+  /// In mk, this message translates to:
+  /// **'Испрати'**
+  String get reviewReplySend;
+
+  /// Provider Dashboard: snackbar after a review reply is saved.
+  ///
+  /// In mk, this message translates to:
+  /// **'Одговорот е испратен на одобрување.'**
+  String get reviewReplySentMessage;
+
+  /// Provider Dashboard: moderation status after 'Ваш одговор', lower case.
+  ///
+  /// In mk, this message translates to:
+  /// **'чека одобрување'**
+  String get reviewReplyStatusPending;
+
+  /// Provider Dashboard: moderation status after 'Ваш одговор', lower case.
+  ///
+  /// In mk, this message translates to:
+  /// **'објавен'**
+  String get reviewReplyStatusApproved;
+
+  /// Provider Dashboard: moderation status after 'Ваш одговор', lower case.
+  ///
+  /// In mk, this message translates to:
+  /// **'одбиен'**
+  String get reviewReplyStatusRejected;
 }
 
 class _AppLocalizationsDelegate

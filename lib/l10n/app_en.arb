@@ -606,5 +606,18 @@
   "wizardPricePerPersonSuffix": "/ person",
   "wizardPricePerSlotSuffix": "/ slot",
   "wizardReviewSlotsRow": "Time slots",
-  "wizardPublishingSlots": "Saving the time slots…"
+  "wizardPublishingSlots": "Saving the time slots…",
+  "providerCancelRefundNote": "The guest has already paid, so they will get a refund.",
+  "providerBookingCancelledMessage": "The booking has been cancelled.",
+  "reviewFromGuestHeading": "Guest's review",
+  "reviewReplyYourAnswer": "Your reply",
+  "reviewReplyButton": "Reply",
+  "reviewReplyEditButton": "Edit reply",
+  "reviewReplyDialogTitle": "Reply to the review",
+  "reviewReplyHint": "Your reply will be public once approved",
+  "reviewReplySend": "Send",
+  "reviewReplySentMessage": "Your reply was sent for approval.",
+  "reviewReplyStatusPending": "awaiting approval",
+  "reviewReplyStatusApproved": "published",
+  "reviewReplyStatusRejected": "rejected"
 }

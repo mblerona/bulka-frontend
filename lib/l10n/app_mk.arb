@@ -659,5 +659,57 @@
   "wizardPricePerPersonSuffix": "/ лице",
   "wizardPricePerSlotSuffix": "/ термин",
   "wizardReviewSlotsRow": "Термини",
-  "wizardPublishingSlots": "Се зачувуваат термините…"
+  "wizardPublishingSlots": "Се зачувуваат термините…",
+  "providerCancelRefundNote": "Гостинот веќе платил, па ќе му се вратат парите.",
+  "@providerCancelRefundNote": {
+    "description": "Provider cancel dialog: shown when the guest has paid (POST /api/provider/bookings/{id}/cancel-confirmed refunds them)."
+  },
+  "providerBookingCancelledMessage": "Резервацијата е откажана.",
+  "@providerBookingCancelledMessage": {
+    "description": "Provider Dashboard: snackbar after the host cancels a booking."
+  },
+  "reviewFromGuestHeading": "Рецензија од гостинот",
+  "@reviewFromGuestHeading": {
+    "description": "Provider Dashboard: label above the guest's review of a completed booking."
+  },
+  "reviewReplyYourAnswer": "Ваш одговор",
+  "@reviewReplyYourAnswer": {
+    "description": "Provider Dashboard: label before the host's reply to a review."
+  },
+  "reviewReplyButton": "Одговори",
+  "@reviewReplyButton": {
+    "description": "Provider Dashboard: button that opens the reply-to-review dialog."
+  },
+  "reviewReplyEditButton": "Уреди го одговорот",
+  "@reviewReplyEditButton": {
+    "description": "Provider Dashboard: button to change a reply that's still awaiting moderation."
+  },
+  "reviewReplyDialogTitle": "Одговор на рецензијата",
+  "@reviewReplyDialogTitle": {
+    "description": "Reply-to-review dialog: title."
+  },
+  "reviewReplyHint": "Вашиот одговор ќе биде јавен по одобрување",
+  "@reviewReplyHint": {
+    "description": "Reply-to-review dialog: hint of the text field (replies are moderated, max 1000 characters)."
+  },
+  "reviewReplySend": "Испрати",
+  "@reviewReplySend": {
+    "description": "Reply-to-review dialog: send button."
+  },
+  "reviewReplySentMessage": "Одговорот е испратен на одобрување.",
+  "@reviewReplySentMessage": {
+    "description": "Provider Dashboard: snackbar after a review reply is saved."
+  },
+  "reviewReplyStatusPending": "чека одобрување",
+  "@reviewReplyStatusPending": {
+    "description": "Provider Dashboard: moderation status after 'Ваш одговор', lower case."
+  },
+  "reviewReplyStatusApproved": "објавен",
+  "@reviewReplyStatusApproved": {
+    "description": "Provider Dashboard: moderation status after 'Ваш одговор', lower case."
+  },
+  "reviewReplyStatusRejected": "одбиен",
+  "@reviewReplyStatusRejected": {
+    "description": "Provider Dashboard: moderation status after 'Ваш одговор', lower case."
+  }
 }

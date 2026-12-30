@@ -735,6 +735,20 @@ class AppStrings {
   static String get wizardPricePerSlotSuffix => _s.wizardPricePerSlotSuffix;
   static String get wizardReviewSlotsRow => _s.wizardReviewSlotsRow;
   static String get wizardPublishingSlots => _s.wizardPublishingSlots;
+  static String get providerCancelRefundNote => _s.providerCancelRefundNote;
+  static String get providerBookingCancelledMessage =>
+      _s.providerBookingCancelledMessage;
+  static String get reviewFromGuestHeading => _s.reviewFromGuestHeading;
+  static String get reviewReplyYourAnswer => _s.reviewReplyYourAnswer;
+  static String get reviewReplyButton => _s.reviewReplyButton;
+  static String get reviewReplyEditButton => _s.reviewReplyEditButton;
+  static String get reviewReplyDialogTitle => _s.reviewReplyDialogTitle;
+  static String get reviewReplyHint => _s.reviewReplyHint;
+  static String get reviewReplySend => _s.reviewReplySend;
+  static String get reviewReplySentMessage => _s.reviewReplySentMessage;
+  static String get reviewReplyStatusPending => _s.reviewReplyStatusPending;
+  static String get reviewReplyStatusApproved => _s.reviewReplyStatusApproved;
+  static String get reviewReplyStatusRejected => _s.reviewReplyStatusRejected;
 
   // ── Same in every language ──
   static const String languageCodeMk = 'MK';

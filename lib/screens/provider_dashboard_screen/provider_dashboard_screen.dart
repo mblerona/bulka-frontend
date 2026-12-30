@@ -12,6 +12,7 @@ import 'package:agroekoturizam/core/constants/app_colors.dart';
 import 'package:agroekoturizam/core/constants/app_dimensions.dart';
 import 'package:agroekoturizam/core/constants/app_strings.dart';
 import 'package:agroekoturizam/core/utils/date_range_format.dart';
+import 'package:agroekoturizam/models/booking_follow_up.dart';
 import 'package:agroekoturizam/models/reservation.dart';
 import 'package:agroekoturizam/widgets/booking_chat_launcher.dart';
 import 'package:agroekoturizam/widgets/load_failed_message.dart';
@@ -60,6 +61,33 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
         fontSize: AppDimensions.dashboardReservationMetaFontSize,
         color: AppColors.agroGreen700,
       ),
+    );
+  }
+
+  /// Rating the guest, then the guest's reviews with the host's answers.
+  Widget? _completedActions(
+    Reservation reservation,
+    DateTime now, {
+    required bool enabled,
+  }) {
+    final rate = _rateAction(reservation, now);
+    final reviews =
+        reservation.followUp?.reviews ?? const <GuestBookingReview>[];
+    if (reviews.isEmpty) return rate;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?rate,
+        for (final review in reviews) ...[
+          if (rate != null || review != reviews.first)
+            const SizedBox(height: AppDimensions.dashboardReservationCardGap),
+          _GuestReviewBlock(
+            review: review,
+            enabled: enabled,
+            onReply: () => _replyToReview(reservation.id, review),
+          ),
+        ],
+      ],
     );
   }
 
@@ -127,12 +155,77 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
   Future<void> _rejectWithReason(String bookingId) async {
     final reason = await showDialog<String>(
       context: context,
-      builder: (_) => const _RejectDialog(),
+      builder: (_) => _ReasonDialog(
+        title: AppStrings.rejectReservationDialogTitle,
+        confirmLabel: AppStrings.rejectReservationButton,
+      ),
     );
     if (reason == null || !mounted) return;
     context.read<ProviderBookingsBloc>().add(
       ProviderBookingRejected(bookingId, reason: reason),
     );
+  }
+
+  /// "Откажи резервација" (not in Figma; the website's provider booking
+  /// page): asks for the reason the guest will see, and says when the
+  /// guest gets their money back.
+  Future<void> _cancelBooking(Reservation booking) async {
+    final followUp = booking.followUp;
+    if (followUp == null) return;
+    final reason = await showDialog<String>(
+      context: context,
+      builder: (_) => _ReasonDialog(
+        title: AppStrings.cancelReservationDialogTitle,
+        message: [
+          AppStrings.cancelReservationDialogMessage,
+          if (followUp.paid) AppStrings.providerCancelRefundNote,
+        ].join(' '),
+        confirmLabel: AppStrings.cancelReservationButton,
+      ),
+    );
+    if (reason == null || !mounted) return;
+    context.read<ProviderBookingsBloc>().add(
+      ProviderBookingCancelled(booking.id, reason: reason),
+    );
+  }
+
+  /// "Одговори" / "Уреди го одговорот" under the guest's review.
+  Future<void> _replyToReview(
+    String bookingId,
+    GuestBookingReview review,
+  ) async {
+    final text = await showDialog<String>(
+      context: context,
+      builder: (_) => _ReasonDialog(
+        title: AppStrings.reviewReplyDialogTitle,
+        hint: AppStrings.reviewReplyHint,
+        confirmLabel: AppStrings.reviewReplySend,
+        initialText: review.replyText ?? '',
+        maxLength: GuestBookingReview.replyMaxLength,
+        destructive: false,
+      ),
+    );
+    if (text == null || !mounted) return;
+    context.read<ProviderBookingsBloc>().add(
+      ProviderReviewReplied(bookingId, reviewId: review.id, replyText: text),
+    );
+  }
+
+  void _showNotice(BuildContext context, ProviderBookingsState state) {
+    final kind = state.notice?.kind;
+    if (kind == null) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(switch (kind) {
+            ProviderBookingNoticeKind.cancelled =>
+              AppStrings.providerBookingCancelledMessage,
+            ProviderBookingNoticeKind.replySent =>
+              AppStrings.reviewReplySentMessage,
+          }),
+        ),
+      );
   }
 
   void _showActionError(BuildContext context, ProviderBookingsState state) {
@@ -208,10 +301,19 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
     final failed =
         fromBackend && provider.status == ProviderBookingsStatus.failed;
 
-    return BlocListener<ProviderBookingsBloc, ProviderBookingsState>(
-      listenWhen: (before, now) =>
-          now.actionError != null && now.actionError != before.actionError,
-      listener: _showActionError,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ProviderBookingsBloc, ProviderBookingsState>(
+          listenWhen: (before, now) =>
+              now.actionError != null && now.actionError != before.actionError,
+          listener: _showActionError,
+        ),
+        BlocListener<ProviderBookingsBloc, ProviderBookingsState>(
+          listenWhen: (before, now) =>
+              now.notice != null && now.notice != before.notice,
+          listener: _showNotice,
+        ),
+      ],
       child: Scaffold(
         backgroundColor: AppColors.white,
         body: Column(
@@ -362,6 +464,14 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                                   ),
                                 ],
                                 _MessageGuestAction(reservation: confirmed[i]),
+                                if (confirmed[i].followUp?.canCancelNow(now) ??
+                                    false)
+                                  _CancelBookingAction(
+                                    enabled: !provider.busy.contains(
+                                      confirmed[i].id,
+                                    ),
+                                    onTap: () => _cancelBooking(confirmed[i]),
+                                  ),
                               ],
                             ),
                           ),
@@ -384,7 +494,11 @@ class _ProviderDashboardScreenState extends State<ProviderDashboardScreen> {
                           // A backend booking only while the backend
                           // allows it; once rated, a note says so (no
                           // "already rated" design in Figma).
-                          actions: _rateAction(completed[i], now),
+                          actions: _completedActions(
+                            completed[i],
+                            now,
+                            enabled: !provider.busy.contains(completed[i].id),
+                          ),
                         ),
                         if (i != completed.length - 1)
                           const SizedBox(
@@ -688,40 +802,175 @@ String _guestCountLabel(int count) {
   return '$count $suffix';
 }
 
-/// Asks why a request is rejected; "Одбиј" stays off until there's a
-/// reason. Pops with the reason, or null when cancelled.
-class _RejectDialog extends StatefulWidget {
-  const _RejectDialog();
+/// "Откажи резервација" under a confirmed booking: a quiet text button in
+/// the danger color, faded while the booking is busy.
+class _CancelBookingAction extends StatelessWidget {
+  const _CancelBookingAction({required this.enabled, required this.onTap});
+
+  final bool enabled;
+  final VoidCallback onTap;
 
   @override
-  State<_RejectDialog> createState() => _RejectDialogState();
+  Widget build(BuildContext context) {
+    return TextButton(
+      onPressed: enabled ? onTap : null,
+      child: Text(
+        AppStrings.cancelReservationButton,
+        style: TextStyle(
+          fontWeight: FontWeight.w600,
+          fontSize: AppDimensions.dashboardActionButtonFontSize,
+          color: enabled
+              ? AppColors.settingsDangerColor
+              : AppColors.profileSecondaryText,
+        ),
+      ),
+    );
+  }
 }
 
-class _RejectDialogState extends State<_RejectDialog> {
-  final TextEditingController _reason = TextEditingController();
+/// The guest's review of a completed booking ("★ 5/5 · text"), the host's
+/// answer with its moderation status, and "Одговори" / "Уреди го
+/// одговорот" while it can still be written.
+class _GuestReviewBlock extends StatelessWidget {
+  const _GuestReviewBlock({
+    required this.review,
+    required this.enabled,
+    required this.onReply,
+  });
+
+  final GuestBookingReview review;
+  final bool enabled;
+  final VoidCallback onReply;
+
+  @override
+  Widget build(BuildContext context) {
+    const meta = TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: AppDimensions.dashboardReservationMetaFontSize,
+      color: AppColors.profileSecondaryText,
+    );
+    final status = switch (review.replyStatus) {
+      'Approved' => AppStrings.reviewReplyStatusApproved,
+      'Rejected' => AppStrings.reviewReplyStatusRejected,
+      _ => AppStrings.reviewReplyStatusPending,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          AppStrings.reviewFromGuestHeading,
+          style: const TextStyle(
+            fontWeight: FontWeight.w600,
+            fontSize: AppDimensions.dashboardReservationMetaFontSize,
+            color: AppColors.agroForest950,
+          ),
+        ),
+        const SizedBox(height: AppDimensions.dashboardReviewLineGap),
+        Text(
+          '★ ${review.rating}/5'
+          '${review.text.isEmpty ? '' : ' · ${review.text}'}',
+          style: meta,
+        ),
+        if (review.hasReply) ...[
+          const SizedBox(height: AppDimensions.dashboardReviewLineGap),
+          Text(
+            '${AppStrings.reviewReplyYourAnswer} ($status): '
+            '${review.replyText}',
+            style: meta,
+          ),
+        ],
+        if (review.canReply) ...[
+          const SizedBox(height: AppDimensions.dashboardReservationCardGap),
+          IgnorePointer(
+            ignoring: !enabled,
+            child: Opacity(
+              opacity: enabled ? 1 : 0.5,
+              child: _DashboardActionButton(
+                label: review.hasReply
+                    ? AppStrings.reviewReplyEditButton
+                    : AppStrings.reviewReplyButton,
+                filled: false,
+                onTap: onReply,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Asks for a text (why a request is rejected or a booking cancelled, or
+/// an answer to a review); [confirmLabel] stays off until there's some.
+/// Pops with the trimmed text, or null when dismissed.
+class _ReasonDialog extends StatefulWidget {
+  const _ReasonDialog({
+    required this.title,
+    required this.confirmLabel,
+    this.message,
+    this.hint,
+    this.initialText = '',
+    this.maxLength,
+    this.destructive = true,
+  });
+
+  final String title;
+  final String confirmLabel;
+
+  /// A note above the field, if any.
+  final String? message;
+
+  /// The field's hint; the guest-will-see-it reason hint by default.
+  final String? hint;
+  final String initialText;
+  final int? maxLength;
+
+  /// The confirm button is in the danger color.
+  final bool destructive;
+
+  @override
+  State<_ReasonDialog> createState() => _ReasonDialogState();
+}
+
+class _ReasonDialogState extends State<_ReasonDialog> {
+  late final TextEditingController _text = TextEditingController(
+    text: widget.initialText,
+  );
 
   @override
   void dispose() {
-    _reason.dispose();
+    _text.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final reason = _reason.text.trim();
+    final text = _text.text.trim();
+    final message = widget.message;
     return AlertDialog(
-      title: Text(AppStrings.rejectReservationDialogTitle),
-      content: TextField(
-        controller: _reason,
-        autofocus: true,
-        maxLines: 3,
-        minLines: 1,
-        textCapitalization: TextCapitalization.sentences,
-        onChanged: (_) => setState(() {}),
-        decoration: InputDecoration(
-          hintText: AppStrings.rejectReservationReasonHint,
-          border: const OutlineInputBorder(),
-        ),
+      title: Text(widget.title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (message != null) ...[
+            Text(message),
+            const SizedBox(height: AppDimensions.dashboardSectionGap),
+          ],
+          TextField(
+            controller: _text,
+            autofocus: true,
+            maxLines: 4,
+            minLines: 1,
+            maxLength: widget.maxLength,
+            textCapitalization: TextCapitalization.sentences,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              hintText: widget.hint ?? AppStrings.rejectReservationReasonHint,
+              border: const OutlineInputBorder(),
+            ),
+          ),
+        ],
       ),
       actions: [
         TextButton(
@@ -732,15 +981,15 @@ class _RejectDialogState extends State<_RejectDialog> {
           ),
         ),
         TextButton(
-          onPressed: reason.isEmpty
-              ? null
-              : () => Navigator.pop(context, reason),
+          onPressed: text.isEmpty ? null : () => Navigator.pop(context, text),
           child: Text(
-            AppStrings.rejectReservationButton,
+            widget.confirmLabel,
             style: TextStyle(
-              color: reason.isEmpty
+              color: text.isEmpty
                   ? AppColors.profileSecondaryText
-                  : AppColors.settingsDangerColor,
+                  : widget.destructive
+                  ? AppColors.settingsDangerColor
+                  : AppColors.agroForest950,
               fontWeight: FontWeight.w700,
             ),
           ),

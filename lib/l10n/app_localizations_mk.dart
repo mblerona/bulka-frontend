@@ -1972,4 +1972,44 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get wizardPublishingSlots => 'Се зачувуваат термините…';
+
+  @override
+  String get providerCancelRefundNote =>
+      'Гостинот веќе платил, па ќе му се вратат парите.';
+
+  @override
+  String get providerBookingCancelledMessage => 'Резервацијата е откажана.';
+
+  @override
+  String get reviewFromGuestHeading => 'Рецензија од гостинот';
+
+  @override
+  String get reviewReplyYourAnswer => 'Ваш одговор';
+
+  @override
+  String get reviewReplyButton => 'Одговори';
+
+  @override
+  String get reviewReplyEditButton => 'Уреди го одговорот';
+
+  @override
+  String get reviewReplyDialogTitle => 'Одговор на рецензијата';
+
+  @override
+  String get reviewReplyHint => 'Вашиот одговор ќе биде јавен по одобрување';
+
+  @override
+  String get reviewReplySend => 'Испрати';
+
+  @override
+  String get reviewReplySentMessage => 'Одговорот е испратен на одобрување.';
+
+  @override
+  String get reviewReplyStatusPending => 'чека одобрување';
+
+  @override
+  String get reviewReplyStatusApproved => 'објавен';
+
+  @override
+  String get reviewReplyStatusRejected => 'одбиен';
 }

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:agroekoturizam/core/network/api_client.dart';
 import 'package:agroekoturizam/core/network/api_exception.dart';
 import 'package:agroekoturizam/core/network/api_response.dart';
+import 'package:agroekoturizam/models/booking_follow_up.dart';
 import 'package:agroekoturizam/models/reservation.dart';
 
 part 'provider_bookings_event.dart';
@@ -21,6 +22,10 @@ part 'provider_bookings_state.dart';
 /// Each such action sends the booking's (and item's) `version`, so the
 /// booking is fetched again afterwards (`GET /api/provider/bookings/{id}`)
 /// for the new versions.
+///
+/// The host can also cancel a booking ([ProviderBookingCancelled]) and
+/// answer the guest's review ([ProviderReviewReplied]); rules in
+/// `BookingFollowUp` and `GuestBookingReview`.
 class ProviderBookingsBloc
     extends Bloc<ProviderBookingsEvent, ProviderBookingsState> {
   ProviderBookingsBloc({Dio? dio})
@@ -36,6 +41,8 @@ class ProviderBookingsBloc
     );
     on<ProviderBookingOutcomeRecorded>(_onOutcomeRecorded);
     on<ProviderGuestReviewSubmitted>(_onGuestReviewSubmitted);
+    on<ProviderBookingCancelled>(_onCancelled);
+    on<ProviderReviewReplied>(_onReviewReplied);
   }
 
   final Dio _dio;
@@ -261,6 +268,117 @@ class ProviderBookingsBloc
             status: GuestReviewStatus.failed,
             error: e,
           ),
+        ),
+      );
+    }
+  }
+
+  /// `/cancel` for an unpaid booking, otherwise `/cancel-confirmed`
+  /// (refunds the guest). If the backend says the booking was paid
+  /// meanwhile (`BOOKING_PAID_CANCEL_REQUIRES_REFUND`), it's fetched again
+  /// and cancelled with the refund.
+  Future<void> _onCancelled(
+    ProviderBookingCancelled event,
+    Emitter<ProviderBookingsState> emit,
+  ) async {
+    final id = event.bookingId;
+    var followUp = state.byId(id)?.followUp;
+    if (followUp == null || state.busy.contains(id)) return;
+    emit(state.copyWith(busy: {...state.busy, id}, clearError: true));
+    final now = DateTime.now();
+    Future<void> withRefund(BookingFollowUp followUp) => _post(
+      _path(id, '/cancel-confirmed'),
+      {'reason': event.reason, 'expectedVersion': followUp.version},
+    );
+    try {
+      if (followUp.canCancel) {
+        try {
+          await _post(_path(id, '/cancel'), {'reason': event.reason});
+        } on ApiException catch (e) {
+          final paid = e.errors.any(
+            (error) => error.code == 'BOOKING_PAID_CANCEL_REQUIRES_REFUND',
+          );
+          final fresh = paid ? (await _fetch(id))?.followUp : null;
+          if (fresh == null || !fresh.canCancelWithRefund(now)) rethrow;
+          followUp = fresh;
+          await withRefund(fresh);
+        }
+      } else if (followUp.canCancelWithRefund(now)) {
+        await withRefund(followUp);
+      } else {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
+      final refreshed = await _fetch(id);
+      emit(
+        state.copyWith(
+          bookings: _replaced(
+            id,
+            refreshed ??
+                state.byId(id)?.copyWith(status: ReservationStatus.cancelled),
+          ),
+          busy: {...state.busy}..remove(id),
+          notice: ProviderBookingNotice(
+            id,
+            ProviderBookingNoticeKind.cancelled,
+          ),
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          busy: {...state.busy}..remove(id),
+          actionError: ProviderBookingActionError(id, e),
+        ),
+      );
+    }
+  }
+
+  /// `POST` a first answer, `PUT` a changed one; then the booking is
+  /// fetched again for the answer's moderation status.
+  Future<void> _onReviewReplied(
+    ProviderReviewReplied event,
+    Emitter<ProviderBookingsState> emit,
+  ) async {
+    final id = event.bookingId;
+    final review = state
+        .byId(id)
+        ?.followUp
+        ?.reviews
+        .where((r) => r.id == event.reviewId)
+        .firstOrNull;
+    final text = event.replyText.trim();
+    if (review == null ||
+        !review.canReply ||
+        text.isEmpty ||
+        state.busy.contains(id)) {
+      return;
+    }
+    emit(state.copyWith(busy: {...state.busy, id}, clearError: true));
+    try {
+      final path =
+          '/api/provider/reviews/${Uri.encodeComponent(review.id)}/reply';
+      final body = {'replyText': text};
+      await _send(
+        () => review.hasReply
+            ? _dio.put(path, data: body)
+            : _dio.post(path, data: body),
+      );
+      final refreshed = await _fetch(id);
+      emit(
+        state.copyWith(
+          bookings: _replaced(id, refreshed),
+          busy: {...state.busy}..remove(id),
+          notice: ProviderBookingNotice(
+            id,
+            ProviderBookingNoticeKind.replySent,
+          ),
+        ),
+      );
+    } on ApiException catch (e) {
+      emit(
+        state.copyWith(
+          busy: {...state.busy}..remove(id),
+          actionError: ProviderBookingActionError(id, e),
         ),
       );
     }

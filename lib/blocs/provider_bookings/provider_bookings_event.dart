@@ -55,3 +55,26 @@ final class ProviderGuestReviewSubmitted extends ProviderBookingsEvent {
   final int rating;
   final String? reviewText;
 }
+
+/// "Откажи резервација" on a booking the host can still cancel (see
+/// `BookingFollowUp.canCancelNow`), with the reason the guest will see.
+final class ProviderBookingCancelled extends ProviderBookingsEvent {
+  const ProviderBookingCancelled(this.bookingId, {required this.reason});
+
+  final String bookingId;
+  final String reason;
+}
+
+/// The host's answer to the guest's review [reviewId] of [bookingId]: a
+/// new one, or a change to one still waiting for moderation.
+final class ProviderReviewReplied extends ProviderBookingsEvent {
+  const ProviderReviewReplied(
+    this.bookingId, {
+    required this.reviewId,
+    required this.replyText,
+  });
+
+  final String bookingId;
+  final String reviewId;
+  final String replyText;
+}
