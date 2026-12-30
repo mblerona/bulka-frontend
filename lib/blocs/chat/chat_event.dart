@@ -24,6 +24,14 @@ final class ChatConversationDetailsRequested extends ChatEvent {
   final String conversationId;
 }
 
+/// The user scrolled to the top of a thread: the next page of older
+/// messages (`GET /api/chat/conversations/{id}?page=`).
+final class ChatOlderMessagesRequested extends ChatEvent {
+  const ChatOlderMessagesRequested(this.conversationId);
+
+  final String conversationId;
+}
+
 /// The user opened a conversation: its unread count is cleared straight
 /// away, and once its messages are loaded the backend is told
 /// (`POST /api/chat/conversations/{id}/read`) up to the newest one.

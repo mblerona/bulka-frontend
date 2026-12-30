@@ -2017,4 +2017,10 @@ class AppLocalizationsSq extends AppLocalizations {
 
   @override
   String get reviewReplyStatusRejected => 'refuzuar';
+
+  @override
+  String get chatOlderMessagesButton => 'Shfaq mesazhet e vjetra';
+
+  @override
+  String get chatOlderMessagesFailed => 'Mesazhet e vjetra nuk u ngarkuan.';
 }

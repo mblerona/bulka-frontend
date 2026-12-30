@@ -619,5 +619,7 @@
   "reviewReplySentMessage": "Përgjigjja u dërgua për miratim.",
   "reviewReplyStatusPending": "në pritje të miratimit",
   "reviewReplyStatusApproved": "publikuar",
-  "reviewReplyStatusRejected": "refuzuar"
+  "reviewReplyStatusRejected": "refuzuar",
+  "chatOlderMessagesButton": "Shfaq mesazhet e vjetra",
+  "chatOlderMessagesFailed": "Mesazhet e vjetra nuk u ngarkuan."
 }

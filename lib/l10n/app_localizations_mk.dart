@@ -2012,4 +2012,10 @@ class AppLocalizationsMk extends AppLocalizations {
 
   @override
   String get reviewReplyStatusRejected => 'одбиен';
+
+  @override
+  String get chatOlderMessagesButton => 'Прикажи постари пораки';
+
+  @override
+  String get chatOlderMessagesFailed => 'Постарите пораки не се вчитаа.';
 }

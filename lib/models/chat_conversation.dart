@@ -23,8 +23,8 @@ enum ChatConversationStatus {
 /// `GET /api/chat/conversations`.
 ///
 /// The list only has the last message's text and time and the unread
-/// count; [messages] is filled by `GET /api/chat/conversations/{id}` (its
-/// first page only, for now) plus any sent on this device.
+/// count; [messages] is filled by `GET /api/chat/conversations/{id}` (page
+/// 1, the newest; older pages with `?page=`) plus any sent on this device.
 class ChatConversation {
   ChatConversation({
     required this.id,
@@ -38,6 +38,8 @@ class ChatConversation {
     this.lastMessageAt,
     this.unreadCount = 0,
     this.messages = const [],
+    this.messagesPage = 1,
+    this.messagesTotalPages = 1,
   }) : startedAt = startedAt ?? DateTime.now();
 
   /// From the list, or from `GET /api/chat/conversations/{id}`, which also
@@ -61,6 +63,12 @@ class ChatConversation {
           for (final item in items)
             if (item is Map<String, dynamic>) ChatMessage.fromJson(item),
       ]..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
+      messagesPage: page is Map<String, dynamic>
+          ? (page['page'] as num?)?.toInt() ?? 1
+          : 1,
+      messagesTotalPages: page is Map<String, dynamic>
+          ? (page['totalPages'] as num?)?.toInt() ?? 1
+          : 1,
     );
   }
 
@@ -86,6 +94,15 @@ class ChatConversation {
   /// Messages from the other person the signed-in user hasn't read.
   final int unreadCount;
   final List<ChatMessage> messages;
+
+  /// The oldest page of messages loaded so far (page 1 is the newest).
+  final int messagesPage;
+
+  /// How many pages the backend has.
+  final int messagesTotalPages;
+
+  /// The backend has messages older than [messages].
+  bool get hasOlderMessages => messagesPage < messagesTotalPages;
 
   /// The other person's name, for the user with [myUserId]: the Provider's
   /// when they're the Buyer, otherwise the Buyer's.
@@ -122,6 +139,8 @@ class ChatConversation {
     List<ChatMessage>? messages,
     int? unreadCount,
     ChatConversationStatus? status,
+    int? messagesPage,
+    int? messagesTotalPages,
   }) {
     return ChatConversation(
       id: id,
@@ -135,6 +154,8 @@ class ChatConversation {
       lastMessageAt: lastMessageAt,
       unreadCount: unreadCount ?? this.unreadCount,
       messages: messages ?? this.messages,
+      messagesPage: messagesPage ?? this.messagesPage,
+      messagesTotalPages: messagesTotalPages ?? this.messagesTotalPages,
     );
   }
 }

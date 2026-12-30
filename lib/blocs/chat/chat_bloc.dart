@@ -26,6 +26,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       super(ChatState()) {
     on<ChatConversationsRequested>(_onRequested);
     on<ChatConversationDetailsRequested>(_onDetailsRequested);
+    on<ChatOlderMessagesRequested>(_onOlderRequested);
     on<ConversationRead>(_onConversationRead);
     on<ChatMessageSent>(_onMessageSent);
     on<ChatMessageRetried>(_onMessageRetried);
@@ -77,8 +78,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     }
   }
 
-  /// Loads the first page of messages only (`page`/`totalPages` in the
-  /// response). A failed reload keeps the messages already shown.
+  /// Loads page 1 (the newest messages). Older pages loaded before are
+  /// kept, so reopening a thread doesn't lose them. A failed reload keeps
+  /// the messages already shown.
   Future<void> _onDetailsRequested(
     ChatConversationDetailsRequested event,
     Emitter<ChatState> emit,
@@ -98,9 +100,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         throw const ApiException(kind: ApiErrorKind.unknown);
       }
       if (request != _latestRequest) return;
-      final loaded = _withPendingFrom(
-        state.details[id],
-        ChatConversation.fromJson(data),
+      final previous = state.details[id];
+      final loaded = _withOlderFrom(
+        previous,
+        _withPendingFrom(previous, ChatConversation.fromJson(data)),
       );
       emit(
         state.copyWith(
@@ -119,6 +122,99 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         ),
       );
     }
+  }
+
+  /// The next page after the oldest loaded one, merged in by message id
+  /// (new messages shift the pages, so a page can repeat some).
+  Future<void> _onOlderRequested(
+    ChatOlderMessagesRequested event,
+    Emitter<ChatState> emit,
+  ) async {
+    final id = event.conversationId;
+    final conversation = state.details[id];
+    if (conversation == null ||
+        !conversation.hasOlderMessages ||
+        state.olderStatusFor(id) == ChatStatus.loading) {
+      return;
+    }
+    final request = _latestRequest;
+    emit(
+      state.copyWith(
+        olderStatus: {...state.olderStatus, id: ChatStatus.loading},
+      ),
+    );
+    try {
+      final data = await _send(
+        () => _dio.get<Object?>(
+          '/api/chat/conversations/${Uri.encodeComponent(id)}',
+          queryParameters: {
+            'page': conversation.messagesPage + 1,
+            'pageSize': messagesPageSize,
+          },
+        ),
+      );
+      if (data is! Map<String, dynamic>) {
+        throw const ApiException(kind: ApiErrorKind.unknown);
+      }
+      if (request != _latestRequest) return;
+      final page = ChatConversation.fromJson(data);
+      final current = state.details[id] ?? conversation;
+      final known = {for (final m in current.messages) m.id};
+      emit(
+        state.copyWith(
+          details: {
+            ...state.details,
+            id: current.copyWith(
+              messages: [
+                for (final m in page.messages)
+                  if (!known.contains(m.id)) m,
+                ...current.messages,
+              ]..sort((a, b) => a.timestamp.compareTo(b.timestamp)),
+              messagesPage: page.messagesPage,
+              messagesTotalPages: page.messagesTotalPages,
+            ),
+          },
+          olderStatus: {...state.olderStatus, id: ChatStatus.loaded},
+        ),
+      );
+    } on ApiException {
+      if (request != _latestRequest) return;
+      emit(
+        state.copyWith(
+          olderStatus: {...state.olderStatus, id: ChatStatus.failed},
+        ),
+      );
+    }
+  }
+
+  /// The website's page size; also what the backend sends by default.
+  static const messagesPageSize = 20;
+
+  /// [loaded] (page 1) plus the older messages [previous] had loaded.
+  static ChatConversation _withOlderFrom(
+    ChatConversation? previous,
+    ChatConversation loaded,
+  ) {
+    if (previous == null || previous.messagesPage <= 1) return loaded;
+    final known = {for (final m in loaded.messages) m.id};
+    final oldest = loaded.messages.isEmpty
+        ? null
+        : loaded.messages.first.timestamp;
+    return loaded.copyWith(
+      messages: [
+        for (final m in previous.messages)
+          if (!m.isPending &&
+              !known.contains(m.id) &&
+              (oldest == null || m.timestamp.isBefore(oldest)))
+            m,
+        ...loaded.messages,
+      ],
+      messagesPage: previous.messagesPage,
+      messagesTotalPages: max(
+        previous.messagesTotalPages,
+        loaded.messagesTotalPages,
+      ),
+    );
   }
 
   /// Clears the unread count straight away. The backend is only told once
@@ -249,7 +345,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   ) => _start(
     emit,
     path: '/api/chat/conversations',
-    body: {'providerProfileId': event.providerProfileId, 'initialMessage': null},
+    body: {
+      'providerProfileId': event.providerProfileId,
+      'initialMessage': null,
+    },
     providerProfileId: event.providerProfileId,
   );
 

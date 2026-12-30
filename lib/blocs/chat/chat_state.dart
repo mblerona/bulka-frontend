@@ -33,10 +33,12 @@ final class ChatState {
     this.status = ChatStatus.initial,
     Map<String, ChatConversation> details = const {},
     Map<String, ChatStatus> detailsStatus = const {},
+    Map<String, ChatStatus> olderStatus = const {},
     this.start = const ChatStart(),
   }) : conversations = List.unmodifiable(conversations),
        details = Map.unmodifiable(details),
-       detailsStatus = Map.unmodifiable(detailsStatus);
+       detailsStatus = Map.unmodifiable(detailsStatus),
+       olderStatus = Map.unmodifiable(olderStatus);
 
   /// Newest message first.
   final List<ChatConversation> conversations;
@@ -45,6 +47,9 @@ final class ChatState {
   // ── One conversation with its messages, by id ──
   final Map<String, ChatConversation> details;
   final Map<String, ChatStatus> detailsStatus;
+
+  /// Loading a conversation's older messages, by id.
+  final Map<String, ChatStatus> olderStatus;
 
   final ChatStart start;
 
@@ -63,6 +68,8 @@ final class ChatState {
   ChatStatus detailsStatusFor(String id) =>
       detailsStatus[id] ?? ChatStatus.initial;
 
+  ChatStatus olderStatusFor(String id) => olderStatus[id] ?? ChatStatus.initial;
+
   int get totalUnreadMessages =>
       conversations.fold(0, (sum, c) => sum + c.unreadCount);
 
@@ -72,12 +79,14 @@ final class ChatState {
     ChatStatus? status,
     Map<String, ChatConversation>? details,
     Map<String, ChatStatus>? detailsStatus,
+    Map<String, ChatStatus>? olderStatus,
     ChatStart? start,
   }) => ChatState(
     conversations: conversations ?? this.conversations,
     status: status ?? this.status,
     details: details ?? this.details,
     detailsStatus: detailsStatus ?? this.detailsStatus,
+    olderStatus: olderStatus ?? this.olderStatus,
     start: start ?? this.start,
   );
 }

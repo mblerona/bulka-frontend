@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:agroekoturizam/screens/route_not_found_screen/route_not_found_screen.dart';
 import 'package:agroekoturizam/blocs/auth/auth_bloc.dart';
 import 'package:agroekoturizam/blocs/chat/chat_bloc.dart';
@@ -23,9 +24,24 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
   final TextEditingController _inputController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
 
+  // Where the list was when older messages were asked for, so it stays on
+  // the same message once they're added above.
+  double? _offsetBeforeOlder;
+  double? _extentBeforeOlder;
+
+  /// How close to the top older messages start loading.
+  static const _olderTriggerDistance = 200.0;
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(() {
+      final position = _scrollController.position;
+      if (position.pixels <= _olderTriggerDistance &&
+          position.userScrollDirection == ScrollDirection.forward) {
+        _loadOlder(onlyIfIdle: true);
+      }
+    });
     // Chat List already marks read at tap time; this covers opening the
     // thread directly (e.g. /messages/:id). After the first frame, because
     // the chat list underneath is built in the same frame and listens to
@@ -46,6 +62,38 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     context.read<ChatBloc>().add(
       ChatConversationDetailsRequested(widget.conversationId),
     );
+  }
+
+  /// The next page of older messages. While scrolling ([onlyIfIdle]) not
+  /// after a failure: then the button asks again.
+  void _loadOlder({bool onlyIfIdle = false}) {
+    final chat = context.read<ChatBloc>();
+    final id = widget.conversationId;
+    final status = chat.state.olderStatusFor(id);
+    if (!(chat.state.details[id]?.hasOlderMessages ?? false) ||
+        status == ChatStatus.loading ||
+        (onlyIfIdle && status == ChatStatus.failed)) {
+      return;
+    }
+    if (_scrollController.hasClients) {
+      _offsetBeforeOlder = _scrollController.position.pixels;
+      _extentBeforeOlder = _scrollController.position.maxScrollExtent;
+    }
+    chat.add(ChatOlderMessagesRequested(id));
+  }
+
+  /// Keeps the message that was on screen in place once older ones are
+  /// added above it.
+  void _keepPositionAfterOlder() {
+    final offset = _offsetBeforeOlder;
+    final extent = _extentBeforeOlder;
+    _offsetBeforeOlder = _extentBeforeOlder = null;
+    if (offset == null || extent == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scrollController.hasClients) return;
+      final grown = _scrollController.position.maxScrollExtent - extent;
+      _scrollController.jumpTo(offset + grown);
+    });
   }
 
   /// Shows the newest message once the messages arrive.
@@ -107,15 +155,26 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
     final messages = conversation.messages;
     final myUserId = context.watch<AuthBloc>().state.user?.id;
 
-    return BlocListener<ChatBloc, ChatState>(
-      listenWhen: (previous, current) =>
-          previous.detailsStatusFor(id) != ChatStatus.loaded &&
-          current.detailsStatusFor(id) == ChatStatus.loaded,
-      listener: (context, _) {
-        _scrollToNewest();
-        // Now the newest message is known, the backend can be told.
-        context.read<ChatBloc>().add(ConversationRead(id));
-      },
+    final olderStatus = chat.olderStatusFor(id);
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ChatBloc, ChatState>(
+          listenWhen: (previous, current) =>
+              previous.detailsStatusFor(id) != ChatStatus.loaded &&
+              current.detailsStatusFor(id) == ChatStatus.loaded,
+          listener: (context, _) {
+            _scrollToNewest();
+            // Now the newest message is known, the backend can be told.
+            context.read<ChatBloc>().add(ConversationRead(id));
+          },
+        ),
+        BlocListener<ChatBloc, ChatState>(
+          listenWhen: (previous, current) =>
+              previous.olderStatusFor(id) == ChatStatus.loading &&
+              current.olderStatusFor(id) != ChatStatus.loading,
+          listener: (context, _) => _keepPositionAfterOlder(),
+        ),
+      ],
       child: Scaffold(
         backgroundColor: AppColors.white,
         body: Column(
@@ -138,6 +197,11 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
                       vertical: AppDimensions.chatThreadBodyVerticalPadding,
                     ),
                     children: [
+                      if (messages.isNotEmpty &&
+                          conversation.hasOlderMessages) ...[
+                        _OlderMessages(status: olderStatus, onLoad: _loadOlder),
+                        const SizedBox(height: AppDimensions.chatThreadBodyGap),
+                      ],
                       if (messages.isEmpty)
                         switch (messagesStatus) {
                           ChatStatus.failed => LoadFailedMessage(
@@ -197,6 +261,45 @@ class _ChatThreadScreenState extends State<ChatThreadScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Above the oldest loaded message while the backend has older ones: a
+/// spinner while they load, otherwise a button (they also load when
+/// scrolling up to here), with a note if the last try failed.
+class _OlderMessages extends StatelessWidget {
+  const _OlderMessages({required this.status, required this.onLoad});
+
+  final ChatStatus status;
+  final VoidCallback onLoad;
+
+  @override
+  Widget build(BuildContext context) {
+    if (status == ChatStatus.loading) return const SectionLoadingIndicator();
+    return Column(
+      children: [
+        if (status == ChatStatus.failed)
+          Text(
+            AppStrings.chatOlderMessagesFailed,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: AppDimensions.chatThreadDateDividerFontSize,
+              color: AppColors.profileSecondaryText,
+            ),
+          ),
+        TextButton(
+          onPressed: onLoad,
+          child: Text(
+            AppStrings.chatOlderMessagesButton,
+            style: const TextStyle(
+              fontWeight: FontWeight.w600,
+              fontSize: AppDimensions.chatThreadDateDividerFontSize,
+              color: AppColors.agroForest950,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

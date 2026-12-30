@@ -749,6 +749,8 @@ class AppStrings {
   static String get reviewReplyStatusPending => _s.reviewReplyStatusPending;
   static String get reviewReplyStatusApproved => _s.reviewReplyStatusApproved;
   static String get reviewReplyStatusRejected => _s.reviewReplyStatusRejected;
+  static String get chatOlderMessagesButton => _s.chatOlderMessagesButton;
+  static String get chatOlderMessagesFailed => _s.chatOlderMessagesFailed;
 
   // ── Same in every language ──
   static const String languageCodeMk = 'MK';

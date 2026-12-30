@@ -2010,4 +2010,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reviewReplyStatusRejected => 'rejected';
+
+  @override
+  String get chatOlderMessagesButton => 'Show older messages';
+
+  @override
+  String get chatOlderMessagesFailed => 'Older messages couldn\'t be loaded.';
 }

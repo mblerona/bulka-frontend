@@ -3819,6 +3819,18 @@ abstract class AppLocalizations {
   /// In mk, this message translates to:
   /// **'одбиен'**
   String get reviewReplyStatusRejected;
+
+  /// Chat thread: button at the top that loads older messages (they also load when scrolling up).
+  ///
+  /// In mk, this message translates to:
+  /// **'Прикажи постари пораки'**
+  String get chatOlderMessagesButton;
+
+  /// Chat thread: shown above the older-messages button after loading them failed.
+  ///
+  /// In mk, this message translates to:
+  /// **'Постарите пораки не се вчитаа.'**
+  String get chatOlderMessagesFailed;
 }
 
 class _AppLocalizationsDelegate

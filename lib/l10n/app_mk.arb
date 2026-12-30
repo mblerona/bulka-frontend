@@ -711,5 +711,13 @@
   "reviewReplyStatusRejected": "одбиен",
   "@reviewReplyStatusRejected": {
     "description": "Provider Dashboard: moderation status after 'Ваш одговор', lower case."
+  },
+  "chatOlderMessagesButton": "Прикажи постари пораки",
+  "@chatOlderMessagesButton": {
+    "description": "Chat thread: button at the top that loads older messages (they also load when scrolling up)."
+  },
+  "chatOlderMessagesFailed": "Постарите пораки не се вчитаа.",
+  "@chatOlderMessagesFailed": {
+    "description": "Chat thread: shown above the older-messages button after loading them failed."
   }
 }
