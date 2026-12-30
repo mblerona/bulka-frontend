@@ -93,8 +93,11 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       ),
     );
     try {
-      final data = await _getData(
-        '/api/chat/conversations/${Uri.encodeComponent(id)}',
+      final data = await _send(
+        () => _dio.get<Object?>(
+          '/api/chat/conversations/${Uri.encodeComponent(id)}',
+          queryParameters: {'pageSize': messagesPageSize},
+        ),
       );
       if (data is! Map<String, dynamic>) {
         throw const ApiException(kind: ApiErrorKind.unknown);
